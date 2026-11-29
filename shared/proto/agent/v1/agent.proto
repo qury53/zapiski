@@ -8,8 +8,17 @@ option go_package = "shared/pkg/proto/agent/v1;agentv1";
 
 service AgentService {
     rpc ChatCompletion(ChatRequest) returns (ChatResponse);
+    rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
     rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
     rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+}
+
+message CreateChatRequest {
+  ChatMode mode = 1;
+}
+
+message CreateChatResponse {
+  Chat chat = 1;
 }
 
 message GetMessagesRequest {
@@ -58,7 +67,7 @@ message ChatRequest {
   optional int32 max_tokens = 3;
   // Температура сэмплирования.
   optional double temperature = 4;
-  int64 chat_id = 5;
+  optional int64 chat_id = 5;
   int64 user_id = 6;
   ChatMode mode = 7;
 }
