@@ -114,9 +114,11 @@ message ListNotesResponse {
 message UpdateNoteRequest {
   int64 id = 1;
 
-  // Незаданные поля не изменяются.
-  optional string title = 3;
-  optional string content = 4;
+  // Версия, которую прочитал клиент. При расхождении возвращается ABORTED.
+  int64 version = 2;
+
+  string title = 3;
+  string content = 4;
 }
 
 message UpdateNoteResponse {
