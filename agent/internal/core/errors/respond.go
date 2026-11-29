@@ -16,6 +16,8 @@ func RespondCode(err error) codes.Code {
 		code = codes.InvalidArgument
 	case errors.Is(err, ErrNotFound):
 		code = codes.NotFound
+	case errors.Is(err, ErrAborted):
+		code = codes.Aborted
 	case errors.Is(err, ErrTooMantRequest):
 		code = codes.ResourceExhausted
 	case errors.Is(err, InsufficientBalance):

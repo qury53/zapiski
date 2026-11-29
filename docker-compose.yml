@@ -107,6 +107,31 @@ services:
       zapiski-postgres:
         condition: service_healthy
 
+  zapiski-user:
+    build:
+      context: .
+      dockerfile: user/cmd/Dockerfile
+    image: zapiski-user:local
+    container_name: zapiski-user
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: zapiski-postgres
+      POSTGRES_PORT: 5432
+      REDIS_ADDR: zapiski-redis:6379
+      USER_GRPC_PORT: 50053
+      USER_METRICS_PORT: 9093
+    ports:
+      - "127.0.0.1:50053:50053"
+    expose:
+      - "9093"
+    depends_on:
+      zapiski-postgres:
+        condition: service_healthy
+      zapiski-redis:
+        condition: service_healthy
+
   mailhog:
     image: mailhog/mailhog:v1.0.1
     container_name: gc-mailhog
