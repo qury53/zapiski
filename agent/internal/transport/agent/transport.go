@@ -34,6 +34,12 @@ type AgentService interface {
 		limit *int,
 		offset *int,
 	) ([]domain.Message, error)
+
+	CreateChat(
+		ctx context.Context,
+		userID int,
+		mode domain.ChatMode,
+	) (domain.Chat, error)
 }
 
 func NewAgentTransport(

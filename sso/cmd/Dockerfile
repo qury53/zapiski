@@ -9,9 +9,10 @@ COPY shared/go.mod   shared/go.sum   ./shared/
 COPY sso/go.mod      sso/go.sum      ./sso/
 COPY agent/go.mod    agent/go.sum    ./agent/
 COPY api/go.mod      api/go.sum      ./api/
+COPY user/go.mod                     ./user/
 
 RUN --mount=type=cache,target=/go/pkg/mod \
-    for m in platform shared sso agent api; do (cd "$m" && go mod download) || exit 1; done
+    for m in platform shared sso agent api user; do (cd "$m" && go mod download) || exit 1; done
 
 COPY platform ./platform
 COPY shared   ./shared
