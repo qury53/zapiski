@@ -3,7 +3,7 @@ package message_postgres_repository
 import (
 	"time"
 
-	"github.com/qury53/GC_learn/agent/internal/domain"
+	"github.com/qury53/GC_learn/agent/internal/core/domain"
 )
 
 const (
@@ -11,7 +11,7 @@ const (
 	id,
 	chat_id,
 	role,
-	content,
+	COALESCE(content, '') AS content,
 	created_at
 	`
 )

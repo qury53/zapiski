@@ -13,11 +13,14 @@ import (
 	grpcProm "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	ai_provider_smartapi "github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider/smartapi"
 	chat_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/chat"
 	message_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/message"
-	agent_service "github.com/qury53/GC_learn/agent/internal/service"
-	agent_transport "github.com/qury53/GC_learn/agent/internal/transport"
-	ai_provider_smartapi "github.com/qury53/GC_learn/agent/pkg/ai_provider/smartapi"
+	notes_repository "github.com/qury53/GC_learn/agent/internal/repository/notes"
+	agent_service "github.com/qury53/GC_learn/agent/internal/service/agent"
+	notes_service "github.com/qury53/GC_learn/agent/internal/service/notes"
+	agent_transport "github.com/qury53/GC_learn/agent/internal/transport/agent"
+	notes_transport "github.com/qury53/GC_learn/agent/internal/transport/notes"
 	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/interceptor"
 	"github.com/qury53/GC_learn/platform/logger"
@@ -74,6 +77,10 @@ func New(
 	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository)
 	transport := agent_transport.NewAgentTransport(service, log)
 
+	noteRepository := notes_repository.NewNoteRepository(pool)
+	noteService := notes_service.NewNoteService(log, noteRepository, chatRepository, messageRepository)
+	noteTransport := notes_transport.NewNoteTransport(noteService, log)
+
 	srvMetrics := grpcProm.NewServerMetrics(
 		grpcProm.WithServerHandlingTimeHistogram(),
 	)
@@ -111,6 +118,7 @@ func New(
 	)
 
 	v1.RegisterAgentServiceServer(s, transport)
+	v1.RegisterNoteServiceServer(s, noteTransport)
 	srvMetrics.InitializeMetrics(s)
 	if config.Env == "dev" {
 		reflection.Register(s)
