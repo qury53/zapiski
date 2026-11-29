@@ -11,10 +11,10 @@ option go_package = "shared/pkg/proto/agent/v1;agentv1";
 // Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
 // поэтому user_id в запросах не передаётся.
 service NoteService {
-  // Создать конспект вручную.
+  // Создать конспект вручную. +
   rpc CreateNote(CreateNoteRequest) returns (CreateNoteResponse);
 
-  // Сохранить сообщение ассистента как конспект.
+  // Сохранить сообщение ассистента как конспект. +
   rpc SaveNoteFromMessage(SaveNoteFromMessageRequest) returns (SaveNoteFromMessageResponse);
 
   // Получить конспект по id.
@@ -113,9 +113,6 @@ message ListNotesResponse {
 
 message UpdateNoteRequest {
   int64 id = 1;
-
-  // Версия, которую клиент прочитал. 0 — недопустимое значение.
-  int64 version = 2;
 
   // Незаданные поля не изменяются.
   optional string title = 3;

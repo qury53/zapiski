@@ -60,3 +60,12 @@ func modelSourceToDomain(source string) domain.NoteSource {
 		return domain.NoteSourceUnspecified
 	}
 }
+
+func sourceToModel(source domain.NoteSource) string {
+	switch source {
+	case domain.NoteSourceMessage:
+		return "message"
+	default:
+		return "manual"
+	}
+}

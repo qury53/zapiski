@@ -10,7 +10,7 @@ CREATE TABLE zapiski.notes (
     title             text NOT NULL,
     content           text NOT NULL,
     created_at        timestamptz NOT NULL DEFAULT now(),
-    updated_at        timestamptz,
+    updated_at        timestamptz NOT NULL DEFAULT now(),
     deleted_at        timestamptz,
 
     CONSTRAINT notes_source_check

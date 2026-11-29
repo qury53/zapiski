@@ -31,20 +31,18 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// NoteService — личные конспекты пользователя.
+// # NoteService
 //
 // Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
 // поэтому user_id в запросах не передаётся.
 type NoteServiceClient interface {
-	// Создать конспект вручную.
+	// Создать конспект вручную. +
 	CreateNote(ctx context.Context, in *CreateNoteRequest, opts ...grpc.CallOption) (*CreateNoteResponse, error)
-	// Сохранить сообщение ассистента как конспект.
-	// Идемпотентно: повторный вызов для того же сообщения вернёт уже
-	// существующий конспект, а не создаст второй.
+	// Сохранить сообщение ассистента как конспект. +
 	SaveNoteFromMessage(ctx context.Context, in *SaveNoteFromMessageRequest, opts ...grpc.CallOption) (*SaveNoteFromMessageResponse, error)
 	// Получить конспект по id.
 	GetNote(ctx context.Context, in *GetNoteRequest, opts ...grpc.CallOption) (*GetNoteResponse, error)
-	// Список конспектов пользователя, новые сверху.
+	// Список конспектов пользователя
 	ListNotes(ctx context.Context, in *ListNotesRequest, opts ...grpc.CallOption) (*ListNotesResponse, error)
 	// Обновить конспект.
 	// version — версия, которую прочитал клиент. При расхождении
@@ -126,20 +124,18 @@ func (c *noteServiceClient) DeleteNote(ctx context.Context, in *DeleteNoteReques
 // All implementations should embed UnimplementedNoteServiceServer
 // for forward compatibility.
 //
-// NoteService — личные конспекты пользователя.
+// # NoteService
 //
 // Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
 // поэтому user_id в запросах не передаётся.
 type NoteServiceServer interface {
-	// Создать конспект вручную.
+	// Создать конспект вручную. +
 	CreateNote(context.Context, *CreateNoteRequest) (*CreateNoteResponse, error)
-	// Сохранить сообщение ассистента как конспект.
-	// Идемпотентно: повторный вызов для того же сообщения вернёт уже
-	// существующий конспект, а не создаст второй.
+	// Сохранить сообщение ассистента как конспект. +
 	SaveNoteFromMessage(context.Context, *SaveNoteFromMessageRequest) (*SaveNoteFromMessageResponse, error)
 	// Получить конспект по id.
 	GetNote(context.Context, *GetNoteRequest) (*GetNoteResponse, error)
-	// Список конспектов пользователя, новые сверху.
+	// Список конспектов пользователя
 	ListNotes(context.Context, *ListNotesRequest) (*ListNotesResponse, error)
 	// Обновить конспект.
 	// version — версия, которую прочитал клиент. При расхождении

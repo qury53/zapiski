@@ -11,7 +11,7 @@ const (
 	id,
 	chat_id,
 	role,
-	content,
+	COALESCE(content, '') AS content,
 	created_at
 	`
 )

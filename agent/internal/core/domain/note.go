@@ -47,7 +47,7 @@ func NewNoteUninitialized(
 	}
 }
 
-// Конструкитор для создания uninitialized конспекта из сообщения агента
+// Конструктор для создания uninitialized конспекта из сообщения агента
 func NewNoteFromMessage(userID int64, msg Message, title string) Note {
 	now := time.Now()
 

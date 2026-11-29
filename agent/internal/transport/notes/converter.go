@@ -74,3 +74,25 @@ func ToListNotesResponse(notes []domain.Note, total int64) *agentv1.ListNotesRes
 		Total: total,
 	}
 }
+
+// fromProtoNoteSource маппит protobuf enum источника в доменный.
+func fromProtoNoteSource(source agentv1.NoteSource) domain.NoteSource {
+	switch source {
+	case agentv1.NoteSource_NOTE_SOURCE_MANUAL:
+		return domain.NoteSourceManual
+	case agentv1.NoteSource_NOTE_SOURCE_MESSAGE:
+		return domain.NoteSourceMessage
+	default:
+		return domain.NoteSourceUnspecified
+	}
+}
+
+func int64PtrToIntPtr(p *int64) *int {
+	if p == nil {
+		return nil
+	}
+
+	v := int(*p)
+
+	return &v
+}
