@@ -1,4 +1,4 @@
-name: golangci-lint
+name: CI
 on:
   push:
     branches: [ main, master ]
@@ -20,3 +20,5 @@ jobs:
         uses: golangci/golangci-lint-action@v7
         with:
           version: v2.15.0 
+      - name: Run tests
+        run: go test -v -race ./...
