@@ -14,7 +14,7 @@ func (t *UserTransport) GetUsers(
 ) (*userv1.GetUsersResponse, error) {
 	users, err := t.service.GetUsers(ctx, req.Limit, req.Offset)
 	if err != nil {
-		return &userv1.GetUsersResponse{Users: []*userv1.UserProfile{}}, status.Error(
+		return nil, status.Error(
 			transport_grpc_response.RespondCode(err),
 			"GetUsers: failed to get users",
 		)

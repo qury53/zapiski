@@ -24,15 +24,13 @@ func UserProfileDomainToProto(u *domain.UserProfile) *userv1.UserProfile {
 
 // UserProfilesDomainToProto конвертирует срез доменных моделей в GetUsersResponse.
 func UserProfilesDomainToProto(users []domain.UserProfile) *userv1.GetUsersResponse {
-	if len(users) == 0 {
-		return nil
-	}
 	resp := &userv1.GetUsersResponse{
-		Users: make([]*userv1.UserProfile, len(users)),
+		Users: make([]*userv1.UserProfile, 0, len(users)),
 	}
 	for i := range users {
-		resp.Users[i] = UserProfileDomainToProto(&users[i])
+		resp.Users = append(resp.Users, UserProfileDomainToProto(&users[i]))
 	}
+
 	return resp
 }
 
