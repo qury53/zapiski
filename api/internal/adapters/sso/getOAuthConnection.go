@@ -2,6 +2,7 @@ package adapters_sso
 
 import (
 	"context"
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
 
 	"github.com/qury53/GC_learn/api/internal/core/ports"
@@ -9,14 +10,14 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (c *GRPCClient) GetOAuthConnectUrl(ctx context.Context, req ports.OauthConnectRequest, headers ports.HeaderCarrier) (ports.OauthConnectResponse, error) {
+func (c *GRPCClient) GetOAuthConnectUrl(ctx context.Context, req domain.OauthConnectRequest, headers ports.HeaderCarrier) (domain.OauthConnectResponse, error) {
 	provider, err := oauthProviderToPB(req.Provider)
 	if err != nil {
-		return ports.OauthConnectResponse{}, err
+		return domain.OauthConnectResponse{}, err
 	}
 	method, err := codeChallengeMethodToPB(req.CodeChallengeMethod)
 	if err != nil {
-		return ports.OauthConnectResponse{}, err
+		return domain.OauthConnectResponse{}, err
 	}
 	var headerMD, trailerMD metadata.MD
 	resp, err := c.client.GetOAuthConnectUrl(ctx, &ssov1.OAuthConnectRequest{
@@ -27,7 +28,7 @@ func (c *GRPCClient) GetOAuthConnectUrl(ctx context.Context, req ports.OauthConn
 	}, grpc.Header(&headerMD), grpc.Trailer(&trailerMD))
 	copySetCookies(headers, headerMD, trailerMD)
 	if err != nil {
-		return ports.OauthConnectResponse{}, err
+		return domain.OauthConnectResponse{}, err
 	}
-	return ports.OauthConnectResponse{AuthorizationURL: resp.GetAuthorizationUrl(), OAuthState: resp.GetOauthState()}, nil
+	return domain.OauthConnectResponse{AuthorizationURL: resp.GetAuthorizationUrl(), OAuthState: resp.GetOauthState()}, nil
 }

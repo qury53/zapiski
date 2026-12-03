@@ -5,24 +5,20 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"github.com/qury53/GC_learn/platform/logger"
 	"google.golang.org/grpc/metadata"
 )
 
-type TokenPair struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-}
-
 type AuthService interface {
-	Register(ctx context.Context, req RegisterRequest) (RegisterResponse, error)
-	Login(ctx context.Context, req LoginRequest, headers ports.HeaderCarrier) (LoginResponse, error)
-	Refresh(ctx context.Context, refreshToken string, headers ports.HeaderCarrier) (TokenPair, error)
+	Register(ctx context.Context, req domain.RegisterRequest) (domain.RegisterResponse, error)
+	Login(ctx context.Context, req domain.LoginRequest, headers ports.HeaderCarrier) (domain.LoginResponse, error)
+	Refresh(ctx context.Context, refreshToken string, headers ports.HeaderCarrier) (domain.TokenPair, error)
 	Logout(ctx context.Context, refreshToken string, headers ports.HeaderCarrier) error
-	VerifyEmail(ctx context.Context, req VerifyEmailRequest, headers ports.HeaderCarrier) (VerifyEmailResponse, error)
-	HandleOAuthCallback(ctx context.Context, req OauthCallbackRequest, headers ports.HeaderCarrier) (OauthCallbackResponse, error)
-	GetOAuthConnectUrl(ctx context.Context, req OauthConnectRequest, headers ports.HeaderCarrier) (OauthConnectResponse, error)
+	VerifyEmail(ctx context.Context, req domain.VerifyEmailRequest, headers ports.HeaderCarrier) (domain.VerifyEmailResponse, error)
+	HandleOAuthCallback(ctx context.Context, req domain.OauthCallbackRequest, headers ports.HeaderCarrier) (domain.OauthCallbackResponse, error)
+	GetOAuthConnectUrl(ctx context.Context, req domain.OauthConnectRequest, headers ports.HeaderCarrier) (domain.OauthConnectResponse, error)
 }
 
 type AuthHandler struct {
@@ -80,4 +76,9 @@ func extractCodeVerifierFromCookie(ctx context.Context) string {
 		return cookie.Value
 	}
 	return ""
+}
+
+type TokenPair struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
 }

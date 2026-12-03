@@ -2,6 +2,7 @@ package adapters_sso
 
 import (
 	"context"
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
 
 	"github.com/qury53/GC_learn/api/internal/core/ports"
@@ -9,10 +10,10 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (c *GRPCClient) HandleOAuthCallback(ctx context.Context, req ports.OauthCallbackRequest, headers ports.HeaderCarrier) (ports.OauthCallbackResponse, error) {
+func (c *GRPCClient) HandleOAuthCallback(ctx context.Context, req domain.OauthCallbackRequest, headers ports.HeaderCarrier) (domain.OauthCallbackResponse, error) {
 	provider, err := oauthProviderToPB(req.Provider)
 	if err != nil {
-		return ports.OauthCallbackResponse{}, err
+		return domain.OauthCallbackResponse{}, err
 	}
 	var headerMD, trailerMD metadata.MD
 	resp, err := c.client.HandleOAuthCallback(ctx, &ssov1.OAuthCallbackRequest{
@@ -23,7 +24,7 @@ func (c *GRPCClient) HandleOAuthCallback(ctx context.Context, req ports.OauthCal
 	}, grpc.Header(&headerMD), grpc.Trailer(&trailerMD))
 	copySetCookies(headers, headerMD, trailerMD)
 	if err != nil {
-		return ports.OauthCallbackResponse{}, err
+		return domain.OauthCallbackResponse{}, err
 	}
-	return ports.OauthCallbackResponse{AccessToken: resp.GetAccessToken(), UserID: resp.GetUserId()}, nil
+	return domain.OauthCallbackResponse{AccessToken: resp.GetAccessToken(), UserID: resp.GetUserId()}, nil
 }

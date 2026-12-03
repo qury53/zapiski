@@ -2,6 +2,7 @@ package adapters_sso
 
 import (
 	"context"
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
 
 	"github.com/qury53/GC_learn/api/internal/core/ports"
@@ -9,12 +10,12 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-func (c *GRPCClient) Refresh(ctx context.Context, refreshToken string, headers ports.HeaderCarrier) (ports.TokenPair, error) {
+func (c *GRPCClient) Refresh(ctx context.Context, refreshToken string, headers ports.HeaderCarrier) (domain.TokenPair, error) {
 	var headerMD, trailerMD metadata.MD
 	resp, err := c.client.Refresh(ctx, &ssov1.RefreshRequest{RefreshToken: refreshToken}, grpc.Header(&headerMD), grpc.Trailer(&trailerMD))
 	copySetCookies(headers, headerMD, trailerMD)
 	if err != nil {
-		return ports.TokenPair{}, err
+		return domain.TokenPair{}, err
 	}
-	return ports.TokenPair{AccessToken: resp.GetAccessToken(), RefreshToken: resp.GetRefreshToken()}, nil
+	return domain.TokenPair{AccessToken: resp.GetAccessToken(), RefreshToken: resp.GetRefreshToken()}, nil
 }

@@ -2,6 +2,7 @@ package adapters_sso
 
 import (
 	"fmt"
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
 	"strings"
 
@@ -20,14 +21,14 @@ func copySetCookies(headers ports.HeaderCarrier, mds ...metadata.MD) {
 	}
 }
 
-func authStatusFromPB(s ssov1.AuthStatus) (ports.AuthStatus, error) {
+func authStatusFromPB(s ssov1.AuthStatus) (domain.AuthStatus, error) {
 	switch s {
 	case ssov1.AuthStatus_AUTH_STATUS_ACTIVE:
-		return ports.AuthStatusActive, nil
+		return domain.AuthStatusActive, nil
 	case ssov1.AuthStatus_AUTH_STATUS_PENDING_VERIFICATION:
-		return ports.AuthStatusPendingVerification, nil
+		return domain.AuthStatusPendingVerification, nil
 	case ssov1.AuthStatus_AUTH_STATUS_BLOCKED:
-		return ports.AuthStatusBlocked, nil
+		return domain.AuthStatusBlocked, nil
 	case ssov1.AuthStatus_AUTH_STATUS_UNSPECIFIED:
 		return "", fmt.Errorf("auth status is unspecified")
 	default:
