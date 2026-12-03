@@ -22,10 +22,13 @@ import (
 	agent_transport "github.com/qury53/GC_learn/agent/internal/transport/agent"
 	notes_transport "github.com/qury53/GC_learn/agent/internal/transport/notes"
 	"github.com/qury53/GC_learn/platform/auth"
+	clientip "github.com/qury53/GC_learn/platform/client_ip"
 	"github.com/qury53/GC_learn/platform/interceptor"
 	"github.com/qury53/GC_learn/platform/logger"
 	prometheus_metrics "github.com/qury53/GC_learn/platform/metrics"
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
+	"github.com/qury53/GC_learn/platform/ratelimit"
+	"github.com/qury53/GC_learn/platform/redis"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -68,6 +71,13 @@ func New(
 
 		return nil, fmt.Errorf("postgres pool initialization failed: %w", err)
 	}
+	redisConfig := redis.NewConfigMust()
+	redisClient, err := redis.NewClient(ctx, redisConfig)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client")
+	}
+
+	rateLimiter := ratelimit.New(redisClient)
 
 	app.closers = append(app.closers, pool.Close)
 
@@ -107,11 +117,26 @@ func New(
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 	authPolicy := auth.NewPolicy()
 
+	ratePolicies := map[string]ratelimit.Policy{
+		"/agent.v1.AgentService/ChatCompletion":     {Limit: ratelimit.AIRequest, Key: ratelimit.UserIDKey},
+		"/agent.v1.AgentService/CreateChat":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.AgentService/GetChats":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.AgentService/GetMessages":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/CreateNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/GetNote":             {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/SaveNoteFromMessage": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/ListNotes":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/UpdateNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.NoteService/DeleteNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+	}
+
 	s := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			interceptor.TimeoutUnaryInterceptor(30*time.Second),
 			interceptor.RecoveryInterceptor(log),
+			interceptor.TimeoutUnaryInterceptor(30*time.Second),
+			clientip.UnaryServerInterceptor(),
 			auth.UnaryServerInterceptor(authValidator, authPolicy),
+			ratelimit.UnaryServerInterceptor(rateLimiter, ratePolicies),
 			srvMetrics.UnaryServerInterceptor(),
 			interceptor.LoggingUnaryInterceptor(log, serviceName),
 		),

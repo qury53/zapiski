@@ -100,14 +100,7 @@ func getUserAgent(ctx context.Context) string {
 
 func getClientIP(ctx context.Context) *netip.Addr {
 	if md, ok := metadata.FromIncomingContext(ctx); ok {
-		if xff := md.Get("x-forwarded-for"); len(xff) > 0 {
-			rawIP, _, _ := strings.Cut(xff[0], ",")
-			if addr, err := netip.ParseAddr(strings.TrimSpace(rawIP)); err == nil {
-				unmapped := addr.Unmap()
-				return &unmapped
-			}
-		}
-		if xri := md.Get("x-real-ip"); len(xri) > 0 {
+		if xri := md.Get("x-client-ip"); len(xri) > 0 {
 			if addr, err := netip.ParseAddr(strings.TrimSpace(xri[0])); err == nil {
 				unmapped := addr.Unmap()
 				return &unmapped
