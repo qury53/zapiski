@@ -1,0 +1,251 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "shared/pkg/proto/agent/v1;agentv1";
+
+// QuizService
+//
+// Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
+// поэтому user_id в запросах не передаётся.
+service QuizService {
+  // Создать квиз из конспекта или документа.
+  // Генерация асинхронная: возвращается квиз со статусом PENDING,
+  // клиент поллит GetQuiz до READY/FAILED.
+  rpc CreateQuiz(CreateQuizRequest) returns (CreateQuizResponse);
+
+  // Получить квиз с вопросами.
+  // Правильные ответы и объяснения не отдаются до сдачи
+  // (см. SubmitQuiz и GetQuizResult).
+  rpc GetQuiz(GetQuizRequest) returns (GetQuizResponse);
+
+  // Список квизов пользователя.
+  rpc ListQuizzes(ListQuizzesRequest) returns (ListQuizzesResponse);
+
+  // Начать попытку. Если активная попытка уже есть — вернётся она.
+  rpc StartAttempt(StartAttemptRequest) returns (StartAttemptResponse);
+
+  // Сдать квиз: сервер проверяет ответы и считает баллы.
+  // Повторная сдача с тем же attempt_id идемпотентна.
+  rpc SubmitQuiz(SubmitQuizRequest) returns (SubmitQuizResponse);
+
+  // Результат попытки: вопросы, ответы пользователя, правильные ответы
+  // и объяснения. Доступно только после SubmitQuiz.
+  rpc GetQuizResult(GetQuizResultRequest) returns (GetQuizResultResponse);
+
+  // Мягко удалить квиз.
+  rpc DeleteQuiz(DeleteQuizRequest) returns (DeleteQuizResponse);
+}
+
+// Источник квиза.
+enum QuizSource {
+  QUIZ_SOURCE_UNSPECIFIED = 0;
+
+  // Создан из конспекта.
+  QUIZ_SOURCE_NOTE = 1;
+
+  // Создан из загруженного документа.
+  QUIZ_SOURCE_DOCUMENT = 2;
+}
+
+enum QuizStatus {
+  QUIZ_STATUS_UNSPECIFIED = 0;
+  QUIZ_STATUS_PENDING = 1;
+  QUIZ_STATUS_READY = 2;
+  QUIZ_STATUS_FAILED = 3;
+}
+
+enum QuizDifficulty {
+  QUIZ_DIFFICULTY_UNSPECIFIED = 0;
+  QUIZ_DIFFICULTY_EASY = 1;
+  QUIZ_DIFFICULTY_MEDIUM = 2;
+  QUIZ_DIFFICULTY_HARD = 3;
+}
+
+enum QuestionType {
+  QUESTION_TYPE_UNSPECIFIED = 0;
+  QUESTION_TYPE_SINGLE_CHOICE = 1;
+  QUESTION_TYPE_MULTIPLE_CHOICE = 2;
+  QUESTION_TYPE_TRUE_FALSE = 3;
+  QUESTION_TYPE_SHORT_ANSWER = 4;
+}
+
+enum AttemptStatus {
+  ATTEMPT_STATUS_UNSPECIFIED = 0;
+  ATTEMPT_STATUS_IN_PROGRESS = 1;
+  ATTEMPT_STATUS_SUBMITTED = 2;
+  ATTEMPT_STATUS_ABANDONED = 3;
+}
+
+// Краткая информация о квизе без вопросов.
+message QuizSummary {
+  int64 id = 1;
+  string title = 2;
+  QuizStatus status = 3;
+  QuizDifficulty difficulty = 4;
+  QuizSource source = 5;
+
+  // Заполнено для source = QUIZ_SOURCE_NOTE, пока конспект не удалён.
+  optional int64 note_id = 6;
+
+  // Заполнено для source = QUIZ_SOURCE_DOCUMENT, пока документ не удалён.
+  optional int64 document_id = 7;
+
+  int32 question_count = 8;
+
+  // Безопасное сообщение об ошибке для status = QUIZ_STATUS_FAILED.
+  optional string error = 9;
+
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// Квиз с вопросами. В GetQuiz вопросы не содержат правильных ответов.
+message Quiz {
+  QuizSummary summary = 1;
+  repeated Question questions = 2;
+}
+
+message Question {
+  int64 id = 1;
+  int32 position = 2;
+  QuestionType type = 3;
+  string prompt = 4;
+
+  // Варианты ответа. Для QUESTION_TYPE_SHORT_ANSWER пусто.
+  repeated Option options = 5;
+
+  int32 points = 6;
+
+  // Необязательная ссылка на источник (страница PDF или цитата).
+  optional int32 source_page = 7;
+  optional string source_quote = 8;
+}
+
+message Option {
+  int64 id = 1;
+  int32 position = 2;
+  string text = 3;
+}
+
+message QuizSettings {
+  // Если не задан — сервер соберёт заголовок из конспекта/файла.
+  optional string title = 1;
+
+  QuizDifficulty difficulty = 2;
+
+  // Если не задано — сервер выберет количество сам.
+  optional int32 question_count = 3;
+
+  // Дополнительные пожелания пользователя.
+  optional string additions = 4;
+
+  // Если пусто — сервер выберет типы сам.
+  repeated QuestionType question_types = 5;
+}
+
+message CreateQuizRequest {
+  oneof source {
+    int64 note_id = 1;
+    int64 document_id = 2;
+  }
+
+  QuizSettings settings = 3;
+}
+
+message CreateQuizResponse {
+  QuizSummary quiz = 1;
+}
+
+message GetQuizRequest {
+  int64 quiz_id = 1;
+}
+
+message GetQuizResponse {
+  Quiz quiz = 1;
+}
+
+message ListQuizzesRequest {
+  optional int64 limit = 1;
+  optional int64 offset = 2;
+
+  // UNSPECIFIED — без фильтра.
+  QuizStatus status = 3;
+  QuizSource source = 4;
+}
+
+message ListQuizzesResponse {
+  repeated QuizSummary quizzes = 1;
+  int64 total = 2;
+}
+
+message Attempt {
+  int64 id = 1;
+  int64 quiz_id = 2;
+  AttemptStatus status = 3;
+  google.protobuf.Timestamp started_at = 4;
+  optional google.protobuf.Timestamp finished_at = 5;
+  optional int32 earned_points = 6;
+  optional int32 max_points = 7;
+  optional double score_percent = 8;
+}
+
+message StartAttemptRequest {
+  int64 quiz_id = 1;
+}
+
+message StartAttemptResponse {
+  Attempt attempt = 1;
+}
+
+message QuizAnswer {
+  int64 question_id = 1;
+
+  // Для choice-вопросов: один или несколько option_id.
+  repeated int64 option_ids = 2;
+
+  // Для QUESTION_TYPE_SHORT_ANSWER.
+  optional string text = 3;
+}
+
+message SubmitQuizRequest {
+  int64 attempt_id = 1;
+  repeated QuizAnswer answers = 2;
+}
+
+message QuestionResult {
+  int64 question_id = 1;
+  bool correct = 2;
+  int32 points_awarded = 3;
+
+  repeated int64 selected_option_ids = 4;
+  optional string text_answer = 5;
+
+  // Правильные ответы и объяснение доступны только после сдачи.
+  repeated int64 correct_option_ids = 6;
+  optional string correct_text = 7;
+  optional string explanation = 8;
+}
+
+message SubmitQuizResponse {
+  Attempt attempt = 1;
+  repeated QuestionResult results = 2;
+}
+
+message GetQuizResultRequest {
+  int64 attempt_id = 1;
+}
+
+message GetQuizResultResponse {
+  Quiz quiz = 1;
+  Attempt attempt = 2;
+  repeated QuestionResult results = 3;
+}
+
+message DeleteQuizRequest {
+  int64 quiz_id = 1;
+}
+
+message DeleteQuizResponse {}
