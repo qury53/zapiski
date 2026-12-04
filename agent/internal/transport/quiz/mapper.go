@@ -32,24 +32,11 @@ func ToDomainSettings(settings *agentv1.QuizSettings) domain.QuizSettings {
 func ToDomainCreateQuiz(
 	req *agentv1.CreateQuizRequest,
 ) domain.CreateQuiz {
-
-	//TODO: переделать из oneof source -> 2 поля
-	// 1. SourceType source (enum)
-	// 2. int64 source_id
-	domainCreateQuiz := domain.CreateQuiz{
-		Source: domain.QuizSourceNote,
+	return domain.CreateQuiz{
+		Source:   domain.QuizSource(req.GetSource()),
+		SourceID: req.GetSourceId(),
+		Settings: ToDomainSettings(req.Settings),
 	}
-
-	sourceID := req.GetNoteId()
-
-	if sourceID == 0 {
-		domainCreateQuiz.Source = domain.QuizSourceDocument
-		sourceID = req.GetDocumentId()
-	}
-
-	domainCreateQuiz.Settings = ToDomainSettings(req.Settings)
-
-	return domainCreateQuiz
 }
 
 func ToProtoCreateQuizResponse(

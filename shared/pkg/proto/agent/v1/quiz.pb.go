@@ -285,6 +285,55 @@ func (AttemptStatus) EnumDescriptor() ([]byte, []int) {
 	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{4}
 }
 
+type SourceType int32
+
+const (
+	SourceType_SOURCE_TYPE_UNSPECIFIED SourceType = 0
+	SourceType_SOURCE_TYPE_NOTE        SourceType = 1
+	SourceType_SOURCE_TYPE_DOCUMENT    SourceType = 2
+)
+
+// Enum value maps for SourceType.
+var (
+	SourceType_name = map[int32]string{
+		0: "SOURCE_TYPE_UNSPECIFIED",
+		1: "SOURCE_TYPE_NOTE",
+		2: "SOURCE_TYPE_DOCUMENT",
+	}
+	SourceType_value = map[string]int32{
+		"SOURCE_TYPE_UNSPECIFIED": 0,
+		"SOURCE_TYPE_NOTE":        1,
+		"SOURCE_TYPE_DOCUMENT":    2,
+	}
+)
+
+func (x SourceType) Enum() *SourceType {
+	p := new(SourceType)
+	*p = x
+	return p
+}
+
+func (x SourceType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SourceType) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_quiz_proto_enumTypes[5].Descriptor()
+}
+
+func (SourceType) Type() protoreflect.EnumType {
+	return &file_agent_v1_quiz_proto_enumTypes[5]
+}
+
+func (x SourceType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SourceType.Descriptor instead.
+func (SourceType) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{5}
+}
+
 // Краткая информация о квизе без вопросов.
 type QuizSummary struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
@@ -709,13 +758,10 @@ func (x *QuizSettings) GetQuestionTypes() []QuestionType {
 }
 
 type CreateQuizRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Types that are valid to be assigned to Source:
-	//
-	//	*CreateQuizRequest_NoteId
-	//	*CreateQuizRequest_DocumentId
-	Source        isCreateQuizRequest_Source `protobuf_oneof:"source"`
-	Settings      *QuizSettings              `protobuf:"bytes,3,opt,name=settings,proto3" json:"settings,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Source        SourceType             `protobuf:"varint,1,opt,name=source,proto3,enum=agent.v1.SourceType" json:"source,omitempty"`
+	SourceId      int64                  `protobuf:"varint,2,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	Settings      *QuizSettings          `protobuf:"bytes,3,opt,name=settings,proto3" json:"settings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -750,27 +796,16 @@ func (*CreateQuizRequest) Descriptor() ([]byte, []int) {
 	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *CreateQuizRequest) GetSource() isCreateQuizRequest_Source {
+func (x *CreateQuizRequest) GetSource() SourceType {
 	if x != nil {
 		return x.Source
 	}
-	return nil
+	return SourceType_SOURCE_TYPE_UNSPECIFIED
 }
 
-func (x *CreateQuizRequest) GetNoteId() int64 {
+func (x *CreateQuizRequest) GetSourceId() int64 {
 	if x != nil {
-		if x, ok := x.Source.(*CreateQuizRequest_NoteId); ok {
-			return x.NoteId
-		}
-	}
-	return 0
-}
-
-func (x *CreateQuizRequest) GetDocumentId() int64 {
-	if x != nil {
-		if x, ok := x.Source.(*CreateQuizRequest_DocumentId); ok {
-			return x.DocumentId
-		}
+		return x.SourceId
 	}
 	return 0
 }
@@ -781,22 +816,6 @@ func (x *CreateQuizRequest) GetSettings() *QuizSettings {
 	}
 	return nil
 }
-
-type isCreateQuizRequest_Source interface {
-	isCreateQuizRequest_Source()
-}
-
-type CreateQuizRequest_NoteId struct {
-	NoteId int64 `protobuf:"varint,1,opt,name=note_id,json=noteId,proto3,oneof"`
-}
-
-type CreateQuizRequest_DocumentId struct {
-	DocumentId int64 `protobuf:"varint,2,opt,name=document_id,json=documentId,proto3,oneof"`
-}
-
-func (*CreateQuizRequest_NoteId) isCreateQuizRequest_Source() {}
-
-func (*CreateQuizRequest_DocumentId) isCreateQuizRequest_Source() {}
 
 type CreateQuizResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1747,13 +1766,11 @@ const file_agent_v1_quiz_proto_rawDesc = "" +
 	"\x06_titleB\x11\n" +
 	"\x0f_question_countB\f\n" +
 	"\n" +
-	"_additions\"\x8f\x01\n" +
-	"\x11CreateQuizRequest\x12\x19\n" +
-	"\anote_id\x18\x01 \x01(\x03H\x00R\x06noteId\x12!\n" +
-	"\vdocument_id\x18\x02 \x01(\x03H\x00R\n" +
-	"documentId\x122\n" +
-	"\bsettings\x18\x03 \x01(\v2\x16.agent.v1.QuizSettingsR\bsettingsB\b\n" +
-	"\x06source\"?\n" +
+	"_additions\"\x92\x01\n" +
+	"\x11CreateQuizRequest\x12,\n" +
+	"\x06source\x18\x01 \x01(\x0e2\x14.agent.v1.SourceTypeR\x06source\x12\x1b\n" +
+	"\tsource_id\x18\x02 \x01(\x03R\bsourceId\x122\n" +
+	"\bsettings\x18\x03 \x01(\v2\x16.agent.v1.QuizSettingsR\bsettings\"?\n" +
 	"\x12CreateQuizResponse\x12)\n" +
 	"\x04quiz\x18\x01 \x01(\v2\x15.agent.v1.QuizSummaryR\x04quiz\")\n" +
 	"\x0eGetQuizRequest\x12\x17\n" +
@@ -1855,7 +1872,12 @@ const file_agent_v1_quiz_proto_rawDesc = "" +
 	"\x1aATTEMPT_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aATTEMPT_STATUS_IN_PROGRESS\x10\x01\x12\x1c\n" +
 	"\x18ATTEMPT_STATUS_SUBMITTED\x10\x02\x12\x1c\n" +
-	"\x18ATTEMPT_STATUS_ABANDONED\x10\x032\x95\x04\n" +
+	"\x18ATTEMPT_STATUS_ABANDONED\x10\x03*Y\n" +
+	"\n" +
+	"SourceType\x12\x1b\n" +
+	"\x17SOURCE_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10SOURCE_TYPE_NOTE\x10\x01\x12\x18\n" +
+	"\x14SOURCE_TYPE_DOCUMENT\x10\x022\x95\x04\n" +
 	"\vQuizService\x12G\n" +
 	"\n" +
 	"CreateQuiz\x12\x1b.agent.v1.CreateQuizRequest\x1a\x1c.agent.v1.CreateQuizResponse\x12>\n" +
@@ -1881,7 +1903,7 @@ func file_agent_v1_quiz_proto_rawDescGZIP() []byte {
 	return file_agent_v1_quiz_proto_rawDescData
 }
 
-var file_agent_v1_quiz_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_agent_v1_quiz_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_agent_v1_quiz_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_agent_v1_quiz_proto_goTypes = []any{
 	(QuizSource)(0),               // 0: agent.v1.QuizSource
@@ -1889,77 +1911,79 @@ var file_agent_v1_quiz_proto_goTypes = []any{
 	(QuizDifficulty)(0),           // 2: agent.v1.QuizDifficulty
 	(QuestionType)(0),             // 3: agent.v1.QuestionType
 	(AttemptStatus)(0),            // 4: agent.v1.AttemptStatus
-	(*QuizSummary)(nil),           // 5: agent.v1.QuizSummary
-	(*Quiz)(nil),                  // 6: agent.v1.Quiz
-	(*Question)(nil),              // 7: agent.v1.Question
-	(*Option)(nil),                // 8: agent.v1.Option
-	(*QuizSettings)(nil),          // 9: agent.v1.QuizSettings
-	(*CreateQuizRequest)(nil),     // 10: agent.v1.CreateQuizRequest
-	(*CreateQuizResponse)(nil),    // 11: agent.v1.CreateQuizResponse
-	(*GetQuizRequest)(nil),        // 12: agent.v1.GetQuizRequest
-	(*GetQuizResponse)(nil),       // 13: agent.v1.GetQuizResponse
-	(*ListQuizzesRequest)(nil),    // 14: agent.v1.ListQuizzesRequest
-	(*ListQuizzesResponse)(nil),   // 15: agent.v1.ListQuizzesResponse
-	(*Attempt)(nil),               // 16: agent.v1.Attempt
-	(*StartAttemptRequest)(nil),   // 17: agent.v1.StartAttemptRequest
-	(*StartAttemptResponse)(nil),  // 18: agent.v1.StartAttemptResponse
-	(*QuizAnswer)(nil),            // 19: agent.v1.QuizAnswer
-	(*SubmitQuizRequest)(nil),     // 20: agent.v1.SubmitQuizRequest
-	(*QuestionResult)(nil),        // 21: agent.v1.QuestionResult
-	(*SubmitQuizResponse)(nil),    // 22: agent.v1.SubmitQuizResponse
-	(*GetQuizResultRequest)(nil),  // 23: agent.v1.GetQuizResultRequest
-	(*GetQuizResultResponse)(nil), // 24: agent.v1.GetQuizResultResponse
-	(*DeleteQuizRequest)(nil),     // 25: agent.v1.DeleteQuizRequest
-	(*DeleteQuizResponse)(nil),    // 26: agent.v1.DeleteQuizResponse
-	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
+	(SourceType)(0),               // 5: agent.v1.SourceType
+	(*QuizSummary)(nil),           // 6: agent.v1.QuizSummary
+	(*Quiz)(nil),                  // 7: agent.v1.Quiz
+	(*Question)(nil),              // 8: agent.v1.Question
+	(*Option)(nil),                // 9: agent.v1.Option
+	(*QuizSettings)(nil),          // 10: agent.v1.QuizSettings
+	(*CreateQuizRequest)(nil),     // 11: agent.v1.CreateQuizRequest
+	(*CreateQuizResponse)(nil),    // 12: agent.v1.CreateQuizResponse
+	(*GetQuizRequest)(nil),        // 13: agent.v1.GetQuizRequest
+	(*GetQuizResponse)(nil),       // 14: agent.v1.GetQuizResponse
+	(*ListQuizzesRequest)(nil),    // 15: agent.v1.ListQuizzesRequest
+	(*ListQuizzesResponse)(nil),   // 16: agent.v1.ListQuizzesResponse
+	(*Attempt)(nil),               // 17: agent.v1.Attempt
+	(*StartAttemptRequest)(nil),   // 18: agent.v1.StartAttemptRequest
+	(*StartAttemptResponse)(nil),  // 19: agent.v1.StartAttemptResponse
+	(*QuizAnswer)(nil),            // 20: agent.v1.QuizAnswer
+	(*SubmitQuizRequest)(nil),     // 21: agent.v1.SubmitQuizRequest
+	(*QuestionResult)(nil),        // 22: agent.v1.QuestionResult
+	(*SubmitQuizResponse)(nil),    // 23: agent.v1.SubmitQuizResponse
+	(*GetQuizResultRequest)(nil),  // 24: agent.v1.GetQuizResultRequest
+	(*GetQuizResultResponse)(nil), // 25: agent.v1.GetQuizResultResponse
+	(*DeleteQuizRequest)(nil),     // 26: agent.v1.DeleteQuizRequest
+	(*DeleteQuizResponse)(nil),    // 27: agent.v1.DeleteQuizResponse
+	(*timestamppb.Timestamp)(nil), // 28: google.protobuf.Timestamp
 }
 var file_agent_v1_quiz_proto_depIdxs = []int32{
 	1,  // 0: agent.v1.QuizSummary.status:type_name -> agent.v1.QuizStatus
 	2,  // 1: agent.v1.QuizSummary.difficulty:type_name -> agent.v1.QuizDifficulty
 	0,  // 2: agent.v1.QuizSummary.source:type_name -> agent.v1.QuizSource
-	27, // 3: agent.v1.QuizSummary.created_at:type_name -> google.protobuf.Timestamp
-	27, // 4: agent.v1.QuizSummary.updated_at:type_name -> google.protobuf.Timestamp
-	5,  // 5: agent.v1.Quiz.summary:type_name -> agent.v1.QuizSummary
-	7,  // 6: agent.v1.Quiz.questions:type_name -> agent.v1.Question
+	28, // 3: agent.v1.QuizSummary.created_at:type_name -> google.protobuf.Timestamp
+	28, // 4: agent.v1.QuizSummary.updated_at:type_name -> google.protobuf.Timestamp
+	6,  // 5: agent.v1.Quiz.summary:type_name -> agent.v1.QuizSummary
+	8,  // 6: agent.v1.Quiz.questions:type_name -> agent.v1.Question
 	3,  // 7: agent.v1.Question.type:type_name -> agent.v1.QuestionType
-	8,  // 8: agent.v1.Question.options:type_name -> agent.v1.Option
+	9,  // 8: agent.v1.Question.options:type_name -> agent.v1.Option
 	2,  // 9: agent.v1.QuizSettings.difficulty:type_name -> agent.v1.QuizDifficulty
 	3,  // 10: agent.v1.QuizSettings.question_types:type_name -> agent.v1.QuestionType
-	9,  // 11: agent.v1.CreateQuizRequest.settings:type_name -> agent.v1.QuizSettings
-	5,  // 12: agent.v1.CreateQuizResponse.quiz:type_name -> agent.v1.QuizSummary
-	6,  // 13: agent.v1.GetQuizResponse.quiz:type_name -> agent.v1.Quiz
-	1,  // 14: agent.v1.ListQuizzesRequest.status:type_name -> agent.v1.QuizStatus
-	0,  // 15: agent.v1.ListQuizzesRequest.source:type_name -> agent.v1.QuizSource
-	5,  // 16: agent.v1.ListQuizzesResponse.quizzes:type_name -> agent.v1.QuizSummary
-	4,  // 17: agent.v1.Attempt.status:type_name -> agent.v1.AttemptStatus
-	27, // 18: agent.v1.Attempt.started_at:type_name -> google.protobuf.Timestamp
-	27, // 19: agent.v1.Attempt.finished_at:type_name -> google.protobuf.Timestamp
-	16, // 20: agent.v1.StartAttemptResponse.attempt:type_name -> agent.v1.Attempt
-	19, // 21: agent.v1.SubmitQuizRequest.answers:type_name -> agent.v1.QuizAnswer
-	16, // 22: agent.v1.SubmitQuizResponse.attempt:type_name -> agent.v1.Attempt
-	21, // 23: agent.v1.SubmitQuizResponse.results:type_name -> agent.v1.QuestionResult
-	6,  // 24: agent.v1.GetQuizResultResponse.quiz:type_name -> agent.v1.Quiz
-	16, // 25: agent.v1.GetQuizResultResponse.attempt:type_name -> agent.v1.Attempt
-	21, // 26: agent.v1.GetQuizResultResponse.results:type_name -> agent.v1.QuestionResult
-	10, // 27: agent.v1.QuizService.CreateQuiz:input_type -> agent.v1.CreateQuizRequest
-	12, // 28: agent.v1.QuizService.GetQuiz:input_type -> agent.v1.GetQuizRequest
-	14, // 29: agent.v1.QuizService.ListQuizzes:input_type -> agent.v1.ListQuizzesRequest
-	17, // 30: agent.v1.QuizService.StartAttempt:input_type -> agent.v1.StartAttemptRequest
-	20, // 31: agent.v1.QuizService.SubmitQuiz:input_type -> agent.v1.SubmitQuizRequest
-	23, // 32: agent.v1.QuizService.GetQuizResult:input_type -> agent.v1.GetQuizResultRequest
-	25, // 33: agent.v1.QuizService.DeleteQuiz:input_type -> agent.v1.DeleteQuizRequest
-	11, // 34: agent.v1.QuizService.CreateQuiz:output_type -> agent.v1.CreateQuizResponse
-	13, // 35: agent.v1.QuizService.GetQuiz:output_type -> agent.v1.GetQuizResponse
-	15, // 36: agent.v1.QuizService.ListQuizzes:output_type -> agent.v1.ListQuizzesResponse
-	18, // 37: agent.v1.QuizService.StartAttempt:output_type -> agent.v1.StartAttemptResponse
-	22, // 38: agent.v1.QuizService.SubmitQuiz:output_type -> agent.v1.SubmitQuizResponse
-	24, // 39: agent.v1.QuizService.GetQuizResult:output_type -> agent.v1.GetQuizResultResponse
-	26, // 40: agent.v1.QuizService.DeleteQuiz:output_type -> agent.v1.DeleteQuizResponse
-	34, // [34:41] is the sub-list for method output_type
-	27, // [27:34] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	5,  // 11: agent.v1.CreateQuizRequest.source:type_name -> agent.v1.SourceType
+	10, // 12: agent.v1.CreateQuizRequest.settings:type_name -> agent.v1.QuizSettings
+	6,  // 13: agent.v1.CreateQuizResponse.quiz:type_name -> agent.v1.QuizSummary
+	7,  // 14: agent.v1.GetQuizResponse.quiz:type_name -> agent.v1.Quiz
+	1,  // 15: agent.v1.ListQuizzesRequest.status:type_name -> agent.v1.QuizStatus
+	0,  // 16: agent.v1.ListQuizzesRequest.source:type_name -> agent.v1.QuizSource
+	6,  // 17: agent.v1.ListQuizzesResponse.quizzes:type_name -> agent.v1.QuizSummary
+	4,  // 18: agent.v1.Attempt.status:type_name -> agent.v1.AttemptStatus
+	28, // 19: agent.v1.Attempt.started_at:type_name -> google.protobuf.Timestamp
+	28, // 20: agent.v1.Attempt.finished_at:type_name -> google.protobuf.Timestamp
+	17, // 21: agent.v1.StartAttemptResponse.attempt:type_name -> agent.v1.Attempt
+	20, // 22: agent.v1.SubmitQuizRequest.answers:type_name -> agent.v1.QuizAnswer
+	17, // 23: agent.v1.SubmitQuizResponse.attempt:type_name -> agent.v1.Attempt
+	22, // 24: agent.v1.SubmitQuizResponse.results:type_name -> agent.v1.QuestionResult
+	7,  // 25: agent.v1.GetQuizResultResponse.quiz:type_name -> agent.v1.Quiz
+	17, // 26: agent.v1.GetQuizResultResponse.attempt:type_name -> agent.v1.Attempt
+	22, // 27: agent.v1.GetQuizResultResponse.results:type_name -> agent.v1.QuestionResult
+	11, // 28: agent.v1.QuizService.CreateQuiz:input_type -> agent.v1.CreateQuizRequest
+	13, // 29: agent.v1.QuizService.GetQuiz:input_type -> agent.v1.GetQuizRequest
+	15, // 30: agent.v1.QuizService.ListQuizzes:input_type -> agent.v1.ListQuizzesRequest
+	18, // 31: agent.v1.QuizService.StartAttempt:input_type -> agent.v1.StartAttemptRequest
+	21, // 32: agent.v1.QuizService.SubmitQuiz:input_type -> agent.v1.SubmitQuizRequest
+	24, // 33: agent.v1.QuizService.GetQuizResult:input_type -> agent.v1.GetQuizResultRequest
+	26, // 34: agent.v1.QuizService.DeleteQuiz:input_type -> agent.v1.DeleteQuizRequest
+	12, // 35: agent.v1.QuizService.CreateQuiz:output_type -> agent.v1.CreateQuizResponse
+	14, // 36: agent.v1.QuizService.GetQuiz:output_type -> agent.v1.GetQuizResponse
+	16, // 37: agent.v1.QuizService.ListQuizzes:output_type -> agent.v1.ListQuizzesResponse
+	19, // 38: agent.v1.QuizService.StartAttempt:output_type -> agent.v1.StartAttemptResponse
+	23, // 39: agent.v1.QuizService.SubmitQuiz:output_type -> agent.v1.SubmitQuizResponse
+	25, // 40: agent.v1.QuizService.GetQuizResult:output_type -> agent.v1.GetQuizResultResponse
+	27, // 41: agent.v1.QuizService.DeleteQuiz:output_type -> agent.v1.DeleteQuizResponse
+	35, // [35:42] is the sub-list for method output_type
+	28, // [28:35] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_quiz_proto_init() }
@@ -1970,10 +1994,6 @@ func file_agent_v1_quiz_proto_init() {
 	file_agent_v1_quiz_proto_msgTypes[0].OneofWrappers = []any{}
 	file_agent_v1_quiz_proto_msgTypes[2].OneofWrappers = []any{}
 	file_agent_v1_quiz_proto_msgTypes[4].OneofWrappers = []any{}
-	file_agent_v1_quiz_proto_msgTypes[5].OneofWrappers = []any{
-		(*CreateQuizRequest_NoteId)(nil),
-		(*CreateQuizRequest_DocumentId)(nil),
-	}
 	file_agent_v1_quiz_proto_msgTypes[9].OneofWrappers = []any{}
 	file_agent_v1_quiz_proto_msgTypes[11].OneofWrappers = []any{}
 	file_agent_v1_quiz_proto_msgTypes[14].OneofWrappers = []any{}
@@ -1983,7 +2003,7 @@ func file_agent_v1_quiz_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_quiz_proto_rawDesc), len(file_agent_v1_quiz_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,

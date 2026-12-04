@@ -19,13 +19,6 @@ func (t *QuizTransport) CreateQuiz(
 		return nil, status.Error(codes.Unauthenticated, "no identity")
 	}
 
-	document_id := req.GetDocumentId()
-	note_id := req.GetNoteId()
-
-	if document_id == 0 && note_id == 0 {
-		return nil, status.Error(codes.InvalidArgument, "document or note not set")
-	}
-
 	quiz, err := t.quizService.CreateQuiz(ctx, userID, ToDomainCreateQuiz(req))
 	if err != nil {
 		return nil, status.Error(

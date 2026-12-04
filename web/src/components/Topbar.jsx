@@ -1,0 +1,75 @@
+import { Bell, Flame, Moon, Sun } from 'lucide-react';
+import { useApp } from '../context/AppContext.jsx';
+
+const pageMeta = {
+  chat: {
+    eyebrow: 'AI-наставник',
+    title: 'Чат',
+    subtitle: 'Задавайте вопросы и сохраняйте лучшее в конспекты',
+  },
+  notes: {
+    eyebrow: 'База знаний',
+    title: 'Конспекты',
+    subtitle: 'Структурируйте материал и превращайте его в квизы',
+  },
+  quizzes: {
+    eyebrow: 'Практика',
+    title: 'Квизы',
+    subtitle: 'Генерируйте проверочные вопросы из конспектов и документов',
+  },
+  stats: {
+    eyebrow: 'Прогресс',
+    title: 'Статистика',
+    subtitle: 'Следите за точностью и регулярностью занятий',
+  },
+  leaderboard: {
+    eyebrow: 'Сообщество',
+    title: 'Лидерборд',
+    subtitle: 'Сравнивайте результат с другими учениками',
+  },
+};
+
+export default function Topbar() {
+  const { tab, theme, toggleTheme, currentUser } = useApp();
+  const meta = pageMeta[tab] ?? pageMeta.chat;
+
+  return (
+    <header className="topbar">
+      <div className="topbar-title">
+        <span className="eyebrow">{meta.eyebrow}</span>
+        <h1>{meta.title}</h1>
+        <p>{meta.subtitle}</p>
+      </div>
+
+      <div className="topbar-actions">
+        <div className="streak-pill" title="Текущая серия занятий">
+          <Flame size={16} />
+          <span>{currentUser.streak} дней</span>
+        </div>
+        <button
+          className="icon-btn"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+          title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+        <button className="icon-btn notification-btn" aria-label="Уведомления">
+          <Bell size={18} />
+        </button>
+        <div className="user-chip">
+          <span
+            className="avatar avatar-sm"
+            style={{ background: currentUser.color }}
+          >
+            {currentUser.avatar}
+          </span>
+          <span className="user-chip-text">
+            <strong>{currentUser.fullName}</strong>
+            <small>Уровень {currentUser.level}</small>
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}

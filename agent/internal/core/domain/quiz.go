@@ -59,6 +59,7 @@ type QuizSummary struct {
 
 type CreateQuiz struct {
 	Source   QuizSource
+	SourceID int64
 	Settings QuizSettings
 }
 

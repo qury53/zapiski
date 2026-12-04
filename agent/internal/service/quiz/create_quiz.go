@@ -19,6 +19,9 @@ func (s *QuizService) CreateQuiz(
 			err,
 		)
 	}
+
 	//2. хуйнуть горутины для параллельного создания
+	go s.generateQuestions(ctx, summary)
 	//3. вернуть summary
+	return summary, nil
 }
