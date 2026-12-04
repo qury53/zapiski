@@ -146,12 +146,15 @@ message QuizSettings {
   repeated QuestionType question_types = 5;
 }
 
-message CreateQuizRequest {
-  oneof source {
-    int64 note_id = 1;
-    int64 document_id = 2;
-  }
+enum SourceType {
+  SOURCE_TYPE_UNSPECIFIED = 0;
+  SOURCE_TYPE_NOTE = 1;
+  SOURCE_TYPE_DOCUMENT = 2;
+}
 
+message CreateQuizRequest {
+  SourceType source = 1;
+  int64 source_id = 2;
   QuizSettings settings = 3;
 }
 

@@ -52,13 +52,13 @@ type QuizSummary struct {
 	NoteID        *int64
 	DocumentID    *int64
 	QuestionCount int32
-	Error         *error
+	Error         *string
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
 }
 
 type CreateQuiz struct {
-	Status   QuizStatus
+	Source   QuizSource
 	Settings QuizSettings
 }
 
@@ -67,7 +67,7 @@ type QuizSettings struct {
 	Difficulty    QuizDifficulty
 	QuestionCount int32
 	Additions     *string
-	QuestionType  QuestionType
+	QuestionTypes []QuestionType
 }
 
 type Question struct {
