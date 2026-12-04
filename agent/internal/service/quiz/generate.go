@@ -2,6 +2,7 @@ package quiz_service
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"time"
 
@@ -50,10 +51,10 @@ func (s *QuizService) generateQuestions(
 			)
 		}
 
-		content = document.
+		content = document.ExtractedText
 	}
 
-	s.aiProvider.GenerateCompletion(ctx, domain.ChatRequest{
+	resp, err := s.aiProvider.GenerateCompletion(ctx, domain.ChatRequest{
 		Model: "deepseek-v4-pro", //потом вынесу хуле
 		Messages: []domain.Message{
 			domain.Message{
@@ -63,9 +64,30 @@ func (s *QuizService) generateQuestions(
 				ID:        -1,
 				ChatID:    -1,
 			},
-			domain.Message{},
+			domain.Message{
+				CreatedAt: time.Now(),
+				Role:      domain.RoleUser,
+				Content:   content,
+				ID:        -1,
+				ChatID:    -1,
+			},
 		},
 	})
+
+	if err != nil {
+		s.log.Info(
+			"generate questions: failed to generate",
+			slog.Any("error", err),
+		)
+	}
+
+	var questions domain.QuestionsGenResponse
+	if err := json.Unmarshal([]byte(resp.Content), &questions); err != nil {
+		s.log.Info(
+			"generate questions",
+			slog.Any("error", err),
+		)
+	}
 
 	//s.quizRepository.CreateQuestions(ctx)
 }

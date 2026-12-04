@@ -12,11 +12,11 @@ const (
 )
 
 type Document struct {
-	ID            int64  `json:"id" db:"id"`
-	Filename      string `json:"filename" db:"filename"`
-	MimeType      string `json:"mime_type" db:"mime_type"`
-	SizeBytes     int64  `json:"size_bytes" db:"size_bytes"`
-	ExtractedText string
+	ID            int64          `json:"id" db:"id"`
+	Filename      string         `json:"filename" db:"filename"`
+	MimeType      string         `json:"mime_type" db:"mime_type"`
+	SizeBytes     int64          `json:"size_bytes" db:"size_bytes"`
+	ExtractedText string         `json:"-" db:"extracted_text"`
 	Status        DocumentStatus `json:"status" db:"status"`
 	Error         *string        `json:"error,omitempty" db:"error"`
 	CreatedAt     time.Time      `json:"created_at" db:"created_at"`

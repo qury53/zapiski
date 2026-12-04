@@ -58,6 +58,7 @@ type QuizSummary struct {
 }
 
 type CreateQuiz struct {
+	UserID   int64
 	Source   QuizSource
 	SourceID int64
 	Settings QuizSettings
@@ -108,4 +109,9 @@ type Attempt struct {
 	EarnedPoints *int32
 	MaxPoints    *int32
 	ScorePercent float64
+}
+
+type QuestionsGenResponse struct {
+	Notice    *string    `json:"notice"`
+	Questions []Question `json:"questions"`
 }
