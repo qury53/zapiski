@@ -10,11 +10,31 @@ import (
 	"google.golang.org/grpc/peer"
 )
 
+type wrappedServerStream struct {
+	grpc.ServerStream
+	ctx context.Context
+}
+
+func (w *wrappedServerStream) Context() context.Context {
+	return w.ctx
+}
+
 type ctxKey struct{}
 
 func From(ctx context.Context) (netip.Addr, bool) {
 	addr, ok := ctx.Value(ctxKey{}).(netip.Addr)
 	return addr, ok
+}
+
+func StreamServerInterceptor() grpc.StreamServerInterceptor {
+	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+		ctx := ss.Context()
+		if addr, ok := resolve(ctx); ok {
+			ctx = context.WithValue(ctx, ctxKey{}, addr)
+		}
+
+		return handler(srv, &wrappedServerStream{ServerStream: ss, ctx: ctx})
+	}
 }
 
 func UnaryServerInterceptor() grpc.UnaryServerInterceptor {

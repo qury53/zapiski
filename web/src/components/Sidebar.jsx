@@ -10,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { cn, plural } from '../utils/format.js';
 
 const navItems = [
@@ -22,6 +23,7 @@ const navItems = [
 
 export default function Sidebar() {
   const { tab, setTab, createChat, currentUser, stats } = useApp();
+  const { profile } = useAuth();
 
   const handleNewChat = () => {
     createChat('full');
@@ -30,6 +32,8 @@ export default function Sidebar() {
 
   const streakProgress = Math.min((currentUser.streak / 7) * 100, 100);
   const daysToWeek = Math.max(0, 7 - currentUser.streak);
+  const displayName = profile?.username || currentUser.fullName;
+  const avatar = displayName.slice(0, 1).toUpperCase();
 
   return (
     <aside className="sidebar">
@@ -93,15 +97,19 @@ export default function Sidebar() {
         </small>
       </div>
 
-      <button className="profile-card" onClick={() => setTab('stats')}>
+      <button
+        className="profile-card"
+        onClick={() => setTab('profile')}
+        title="Открыть профиль"
+      >
         <span
           className="avatar avatar-sm"
           style={{ background: currentUser.color }}
         >
-          {currentUser.avatar}
+          {avatar}
         </span>
         <span className="profile-meta">
-          <strong>{currentUser.fullName}</strong>
+          <strong>{displayName}</strong>
           <small>Уровень {currentUser.level} · {currentUser.allPoints} XP</small>
         </span>
         <ChevronRight size={17} className="profile-chevron" />

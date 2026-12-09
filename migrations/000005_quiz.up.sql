@@ -10,7 +10,6 @@ CREATE TABLE zapiski.documents (
     filename       text NOT NULL CHECK (length(btrim(filename)) > 0),
     mime_type      text NOT NULL CHECK (length(btrim(mime_type)) > 0),
     size_bytes     bigint NOT NULL CHECK (size_bytes >= 0),
-    content_hash   text,
     extracted_text text,
     status         zapiski.document_status NOT NULL DEFAULT 'pending',
     error          text,
@@ -18,10 +17,6 @@ CREATE TABLE zapiski.documents (
     updated_at     timestamptz NOT NULL DEFAULT now(),
     deleted_at     timestamptz
 );
-
-CREATE UNIQUE INDEX documents_user_hash_uniq
-    ON zapiski.documents (user_id, content_hash)
-    WHERE content_hash IS NOT NULL AND deleted_at IS NULL;
 
 CREATE INDEX documents_user_created_idx
     ON zapiski.documents (user_id, created_at DESC)

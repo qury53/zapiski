@@ -40,6 +40,12 @@ type AgentService interface {
 		userID int,
 		mode domain.ChatMode,
 	) (domain.Chat, error)
+
+	DeleteChat(
+		ctx context.Context,
+		userID int64,
+		id int64,
+	) error
 }
 
 func NewAgentTransport(

@@ -1,5 +1,6 @@
 import { Bell, Flame, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const pageMeta = {
   chat: {
@@ -27,11 +28,19 @@ const pageMeta = {
     title: 'Лидерборд',
     subtitle: 'Сравнивайте результат с другими учениками',
   },
+  profile: {
+    eyebrow: 'Аккаунт',
+    title: 'Профиль',
+    subtitle: 'Личные данные, безопасность и состояние сессии',
+  },
 };
 
 export default function Topbar() {
-  const { tab, theme, toggleTheme, currentUser } = useApp();
+  const { tab, setTab, theme, toggleTheme, currentUser } = useApp();
+  const { profile } = useAuth();
   const meta = pageMeta[tab] ?? pageMeta.chat;
+  const displayName = profile?.username || currentUser.fullName;
+  const avatar = displayName.slice(0, 1).toUpperCase();
 
   return (
     <header className="topbar">
@@ -57,18 +66,24 @@ export default function Topbar() {
         <button className="icon-btn notification-btn" aria-label="Уведомления">
           <Bell size={18} />
         </button>
-        <div className="user-chip">
+        <button
+          type="button"
+          className="user-chip"
+          onClick={() => setTab('profile')}
+          title="Открыть профиль"
+          aria-label="Открыть профиль"
+        >
           <span
             className="avatar avatar-sm"
             style={{ background: currentUser.color }}
           >
-            {currentUser.avatar}
+            {avatar}
           </span>
           <span className="user-chip-text">
-            <strong>{currentUser.fullName}</strong>
+            <strong>{displayName}</strong>
             <small>Уровень {currentUser.level}</small>
           </span>
-        </div>
+        </button>
       </div>
     </header>
   );

@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"os"
+	"time"
+)
 
 type DocumentStatus int32
 
@@ -12,13 +15,42 @@ const (
 )
 
 type Document struct {
-	ID            int64          `json:"id" db:"id"`
-	Filename      string         `json:"filename" db:"filename"`
-	MimeType      string         `json:"mime_type" db:"mime_type"`
-	SizeBytes     int64          `json:"size_bytes" db:"size_bytes"`
-	ExtractedText string         `json:"-" db:"extracted_text"`
-	Status        DocumentStatus `json:"status" db:"status"`
-	Error         *string        `json:"error,omitempty" db:"error"`
-	CreatedAt     time.Time      `json:"created_at" db:"created_at"`
-	UpdatedAt     time.Time      `json:"updated_at" db:"updated_at"`
+	ID            int64
+	UserID        int64
+	Filename      string
+	MimeType      string
+	SizeBytes     int64
+	ExtractedText string
+	Status        DocumentStatus
+	Error         *string
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	DeletedAt     *time.Time
+}
+
+func NewDocumentUninitialized(
+	userID int64,
+	upload UploadDocument,
+	extractedText string,
+) Document {
+	now := time.Now()
+
+	return Document{
+		ID:            DocIDUninitialized,
+		UserID:        userID,
+		Filename:      upload.Filename,
+		MimeType:      upload.MimeType,
+		SizeBytes:     upload.SizeBytes,
+		ExtractedText: extractedText,
+		Status:        DocumentStatusReady,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+	}
+}
+
+type UploadDocument struct {
+	Filename  string
+	MimeType  string
+	SizeBytes int64
+	Reader    *os.File
 }

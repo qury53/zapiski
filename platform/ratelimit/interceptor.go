@@ -28,6 +28,44 @@ var (
 	AITokens  = redis_rate.Limit{Rate: 100_000, Period: 24 * time.Hour, Burst: 100_000}
 )
 
+func StreamServerInterceptor(l *Limiter, policies map[string]Policy) grpc.StreamServerInterceptor {
+	return func(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+		p, ok := policies[info.FullMethod]
+		if !ok {
+			return handler(srv, ss)
+		}
+
+		if p.Limit.IsZero() {
+			return status.Error(codes.Internal, "rate limit policy is not configured")
+		}
+
+		ctx := ss.Context()
+		key, err := p.Key(ctx, nil)
+		if err != nil {
+			return status.Error(codes.Unauthenticated, err.Error())
+		}
+
+		result, err := l.Allow(
+			ctx,
+			info.FullMethod+":"+key,
+			p.Limit,
+		)
+		if err != nil {
+			return status.Error(codes.Internal, "rate limiter unavailable")
+		}
+
+		if result.Allowed == 0 {
+			return status.Errorf(
+				codes.ResourceExhausted,
+				"retry after %s",
+				result.RetryAfter,
+			)
+		}
+
+		return handler(srv, ss)
+	}
+}
+
 func UnaryServerInterceptor(l *Limiter, policies map[string]Policy) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		p, ok := policies[info.FullMethod]

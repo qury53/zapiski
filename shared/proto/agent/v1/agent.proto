@@ -3,6 +3,7 @@ syntax = "proto3";
 package agent.v1;
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
 
 option go_package = "shared/pkg/proto/agent/v1;agentv1";
 
@@ -10,7 +11,12 @@ service AgentService {
     rpc ChatCompletion(ChatRequest) returns (ChatResponse);
     rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
     rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
+    rpc DeleteChat(DeleteChatRequest) returns (google.protobuf.Empty);
     rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+}
+
+message DeleteChatRequest {
+  int64 id = 1;
 }
 
 message CreateChatRequest {
