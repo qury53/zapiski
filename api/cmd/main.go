@@ -8,13 +8,17 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	agentv1 "shared/pkg/proto/agent/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
 	"syscall"
 	"time"
 
 	"github.com/joho/godotenv"
+	adapters_document "github.com/qury53/GC_learn/api/internal/adapters/document"
 	adapters_sso "github.com/qury53/GC_learn/api/internal/adapters/sso"
+	service_document "github.com/qury53/GC_learn/api/internal/service/document"
 	service_sso "github.com/qury53/GC_learn/api/internal/service/sso"
+	transport_document "github.com/qury53/GC_learn/api/internal/transport/document"
 	transport_sso "github.com/qury53/GC_learn/api/internal/transport/sso"
 	platform_logger "github.com/qury53/GC_learn/platform/logger"
 	"google.golang.org/grpc"
@@ -48,6 +52,24 @@ func main() {
 	ssoService := service_sso.NewAuthService(ssoAdapter, appLog)
 	ssoHandler := transport_sso.NewAuthHandler(ssoService, appLog)
 
+	agentAddr := os.Getenv("AGENT_GRPC_ADDR")
+	if agentAddr == "" {
+		agentAddr = "localhost:5678"
+	}
+	connAgent, err := grpc.NewClient(agentAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		appLog.Error("agent grpc connect", slog.Any("error", err))
+		os.Exit(1)
+	}
+	defer connAgent.Close()
+
+	documentAdapter := adapters_document.NewDocumentClient(
+		agentv1.NewDocumentServiceClient(connAgent),
+		appLog,
+	)
+	documentService := service_document.NewDocumentService(documentAdapter, appLog)
+	documentHandler := transport_document.NewDocumentTransport(documentService, appLog)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /auth/register", ssoHandler.Register)
 	mux.HandleFunc("POST /auth/login", ssoHandler.Login)
@@ -57,11 +79,20 @@ func main() {
 	mux.HandleFunc("POST /auth/oauth/connect", ssoHandler.GetOAuthConnectUrl)
 	mux.HandleFunc("GET /auth/oauth/callback", ssoHandler.HandleOAuthCallback)
 
+	mux.HandleFunc("POST /documents", documentHandler.Upload)
+	mux.HandleFunc("GET /documents/{id}", documentHandler.Get)
+	mux.HandleFunc("DELETE /documents/{id}", documentHandler.Delete)
+
 	httpAddr := os.Getenv("API_HTTP_ADDR")
 	if httpAddr == "" {
 		httpAddr = ":8080"
 	}
-	srv := &http.Server{Addr: httpAddr, Handler: mux}
+	srv := &http.Server{
+		Addr:              httpAddr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 
 	go func() {
 		appLog.Info("starting HTTP server", slog.String("addr", srv.Addr))

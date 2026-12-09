@@ -159,7 +159,6 @@ tasks:
   generate-proto:
     desc: "Генерирует код из .proto файлов"
     deps:
-      - install-deps
     dir: "{{.ROOT_DIR}}/{{.PROTO_DIR}}"
     cmds:
       - "{{.ROOT_DIR}}/{{.BIN_DIR}}/buf generate"

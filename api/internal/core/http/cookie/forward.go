@@ -2,6 +2,7 @@ package core_cookie
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"strings"
 
@@ -19,11 +20,18 @@ func WithForwardedMetadata(r *http.Request) context.Context {
 	if v := r.Header.Get("User-Agent"); v != "" {
 		pairs = append(pairs, "user-agent", v)
 	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		pairs = append(pairs, "x-client-ip", strings.Split(v, ",")[0])
-	} else {
-		pairs = append(pairs, "x-client-ip", r.RemoteAddr)
+
+	clientIP := r.RemoteAddr
+	if host, _, err := net.SplitHostPort(clientIP); err == nil {
+		clientIP = host
 	}
+	if v := r.Header.Get("X-Forwarded-For"); v != "" {
+		clientIP = strings.TrimSpace(strings.Split(v, ",")[0])
+	}
+	if clientIP != "" {
+		pairs = append(pairs, "x-client-ip", clientIP)
+	}
+
 	if len(pairs) == 0 {
 		return r.Context()
 	}
