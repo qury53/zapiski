@@ -34,8 +34,6 @@ type NoteService interface {
 		source domain.NoteSource,
 		chatID *int64,
 	) ([]domain.Note, int64, error)
-
-	UpdateNote(ctx context.Context)
 }
 
 func NewNoteTransport(

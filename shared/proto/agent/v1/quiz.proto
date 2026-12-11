@@ -1,0 +1,237 @@
+syntax = "proto3";
+
+// gRPC-контракт сервиса квизов zapiski.
+// Отражает схему БД: quizzes -> questions -> options,
+// attempts -> attempt_answers -> attempt_selected_options.
+//
+// ГЛАВНОЕ ПРАВИЛО: is_correct и правильные варианты НЕ отдаются клиенту,
+// пока попытка не сабмичена. Поэтому в Option нет поля is_correct,
+// а отдельные сообщения для экрана результатов.
+
+option go_package = "shared/pkg/proto/agent/v1;agentv1";
+
+package agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum QuizSource {
+  QUIZ_SOURCE_UNSPECIFIED = 0;
+  QUIZ_SOURCE_NOTE = 1;     // сгенерирован из конспекта
+  QUIZ_SOURCE_DOCUMENT = 2; // сгенерирован из документа
+  QUIZ_SOURCE_MANUAL = 3;   // собран вручную
+}
+
+enum QuizStatus {
+  QUIZ_STATUS_UNSPECIFIED = 0;
+  QUIZ_STATUS_PENDING = 1; // генерируется
+  QUIZ_STATUS_READY = 2;
+  QUIZ_STATUS_FAILED = 3;
+}
+
+enum QuizDifficulty {
+  QUIZ_DIFFICULTY_UNSPECIFIED = 0;
+  QUIZ_DIFFICULTY_EASY = 1;
+  QUIZ_DIFFICULTY_MEDIUM = 2;
+  QUIZ_DIFFICULTY_HARD = 3;
+}
+
+enum QuestionType {
+  QUESTION_TYPE_UNSPECIFIED = 0;
+  QUESTION_TYPE_SINGLE_CHOICE = 1;
+  QUESTION_TYPE_MULTIPLE_CHOICE = 2;
+  QUESTION_TYPE_TRUE_FALSE = 3;
+  QUESTION_TYPE_SHORT_ANSWER = 4;
+}
+
+enum AttemptStatus {
+  ATTEMPT_STATUS_UNSPECIFIED = 0;
+  ATTEMPT_STATUS_IN_PROGRESS = 1;
+  ATTEMPT_STATUS_SUBMITTED = 2;
+  ATTEMPT_STATUS_ABANDONED = 3;
+}
+
+
+
+// Вариант ответа ДЛЯ ПРОХОЖДЕНИЯ: без is_correct!
+// В БД колонка есть, но наружу до сабмита она не отдаётся.
+message Option {
+  int64 option_id = 1;
+  int32 position = 2;
+  string answer = 3;
+
+  // Раньше здесь было bool is_correct = 4. Не возвращаем: иначе клиент
+  // видит правильные ответы до сабмита. Номер и имя зарезервированы,
+  // чтобы поле случайно не переиспользовали.
+  reserved 4;
+  reserved "is_correct";
+}
+
+// Вопрос с вариантами. points клиенту нужны, чтобы показать «вес» вопроса.
+message Question {
+  int64 question_id = 1;
+  int32 position = 2;
+  QuestionType type = 3;
+  string quest = 4;
+  int32 points = 5;
+  repeated Option options = 6;
+}
+
+// Квиз целиком (экран «начать прохождение»).
+message Quiz {
+  int64 id = 1;
+  string title = 2;
+  QuizSource source = 3;
+  QuizStatus status = 4;
+  QuizDifficulty difficulty = 5;
+  int32 question_count = 6;
+  int64 version = 7;
+  repeated Question questions = 8;
+}
+
+// Вариант ответа на ЭКРАНЕ РЕЗУЛЬТАТОВ: здесь is_correct уже можно.
+message GradedOption {
+  int64 option_id = 1;
+  int32 position = 2;
+  string answer = 3;
+  bool is_correct = 4;    // правильный ли вариант по автору
+  bool was_selected = 5;  // выбрал ли его пользователь
+}
+
+// Результат одного вопроса: строка attempt_answers после сверки.
+message GradedQuestion {
+  int64 question_id = 1;
+  int32 position = 2;
+  string quest = 3;
+  QuestionType type = 4;
+  string text_answer = 5;      // ответ пользователя (short-answer), иначе пусто
+  repeated GradedOption options = 6;
+  bool is_correct = 7;         // NULL из БД сюда не попадает: не проверено = false
+  int32 points_awarded = 8;    // сколько начислено
+  int32 max_points = 9;        // вес вопроса на момент проверки
+}
+
+// Попытка. Суммарные очки заполняются только после сабмита.
+message Attempt {
+  int64 attempt_id = 1;
+  int64 quiz_id = 2;
+  AttemptStatus status = 3;
+  google.protobuf.Timestamp started_at = 4;
+  google.protobuf.Timestamp finished_at = 5;
+  int32 earned_points = 6;
+  int32 max_points = 7;
+  double scored_percent = 8;
+}
+
+// ============================================================
+// Запросы / ответы
+// ============================================================
+
+message GetQuizRequest {
+  int64 quiz_id = 1;
+}
+
+message StartAttemptRequest {
+  int64 quiz_id = 1;
+}
+
+message StartAttemptResponse {
+  int64 attempt_id = 1;
+}
+
+// Один ответ пользователя в ходе прохождения.
+// Для choice-вопросов заполнен selected_option_ids,
+// для short-answer — text_answer. Что именно нужно, определяет тип вопроса
+// (сервер валидирует соответствие и принадлежность option вопросу).
+message SubmitAnswerRequest {
+  int64 attempt_id = 1;
+  int64 question_id = 2;
+  repeated int64 selected_option_ids = 3; // attempt_selected_options
+  string text_answer = 4;                 // attempt_answers.text_answer
+}
+
+message SubmitAnswerResponse {
+  // Пусто: подтверждения «правильно/нет» до сабмита не будет —
+  // иначе можно спалить правильные ответы перебором.
+}
+
+message SubmitAttemptRequest {
+  int64 attempt_id = 1;
+}
+
+message SubmitAttemptResponse {
+  Attempt attempt = 1;               // обновлённая попытка с очками
+  repeated GradedQuestion questions = 2; // разбор по вопросам
+}
+
+message GetAttemptRequest {
+  int64 attempt_id = 1;
+}
+
+message GetAttemptResponse {
+  Attempt attempt = 1;
+  repeated GradedQuestion questions = 2; // история прохождения
+}
+
+message ListUserAttemptsRequest {
+  int64 user_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListUserAttemptsResponse {
+  repeated Attempt attempts = 1;
+}
+
+
+
+message GenerateQuizRequest {
+  oneof source {
+    int64 note_id = 1;
+    int64 document_id = 2;
+  }
+  int32 question_count = 3; // сколько вопросов хотим получить
+  string model = 4;
+  int64 chat_mode = 5;
+}
+
+message GenerateQuizResponse {
+  Quiz quiz = 1;
+}
+
+message GetGenerationStatusRequest {
+  int64 quiz_id = 1;
+}
+
+message GetGenerationStatusResponse {
+  QuizStatus status = 1; // PENDING → READY или FAILED
+}
+
+
+// ============================================================
+// Сервис
+// ============================================================
+
+service QuizService {
+
+  rpc GenerateQuiz(GenerateQuizRequest) returns (GenerateQuizResponse);
+  // Получить квиз для прохождения. is_correct не входит в ответ.
+  rpc GetQuiz(GetQuizRequest) returns (Quiz);
+
+  // Начать попытку: создаёт attempts (status = IN_PROGRESS).
+  rpc StartAttempt(StartAttemptRequest) returns (StartAttemptResponse);
+
+  // Ответить на вопрос: пишет attempt_answers (+ attempt_selected_options).
+  // Можно вызывать по мере прохождения или всё одним пакетом перед сабмитом.
+  rpc SubmitAnswer(SubmitAnswerRequest) returns (SubmitAnswerResponse);
+
+  // Сдать попытку: сервер сверяет ответы с options.is_correct,
+  // заполняет is_correct/points_awarded в attempt_answers,
+  // считает очки попытки и возвращает полный разбор.
+  rpc SubmitAttempt(SubmitAttemptRequest) returns (SubmitAttemptResponse);
+
+  // Экран истории/разбора уже завершённой попытки.
+  rpc GetAttempt(GetAttemptRequest) returns (GetAttemptResponse);
+
+  // Список попыток пользователя.
+  rpc ListUserAttempts(ListUserAttemptsRequest) returns (ListUserAttemptsResponse);
+}

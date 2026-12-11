@@ -17,10 +17,13 @@ import (
 	chat_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/chat"
 	message_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/message"
 	notes_repository "github.com/qury53/GC_learn/agent/internal/repository/notes"
+	quiz_repository "github.com/qury53/GC_learn/agent/internal/repository/quiz"
 	agent_service "github.com/qury53/GC_learn/agent/internal/service/agent"
 	notes_service "github.com/qury53/GC_learn/agent/internal/service/notes"
+	quiz_service "github.com/qury53/GC_learn/agent/internal/service/quiz"
 	agent_transport "github.com/qury53/GC_learn/agent/internal/transport/agent"
 	notes_transport "github.com/qury53/GC_learn/agent/internal/transport/notes"
+	quiz_transport "github.com/qury53/GC_learn/agent/internal/transport/quiz"
 	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/interceptor"
 	"github.com/qury53/GC_learn/platform/logger"
@@ -81,6 +84,10 @@ func New(
 	noteService := notes_service.NewNoteService(log, noteRepository, chatRepository, messageRepository)
 	noteTransport := notes_transport.NewNoteTransport(noteService, log)
 
+	quizRepository := quiz_repository.NewQuizRepository(pool)
+	quizService := quiz_service.NewQuizService(log, quizRepository, provider, noteService)
+	quizTransport := quiz_transport.NewQuizTransport(quizService, log)
+
 	srvMetrics := grpcProm.NewServerMetrics(
 		grpcProm.WithServerHandlingTimeHistogram(),
 	)
@@ -119,6 +126,7 @@ func New(
 
 	v1.RegisterAgentServiceServer(s, transport)
 	v1.RegisterNoteServiceServer(s, noteTransport)
+	v1.RegisterQuizServiceServer(s, quizTransport)
 	srvMetrics.InitializeMetrics(s)
 	if config.Env == "dev" {
 		reflection.Register(s)

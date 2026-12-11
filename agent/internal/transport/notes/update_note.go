@@ -13,9 +13,10 @@ func (t *NoteTransport) UpdateNote(
 	ctx context.Context,
 	req *agentv1.UpdateNoteRequest,
 ) (*agentv1.UpdateNoteResponse, error) {
-	userID, ok := auth.UserIDFrom(ctx)
+	_, ok := auth.UserIDFrom(ctx)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "no identity")
 	}
 
+	return nil, status.Error(codes.Unimplemented, "UpdateNote is not implemented yet")
 }
