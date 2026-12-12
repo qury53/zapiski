@@ -16,22 +16,22 @@ func (r *QuizRepository) GetQuiz(
 	userID int64,
 ) (domain.Quiz, error) {
 
-	var quizModel QuizModel
+	var quiz domain.Quiz
 
 	row := r.pool.QueryRow(ctx, `SELECT  id, version, user_id, note_id, document_id, source, status, title, difficulty, question_count 
-     FROM zapiski.quizzes WHERE id = $1 AND user_id = $2`, quizID, userID)
+     FROM zapiski.quizzes WHERE id = $1 AND user_id = $2 RETURNING id, version, user_id, note_id, document_id, source, status, title,difficulty, question_count`, quizID, userID)
 
 	if err := row.Scan(
-		&quizModel.ID,
-		&quizModel.Version,
-		&quizModel.UserID,
-		&quizModel.NoteID,
-		&quizModel.DocumentID,
-		&quizModel.Source,
-		&quizModel.Status,
-		&quizModel.Title,
-		&quizModel.Difficulty,
-		&quizModel.QuestionCount,
+		&quiz.Id,
+		&quiz.Version,
+		&quiz.UserId,
+		&quiz.NoteId,
+		&quiz.DocumentId,
+		&quiz.Source,
+		&quiz.Status,
+		&quiz.Title,
+		&quiz.Difficulty,
+		&quiz.QuestionCount,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.Quiz{}, fmt.Errorf("get quiz repository: %w", core_errors.ErrNotFound)
@@ -40,5 +40,16 @@ func (r *QuizRepository) GetQuiz(
 		return domain.Quiz{}, fmt.Errorf("get quiz repository: scan error: %w", err)
 	}
 
-	return modelToDomain(quizModel), nil
+	for i := range quiz.Questions {
+
+		row = r.pool.QueryRow(ctx, `SELECT * FROM zapiski.questions WHERE quiz_id = $1`, quiz.Id)
+		_ = row.Scan(&quiz.Questions[i].Id, &quiz.Questions[i].Position, &quiz.Questions[i].Type, &quiz.Questions[i].Quest, &quiz.Questions[i].Points)
+
+		for j := range quiz.Questions[i].Options {
+			row = r.pool.QueryRow(ctx, `SELECT * FROM zapiski.options WHERE question_id = $1`, quiz.Questions[i].Id)
+			_ = row.Scan(&quiz.Questions[i].Options[j].Id, &quiz.Questions[i].Options[j].Position, &quiz.Questions[i].Options[j].Answer)
+		}
+	}
+
+	return quiz, nil
 }
