@@ -15,39 +15,63 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 		quiz.UserId, quiz.NoteId, quiz.DocumentId, sourceToModel(quiz.Source), quiz.Status.String(), quiz.Title, quiz.Difficulty, quiz.QuestionCount,
 	)
 
-	var quizModel QuizModel
+	var quizDomain domain.Quiz // пустой экземпляр
 
 	if err := row.Scan(
-		&quizModel.ID,
-		&quizModel.Version,
-		&quizModel.UserID,
-		&quizModel.NoteID,
-		&quizModel.DocumentID,
-		&quizModel.Source,
-		&quizModel.Status,
-		&quizModel.Title,
-		&quizModel.Difficulty,
-		&quizModel.QuestionCount,
+		&quizDomain.Id,
+		&quizDomain.Version,
+		&quizDomain.UserId,
+		&quizDomain.NoteId,
+		&quizDomain.DocumentId,
+		&quizDomain.Source,
+		&quizDomain.Status,
+		&quizDomain.Title,
+		&quizDomain.Difficulty,
+		&quizDomain.QuestionCount,
 	); err != nil {
 		return domain.Quiz{}, fmt.Errorf("generate quiz repository: scan error: %w", err)
-	}
+	} // все парсим в этот экземпляр, кроме вопросов и вариантов ответов
 
-	for i := range quiz.Questions {
-		question := quiz.Questions[i]
-		var questionId int64
+	quizDomain.Questions = quiz.Questions // здесь происходит замена структр вопросов, вместе с содержимым
 
-		row = r.pool.QueryRow(ctx, `INSERT INTO zapiski.questions VALUES ($1, $2, $3, $4, $5) RETURNING question_id`, quizModel.ID, question.Position,
-			question.Type, question.Quest, question.Points)
-		row.Scan(&questionId)
+	for i := range quizDomain.Questions { // проходимся по кол-ву вопросов
+		var questionID int64
 
-		for j := range question.Options {
-			option := question.Options[j]
-			row = r.pool.QueryRow(ctx, `INSERT INTO zapiski.options VALUES ($1, $2, $3, $4)`, questionId, option.Position, option.Answer, option.IsCorrect)
+		row = r.pool.QueryRow(ctx, `
+        INSERT INTO zapiski.questions
+            (quiz_id, position, type, quest, points)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING question_id
+    `, quizDomain.Id,
+			quizDomain.Questions[i].Position,
+			quizDomain.Questions[i].Type,
+			quizDomain.Questions[i].Quest,
+			quizDomain.Questions[i].Points,
+		) // вставляем вопросы в таблицу, возвращаем айди его
 
+		if err := row.Scan(&questionID); err != nil {
+			return domain.Quiz{}, err
+		}
+
+		quizDomain.Questions[i].Id = questionID // присваиваем структуре айдишник из вопроса в бд
+
+		for j := range quizDomain.Questions[i].Options { // проходимся по кол-ву вариантов ответов в вопросах
+			var optionID int64
+
+			row = r.pool.QueryRow(ctx, `
+            INSERT INTO zapiski.options
+                (question_id, position, answer, is_correct)
+            VALUES ($1, $2, $3, $4)
+            RETURNING option_id
+        `, questionID, quizDomain.Questions[i].Options[j].Position, quizDomain.Questions[i].Options[j].Answer, quizDomain.Questions[i].Options[j].IsCorrect)
+
+			if err := row.Scan(&optionID); err != nil {
+				return domain.Quiz{}, err
+			}
+
+			quizDomain.Questions[i].Options[j].Id = optionID
 		}
 	}
 
-	return modelToDomain(quizModel), nil
+	return quizDomain, nil
 }
-
-// TODO: подумать, нужно ли отсюда возвращать вообще что-то, покумекать над отдачей ответов юзеру, возможно переделать модель
