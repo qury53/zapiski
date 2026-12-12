@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+option go_package = "shared/pkg/proto/goal/v1;goalv1";
+import "google/protobuf/timestamp.proto";
+
+service GoalService {
+    rpc CreateGoal(CreateGoalRequest) returns (CreateGoalResponse);
+    rpc GetGoal(GetGoalRequest) returns (GetGoalResponse);
+    rpc GetGoals(GetGoalsRequest) returns (GetGoalsResponse);
+    rpc PatchGoal(PatchGoalRequest) returns (PatchGoalResponse);
+    rpc DeleteGoal(DeleteGoalRequest) returns (DeleteGoalResponse);
+}
+
+message DeleteGoalResponse {}
+
+message DeleteGoalRequest {
+    int64 id = 1;
+}
+
+message PatchGoalRequest {
+    string title = 1;
+    optional string description = 2;
+    bool completed = 3;
+}
+
+message PatchGoalResponse {
+    Goal goal = 1;
+}
+
+message GetGoalsRequest {
+    optional int64 limit = 1;
+    optional int64 offset = 2;
+}
+
+message GetGoalsResponse {
+    repeated GoalTree goal_tree = 1;
+}
+
+message GoalTree {
+    repeated Goal goal = 1;
+}
+
+message GetGoalRequest {
+    int64 id = 1;
+}
+
+message GetGoalResponse {
+    Goal goal = 1;
+}
+
+message CreateGoalRequest {
+    optional int64 parent_id = 1;
+    string title = 2;
+    optional string description = 3;
+    bool completed = 4;
+}
+
+message CreateGoalResponse {
+    Goal goal = 1;
+}
+
+message Goal {
+    int64 id = 1;
+    int64 version = 2;
+    optional int64 parent_id = 3;
+    string title = 4;
+    optional string description = 5;
+    bool completed = 6;
+    google.protobuf.Timestamp created_at = 7;
+    google.protobuf.Timestamp updated_at = 8;
+    optional google.protobuf.Timestamp deleted_at = 9;
+    optional bool reminder = 10;
+    optional google.protobuf.Timestamp remind_at = 11;
+}

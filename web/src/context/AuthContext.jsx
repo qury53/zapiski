@@ -11,6 +11,16 @@ import { loginRequest, logoutRequest, refreshRequest } from '../api/auth.js';
 const AuthContext = createContext(null);
 const PROFILE_STORAGE_KEY = 'zapiski-profile';
 
+// Local UI preview without backend: VITE_BYPASS_AUTH=1 npm run dev
+const BYPASS_AUTH = import.meta.env.VITE_BYPASS_AUTH === '1';
+const DEMO_PROFILE = {
+  userId: 'demo',
+  username: 'demo',
+  email: 'demo@local',
+  status: 'AUTH_STATUS_ACTIVE',
+  lastLoginAt: new Date().toISOString(),
+};
+
 function readStoredProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -63,14 +73,21 @@ function profileFromLogin({ username, email, userId, accessToken }) {
 }
 
 export function AuthProvider({ children }) {
-  const [profile, setProfile] = useState(readStoredProfile);
-  const [accessToken, setAccessToken] = useState('');
-  const [booting, setBooting] = useState(true);
+  const [profile, setProfile] = useState(() =>
+    BYPASS_AUTH ? DEMO_PROFILE : readStoredProfile(),
+  );
+  const [accessToken, setAccessToken] = useState(BYPASS_AUTH ? 'demo-token' : '');
+  const [booting, setBooting] = useState(!BYPASS_AUTH);
 
   useEffect(() => {
     let cancelled = false;
 
     async function restoreSession() {
+      if (BYPASS_AUTH) {
+        setBooting(false);
+        return;
+      }
+
       const storedProfile = readStoredProfile();
 
       if (!storedProfile) {
@@ -107,6 +124,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async ({ username, password, email }) => {
+    if (BYPASS_AUTH) {
+      storeProfile(DEMO_PROFILE);
+      setProfile(DEMO_PROFILE);
+      setAccessToken('demo-token');
+      return DEMO_PROFILE;
+    }
+
     const tokens = await loginRequest({ username, password });
     const nextProfile = profileFromLogin({
       username,
