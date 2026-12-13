@@ -23,6 +23,8 @@ type QuizRepository interface {
 	GenerateQuiz(ctx context.Context, quiz domain.Quiz) (domain.Quiz, error)
 	GetQuiz(ctx context.Context, quizID int64, userID int64) (domain.Quiz, error)
 	StartAttempt(ctx context.Context, attempt domain.Attempt) (int64, error)
+	SubmitAnswer(ctx context.Context, userID int64, attemptId int64, questionId int64, selectedOptions []int64, textAnswer string) error
+	SubmitAttempt(ctx context.Context, userID int64, attemptID int64) (domain.Attempt, []domain.GradedQuestion, error)
 }
 
 func NewQuizService(

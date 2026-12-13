@@ -9,6 +9,16 @@ const (
 	QuizSourceManual
 )
 
+type QuestionType int32
+
+const (
+	QuestionTypeUnspecified QuestionType = iota
+	QuestionTypeSingleChoice
+	QuestionTypeMultipleChoice
+	QuestionTypeTrueFalse
+	QuestionTypeShortAnswer
+)
+
 type Quiz struct {
 	Id            int64      `json:"id"`
 	Version       int64      `json:"version"`
@@ -37,6 +47,50 @@ type Option struct {
 	Position  int32  `json:"position"`
 	Answer    string `json:"answer"`
 	IsCorrect bool   `json:"is_correct"`
+}
+
+type GradedQuestion struct {
+	QuestionId    int64          `json:"question"`
+	Position      int32          `json:"position"`
+	Quest         string         `json:"quest"`
+	Type          QuestionType   `json:"type"`
+	TextAnswer    string         `json:"text_answer"`
+	GradedOptions []GradedOption `json:"graded_options"`
+	IsCorrect     bool           `json:"is_correct"`
+	Points        int32          `json:"points"`
+	MaxPoints     int32          `json:"max_points"`
+}
+
+type GradedOption struct {
+	OptionId    int64  `json:"option"`
+	Position    int32  `json:"position"`
+	Answer      string `json:"answer"`
+	IsCorrect   bool   `json:"is_correct"`
+	WasSelected bool   `json:"was_selected"`
+}
+
+type UserAnswer struct {
+	QuestionID        int64
+	SelectedOptionIDs []int64
+	TextAnswer        string
+}
+
+type QuestionForGrading struct {
+	QuestionID int64
+	Position   int32
+	Type       string
+	Quest      string
+	MaxPoints  int32
+	TextAnswer string
+	Options    []OptionForGrading
+}
+
+type OptionForGrading struct {
+	OptionID    int64
+	Position    int32
+	Answer      string
+	IsCorrect   bool
+	WasSelected bool
 }
 
 type QuizStatus int32
@@ -71,6 +125,36 @@ func ParseQuizStatus(value string) QuizStatus {
 		return QuizStatusFailed
 	default:
 		return QuizStatusUnspecified
+	}
+}
+
+func ParseQuestionType(value string) QuestionType {
+	switch value {
+	case "single-choice":
+		return QuestionTypeSingleChoice
+	case "multiple-choice":
+		return QuestionTypeMultipleChoice
+	case "true-false":
+		return QuestionTypeTrueFalse
+	case "short-answer":
+		return QuestionTypeShortAnswer
+	default:
+		return QuestionTypeUnspecified
+	}
+}
+
+func ParseQuestionTypeToString(value QuestionType) string {
+	switch value {
+	case QuestionTypeSingleChoice:
+		return "single-choice"
+	case QuestionTypeMultipleChoice:
+		return "multiple-choice"
+	case QuestionTypeTrueFalse:
+		return "true-false"
+	case QuestionTypeShortAnswer:
+		return "short-answer"
+	default:
+		return "QuestionTypeUnspecified"
 	}
 }
 

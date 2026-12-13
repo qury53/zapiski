@@ -4,6 +4,7 @@ import (
 	agentv1 "shared/pkg/proto/agent/v1"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func toProtoQuiz(quiz domain.Quiz) *agentv1.Quiz {
@@ -102,4 +103,76 @@ func toProtoQuestionType(questionType string) agentv1.QuestionType {
 	default:
 		return agentv1.QuestionType_QUESTION_TYPE_UNSPECIFIED
 	}
+}
+
+func toProtoAttempt(attempt domain.Attempt) *agentv1.Attempt {
+	result := &agentv1.Attempt{
+		AttemptId: attempt.Id,
+		QuizId:    attempt.QuizId,
+		Status:    toProtoAttemptStatus(attempt.Status),
+		StartedAt: timestamppb.New(attempt.StartedAt),
+	}
+
+	if attempt.FinishedAt != nil {
+		result.FinishedAt = timestamppb.New(*attempt.FinishedAt)
+	}
+
+	if attempt.EarnedPoints != nil {
+		result.EarnedPoints = *attempt.EarnedPoints
+	}
+
+	if attempt.MaxPoints != nil {
+		result.MaxPoints = *attempt.MaxPoints
+	}
+
+	if attempt.ScoredPercent != nil {
+		result.ScoredPercent = *attempt.ScoredPercent
+	}
+
+	return result
+}
+
+func toProtoAttemptStatus(status domain.AttemptStatus) agentv1.AttemptStatus {
+	switch status {
+	case domain.AttemptStatusInProgress:
+		return agentv1.AttemptStatus_ATTEMPT_STATUS_IN_PROGRESS
+	case domain.AttemptStatusSubmitted:
+		return agentv1.AttemptStatus_ATTEMPT_STATUS_SUBMITTED
+	case domain.AttemptStatusAbandoned:
+		return agentv1.AttemptStatus_ATTEMPT_STATUS_ABANDONED
+	default:
+		return agentv1.AttemptStatus_ATTEMPT_STATUS_UNSPECIFIED
+	}
+}
+
+func toProtoGradedQuestion(question domain.GradedQuestion) *agentv1.GradedQuestion {
+	return &agentv1.GradedQuestion{
+		QuestionId:    question.QuestionId,
+		Position:      question.Position,
+		Quest:         question.Quest,
+		Type:          toProtoQuestionType(domain.ParseQuestionTypeToString(question.Type)),
+		TextAnswer:    question.TextAnswer,
+		Options:       toProtoGradedOptions(question.GradedOptions),
+		IsCorrect:     question.IsCorrect,
+		PointsAwarded: question.Points,
+		MaxPoints:     question.MaxPoints,
+	}
+}
+
+func toProtoGradedOptions(options []domain.GradedOption) []*agentv1.GradedOption {
+	result := make([]*agentv1.GradedOption, 0, len(options))
+
+	for i := range options {
+		option := options[i]
+
+		result = append(result, &agentv1.GradedOption{
+			OptionId:    option.OptionId,
+			Position:    option.Position,
+			Answer:      option.Answer,
+			IsCorrect:   option.IsCorrect,
+			WasSelected: option.WasSelected,
+		})
+	}
+
+	return result
 }
