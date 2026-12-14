@@ -46,17 +46,17 @@ func (t *AuthHandler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request
 	headerMD := metadata.MD{}
 	headers := metadata_carrier.NewGRPCCarrier(&headerMD)
 
-	resp, err := t.service.HandleOAuthCallback(ctx, OauthCallbackRequest{
+	resp, err := t.service.HandleOAuthCallback(ctx, toDomainOauthCallbackRequest(OauthCallbackRequest{
 		Provider:     provider,
 		Code:         code,
 		State:        state,
 		CodeVerifier: codeVerifier,
-	}, headers)
+	}), headers)
 	if err != nil {
 		rw.ErrorResponse(err, "failed to authenticate with provider")
 		return
 	}
 
 	core_cookie.WriteSetCookiesFromMetadata(w, headerMD)
-	rw.JSONResponse(resp, http.StatusOK)
+	rw.JSONResponse(fromDomainOauthCallbackResponse(resp), http.StatusOK)
 }

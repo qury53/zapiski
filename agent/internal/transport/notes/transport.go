@@ -34,18 +34,6 @@ type NoteService interface {
 		source domain.NoteSource,
 		chatID *int64,
 	) ([]domain.Note, int64, error)
-
-	UpdateNote(
-		ctx context.Context,
-		notePatch domain.NotePatch,
-	) (domain.Note, error)
-
-	DeleteNote(
-		ctx context.Context,
-		id int64,
-		userID int64,
-		version *int64,
-	) error
 }
 
 func NewNoteTransport(

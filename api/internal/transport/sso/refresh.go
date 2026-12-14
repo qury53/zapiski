@@ -27,5 +27,5 @@ func (t *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 
 	core_cookie.WriteSetCookiesFromMetadata(w, headerMD)
 
-	responseWriter.JSONResponse(resp, http.StatusOK)
+	responseWriter.JSONResponse(fromDomainTokenPair(resp), http.StatusOK)
 }

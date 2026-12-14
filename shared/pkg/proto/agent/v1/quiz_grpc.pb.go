@@ -19,44 +19,35 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	QuizService_CreateQuiz_FullMethodName    = "/agent.v1.QuizService/CreateQuiz"
-	QuizService_GetQuiz_FullMethodName       = "/agent.v1.QuizService/GetQuiz"
-	QuizService_ListQuizzes_FullMethodName   = "/agent.v1.QuizService/ListQuizzes"
-	QuizService_StartAttempt_FullMethodName  = "/agent.v1.QuizService/StartAttempt"
-	QuizService_SubmitQuiz_FullMethodName    = "/agent.v1.QuizService/SubmitQuiz"
-	QuizService_GetQuizResult_FullMethodName = "/agent.v1.QuizService/GetQuizResult"
-	QuizService_DeleteQuiz_FullMethodName    = "/agent.v1.QuizService/DeleteQuiz"
+	QuizService_GenerateQuiz_FullMethodName     = "/agent.v1.QuizService/GenerateQuiz"
+	QuizService_GetQuiz_FullMethodName          = "/agent.v1.QuizService/GetQuiz"
+	QuizService_StartAttempt_FullMethodName     = "/agent.v1.QuizService/StartAttempt"
+	QuizService_SubmitAnswer_FullMethodName     = "/agent.v1.QuizService/SubmitAnswer"
+	QuizService_SubmitAttempt_FullMethodName    = "/agent.v1.QuizService/SubmitAttempt"
+	QuizService_GetAttempt_FullMethodName       = "/agent.v1.QuizService/GetAttempt"
+	QuizService_ListUserAttempts_FullMethodName = "/agent.v1.QuizService/ListUserAttempts"
 )
 
 // QuizServiceClient is the client API for QuizService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// # QuizService
-//
-// Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
-// поэтому user_id в запросах не передаётся.
 type QuizServiceClient interface {
-	// Создать квиз из конспекта или документа.
-	// Генерация асинхронная: возвращается квиз со статусом PENDING,
-	// клиент поллит GetQuiz до READY/FAILED.
-	CreateQuiz(ctx context.Context, in *CreateQuizRequest, opts ...grpc.CallOption) (*CreateQuizResponse, error)
-	// Получить квиз с вопросами.
-	// Правильные ответы и объяснения не отдаются до сдачи
-	// (см. SubmitQuiz и GetQuizResult).
-	GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*GetQuizResponse, error)
-	// Список квизов пользователя.
-	ListQuizzes(ctx context.Context, in *ListQuizzesRequest, opts ...grpc.CallOption) (*ListQuizzesResponse, error)
-	// Начать попытку. Если активная попытка уже есть — вернётся она.
+	GenerateQuiz(ctx context.Context, in *GenerateQuizRequest, opts ...grpc.CallOption) (*GenerateQuizResponse, error)
+	// Получить квиз для прохождения. is_correct не входит в ответ.
+	GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*Quiz, error)
+	// Начать попытку: создаёт attempts (status = IN_PROGRESS).
 	StartAttempt(ctx context.Context, in *StartAttemptRequest, opts ...grpc.CallOption) (*StartAttemptResponse, error)
-	// Сдать квиз: сервер проверяет ответы и считает баллы.
-	// Повторная сдача с тем же attempt_id идемпотентна.
-	SubmitQuiz(ctx context.Context, in *SubmitQuizRequest, opts ...grpc.CallOption) (*SubmitQuizResponse, error)
-	// Результат попытки: вопросы, ответы пользователя, правильные ответы
-	// и объяснения. Доступно только после SubmitQuiz.
-	GetQuizResult(ctx context.Context, in *GetQuizResultRequest, opts ...grpc.CallOption) (*GetQuizResultResponse, error)
-	// Мягко удалить квиз.
-	DeleteQuiz(ctx context.Context, in *DeleteQuizRequest, opts ...grpc.CallOption) (*DeleteQuizResponse, error)
+	// Ответить на вопрос: пишет attempt_answers (+ attempt_selected_options).
+	// Можно вызывать по мере прохождения или всё одним пакетом перед сабмитом.
+	SubmitAnswer(ctx context.Context, in *SubmitAnswerRequest, opts ...grpc.CallOption) (*SubmitAnswerResponse, error)
+	// Сдать попытку: сервер сверяет ответы с options.is_correct,
+	// заполняет is_correct/points_awarded в attempt_answers,
+	// считает очки попытки и возвращает полный разбор.
+	SubmitAttempt(ctx context.Context, in *SubmitAttemptRequest, opts ...grpc.CallOption) (*SubmitAttemptResponse, error)
+	// Экран истории/разбора уже завершённой попытки.
+	GetAttempt(ctx context.Context, in *GetAttemptRequest, opts ...grpc.CallOption) (*GetAttemptResponse, error)
+	// Список попыток пользователя.
+	ListUserAttempts(ctx context.Context, in *ListUserAttemptsRequest, opts ...grpc.CallOption) (*ListUserAttemptsResponse, error)
 }
 
 type quizServiceClient struct {
@@ -67,30 +58,20 @@ func NewQuizServiceClient(cc grpc.ClientConnInterface) QuizServiceClient {
 	return &quizServiceClient{cc}
 }
 
-func (c *quizServiceClient) CreateQuiz(ctx context.Context, in *CreateQuizRequest, opts ...grpc.CallOption) (*CreateQuizResponse, error) {
+func (c *quizServiceClient) GenerateQuiz(ctx context.Context, in *GenerateQuizRequest, opts ...grpc.CallOption) (*GenerateQuizResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateQuizResponse)
-	err := c.cc.Invoke(ctx, QuizService_CreateQuiz_FullMethodName, in, out, cOpts...)
+	out := new(GenerateQuizResponse)
+	err := c.cc.Invoke(ctx, QuizService_GenerateQuiz_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *quizServiceClient) GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*GetQuizResponse, error) {
+func (c *quizServiceClient) GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*Quiz, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetQuizResponse)
+	out := new(Quiz)
 	err := c.cc.Invoke(ctx, QuizService_GetQuiz_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *quizServiceClient) ListQuizzes(ctx context.Context, in *ListQuizzesRequest, opts ...grpc.CallOption) (*ListQuizzesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListQuizzesResponse)
-	err := c.cc.Invoke(ctx, QuizService_ListQuizzes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -107,30 +88,40 @@ func (c *quizServiceClient) StartAttempt(ctx context.Context, in *StartAttemptRe
 	return out, nil
 }
 
-func (c *quizServiceClient) SubmitQuiz(ctx context.Context, in *SubmitQuizRequest, opts ...grpc.CallOption) (*SubmitQuizResponse, error) {
+func (c *quizServiceClient) SubmitAnswer(ctx context.Context, in *SubmitAnswerRequest, opts ...grpc.CallOption) (*SubmitAnswerResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SubmitQuizResponse)
-	err := c.cc.Invoke(ctx, QuizService_SubmitQuiz_FullMethodName, in, out, cOpts...)
+	out := new(SubmitAnswerResponse)
+	err := c.cc.Invoke(ctx, QuizService_SubmitAnswer_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *quizServiceClient) GetQuizResult(ctx context.Context, in *GetQuizResultRequest, opts ...grpc.CallOption) (*GetQuizResultResponse, error) {
+func (c *quizServiceClient) SubmitAttempt(ctx context.Context, in *SubmitAttemptRequest, opts ...grpc.CallOption) (*SubmitAttemptResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetQuizResultResponse)
-	err := c.cc.Invoke(ctx, QuizService_GetQuizResult_FullMethodName, in, out, cOpts...)
+	out := new(SubmitAttemptResponse)
+	err := c.cc.Invoke(ctx, QuizService_SubmitAttempt_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *quizServiceClient) DeleteQuiz(ctx context.Context, in *DeleteQuizRequest, opts ...grpc.CallOption) (*DeleteQuizResponse, error) {
+func (c *quizServiceClient) GetAttempt(ctx context.Context, in *GetAttemptRequest, opts ...grpc.CallOption) (*GetAttemptResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteQuizResponse)
-	err := c.cc.Invoke(ctx, QuizService_DeleteQuiz_FullMethodName, in, out, cOpts...)
+	out := new(GetAttemptResponse)
+	err := c.cc.Invoke(ctx, QuizService_GetAttempt_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *quizServiceClient) ListUserAttempts(ctx context.Context, in *ListUserAttemptsRequest, opts ...grpc.CallOption) (*ListUserAttemptsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserAttemptsResponse)
+	err := c.cc.Invoke(ctx, QuizService_ListUserAttempts_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -140,32 +131,23 @@ func (c *quizServiceClient) DeleteQuiz(ctx context.Context, in *DeleteQuizReques
 // QuizServiceServer is the server API for QuizService service.
 // All implementations should embed UnimplementedQuizServiceServer
 // for forward compatibility.
-//
-// # QuizService
-//
-// Идентичность берётся из access-токена (auth.UserIDFrom на транспорте),
-// поэтому user_id в запросах не передаётся.
 type QuizServiceServer interface {
-	// Создать квиз из конспекта или документа.
-	// Генерация асинхронная: возвращается квиз со статусом PENDING,
-	// клиент поллит GetQuiz до READY/FAILED.
-	CreateQuiz(context.Context, *CreateQuizRequest) (*CreateQuizResponse, error)
-	// Получить квиз с вопросами.
-	// Правильные ответы и объяснения не отдаются до сдачи
-	// (см. SubmitQuiz и GetQuizResult).
-	GetQuiz(context.Context, *GetQuizRequest) (*GetQuizResponse, error)
-	// Список квизов пользователя.
-	ListQuizzes(context.Context, *ListQuizzesRequest) (*ListQuizzesResponse, error)
-	// Начать попытку. Если активная попытка уже есть — вернётся она.
+	GenerateQuiz(context.Context, *GenerateQuizRequest) (*GenerateQuizResponse, error)
+	// Получить квиз для прохождения. is_correct не входит в ответ.
+	GetQuiz(context.Context, *GetQuizRequest) (*Quiz, error)
+	// Начать попытку: создаёт attempts (status = IN_PROGRESS).
 	StartAttempt(context.Context, *StartAttemptRequest) (*StartAttemptResponse, error)
-	// Сдать квиз: сервер проверяет ответы и считает баллы.
-	// Повторная сдача с тем же attempt_id идемпотентна.
-	SubmitQuiz(context.Context, *SubmitQuizRequest) (*SubmitQuizResponse, error)
-	// Результат попытки: вопросы, ответы пользователя, правильные ответы
-	// и объяснения. Доступно только после SubmitQuiz.
-	GetQuizResult(context.Context, *GetQuizResultRequest) (*GetQuizResultResponse, error)
-	// Мягко удалить квиз.
-	DeleteQuiz(context.Context, *DeleteQuizRequest) (*DeleteQuizResponse, error)
+	// Ответить на вопрос: пишет attempt_answers (+ attempt_selected_options).
+	// Можно вызывать по мере прохождения или всё одним пакетом перед сабмитом.
+	SubmitAnswer(context.Context, *SubmitAnswerRequest) (*SubmitAnswerResponse, error)
+	// Сдать попытку: сервер сверяет ответы с options.is_correct,
+	// заполняет is_correct/points_awarded в attempt_answers,
+	// считает очки попытки и возвращает полный разбор.
+	SubmitAttempt(context.Context, *SubmitAttemptRequest) (*SubmitAttemptResponse, error)
+	// Экран истории/разбора уже завершённой попытки.
+	GetAttempt(context.Context, *GetAttemptRequest) (*GetAttemptResponse, error)
+	// Список попыток пользователя.
+	ListUserAttempts(context.Context, *ListUserAttemptsRequest) (*ListUserAttemptsResponse, error)
 }
 
 // UnimplementedQuizServiceServer should be embedded to have
@@ -175,26 +157,26 @@ type QuizServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedQuizServiceServer struct{}
 
-func (UnimplementedQuizServiceServer) CreateQuiz(context.Context, *CreateQuizRequest) (*CreateQuizResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateQuiz not implemented")
+func (UnimplementedQuizServiceServer) GenerateQuiz(context.Context, *GenerateQuizRequest) (*GenerateQuizResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateQuiz not implemented")
 }
-func (UnimplementedQuizServiceServer) GetQuiz(context.Context, *GetQuizRequest) (*GetQuizResponse, error) {
+func (UnimplementedQuizServiceServer) GetQuiz(context.Context, *GetQuizRequest) (*Quiz, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetQuiz not implemented")
-}
-func (UnimplementedQuizServiceServer) ListQuizzes(context.Context, *ListQuizzesRequest) (*ListQuizzesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListQuizzes not implemented")
 }
 func (UnimplementedQuizServiceServer) StartAttempt(context.Context, *StartAttemptRequest) (*StartAttemptResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StartAttempt not implemented")
 }
-func (UnimplementedQuizServiceServer) SubmitQuiz(context.Context, *SubmitQuizRequest) (*SubmitQuizResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SubmitQuiz not implemented")
+func (UnimplementedQuizServiceServer) SubmitAnswer(context.Context, *SubmitAnswerRequest) (*SubmitAnswerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitAnswer not implemented")
 }
-func (UnimplementedQuizServiceServer) GetQuizResult(context.Context, *GetQuizResultRequest) (*GetQuizResultResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetQuizResult not implemented")
+func (UnimplementedQuizServiceServer) SubmitAttempt(context.Context, *SubmitAttemptRequest) (*SubmitAttemptResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitAttempt not implemented")
 }
-func (UnimplementedQuizServiceServer) DeleteQuiz(context.Context, *DeleteQuizRequest) (*DeleteQuizResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteQuiz not implemented")
+func (UnimplementedQuizServiceServer) GetAttempt(context.Context, *GetAttemptRequest) (*GetAttemptResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAttempt not implemented")
+}
+func (UnimplementedQuizServiceServer) ListUserAttempts(context.Context, *ListUserAttemptsRequest) (*ListUserAttemptsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUserAttempts not implemented")
 }
 func (UnimplementedQuizServiceServer) testEmbeddedByValue() {}
 
@@ -216,20 +198,20 @@ func RegisterQuizServiceServer(s grpc.ServiceRegistrar, srv QuizServiceServer) {
 	s.RegisterService(&QuizService_ServiceDesc, srv)
 }
 
-func _QuizService_CreateQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateQuizRequest)
+func _QuizService_GenerateQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateQuizRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(QuizServiceServer).CreateQuiz(ctx, in)
+		return srv.(QuizServiceServer).GenerateQuiz(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: QuizService_CreateQuiz_FullMethodName,
+		FullMethod: QuizService_GenerateQuiz_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(QuizServiceServer).CreateQuiz(ctx, req.(*CreateQuizRequest))
+		return srv.(QuizServiceServer).GenerateQuiz(ctx, req.(*GenerateQuizRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -252,24 +234,6 @@ func _QuizService_GetQuiz_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
-func _QuizService_ListQuizzes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListQuizzesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(QuizServiceServer).ListQuizzes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: QuizService_ListQuizzes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(QuizServiceServer).ListQuizzes(ctx, req.(*ListQuizzesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _QuizService_StartAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StartAttemptRequest)
 	if err := dec(in); err != nil {
@@ -288,56 +252,74 @@ func _QuizService_StartAttempt_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _QuizService_SubmitQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SubmitQuizRequest)
+func _QuizService_SubmitAnswer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitAnswerRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(QuizServiceServer).SubmitQuiz(ctx, in)
+		return srv.(QuizServiceServer).SubmitAnswer(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: QuizService_SubmitQuiz_FullMethodName,
+		FullMethod: QuizService_SubmitAnswer_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(QuizServiceServer).SubmitQuiz(ctx, req.(*SubmitQuizRequest))
+		return srv.(QuizServiceServer).SubmitAnswer(ctx, req.(*SubmitAnswerRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _QuizService_GetQuizResult_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetQuizResultRequest)
+func _QuizService_SubmitAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SubmitAttemptRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(QuizServiceServer).GetQuizResult(ctx, in)
+		return srv.(QuizServiceServer).SubmitAttempt(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: QuizService_GetQuizResult_FullMethodName,
+		FullMethod: QuizService_SubmitAttempt_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(QuizServiceServer).GetQuizResult(ctx, req.(*GetQuizResultRequest))
+		return srv.(QuizServiceServer).SubmitAttempt(ctx, req.(*SubmitAttemptRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _QuizService_DeleteQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteQuizRequest)
+func _QuizService_GetAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAttemptRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(QuizServiceServer).DeleteQuiz(ctx, in)
+		return srv.(QuizServiceServer).GetAttempt(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: QuizService_DeleteQuiz_FullMethodName,
+		FullMethod: QuizService_GetAttempt_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(QuizServiceServer).DeleteQuiz(ctx, req.(*DeleteQuizRequest))
+		return srv.(QuizServiceServer).GetAttempt(ctx, req.(*GetAttemptRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _QuizService_ListUserAttempts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserAttemptsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QuizServiceServer).ListUserAttempts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: QuizService_ListUserAttempts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QuizServiceServer).ListUserAttempts(ctx, req.(*ListUserAttemptsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -350,32 +332,32 @@ var QuizService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*QuizServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "CreateQuiz",
-			Handler:    _QuizService_CreateQuiz_Handler,
+			MethodName: "GenerateQuiz",
+			Handler:    _QuizService_GenerateQuiz_Handler,
 		},
 		{
 			MethodName: "GetQuiz",
 			Handler:    _QuizService_GetQuiz_Handler,
 		},
 		{
-			MethodName: "ListQuizzes",
-			Handler:    _QuizService_ListQuizzes_Handler,
-		},
-		{
 			MethodName: "StartAttempt",
 			Handler:    _QuizService_StartAttempt_Handler,
 		},
 		{
-			MethodName: "SubmitQuiz",
-			Handler:    _QuizService_SubmitQuiz_Handler,
+			MethodName: "SubmitAnswer",
+			Handler:    _QuizService_SubmitAnswer_Handler,
 		},
 		{
-			MethodName: "GetQuizResult",
-			Handler:    _QuizService_GetQuizResult_Handler,
+			MethodName: "SubmitAttempt",
+			Handler:    _QuizService_SubmitAttempt_Handler,
 		},
 		{
-			MethodName: "DeleteQuiz",
-			Handler:    _QuizService_DeleteQuiz_Handler,
+			MethodName: "GetAttempt",
+			Handler:    _QuizService_GetAttempt_Handler,
+		},
+		{
+			MethodName: "ListUserAttempts",
+			Handler:    _QuizService_ListUserAttempts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -43,12 +43,12 @@ func (t *AuthHandler) VerifyEmail(w http.ResponseWriter, r *http.Request) {
 	headerMD := metadata.MD{}
 	headers := metadata_carrier.NewGRPCCarrier(&headerMD)
 
-	resp, err := t.service.VerifyEmail(ctx, req, headers)
+	resp, err := t.service.VerifyEmail(ctx, toDomainVerifyEmailRequest(req), headers)
 	if err != nil {
 		responseWriter.ErrorResponse(err, "failed to verify email")
 		return
 	}
 
 	core_cookie.WriteSetCookiesFromMetadata(w, headerMD)
-	responseWriter.JSONResponse(resp, http.StatusOK)
+	responseWriter.JSONResponse(fromDomainVerifyEmailResponse(resp), http.StatusOK)
 }

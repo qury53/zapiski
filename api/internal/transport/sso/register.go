@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	core_http_response "github.com/qury53/GC_learn/api/internal/core/http/responce"
-	"github.com/qury53/GC_learn/api/internal/core/ports"
 )
 
 type RegisterRequest struct {
@@ -31,22 +30,11 @@ func (t *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := t.service.Register(ctx, req)
+	resp, err := t.service.Register(ctx, toDomainRegisterRequest(req))
 	if err != nil {
 		responseWriter.ErrorResponse(err, "failed to register user")
 		return
 	}
 
-	responseWriter.JSONResponse(RegisterResponse{
-		UserID: resp.UserID,
-		Status: string(resp.Status),
-	}, http.StatusOK)
-}
-
-func toPortRegisterRequest(req RegisterRequest) ports.RegisterRequest {
-	return ports.RegisterRequest{Username: req.Username, Password: req.Password, Email: req.Email}
-}
-
-func fromPortRegisterResponse(resp ports.RegisterResponse) RegisterResponse {
-	return RegisterResponse{UserID: resp.UserID, Status: string(resp.Status)}
+	responseWriter.JSONResponse(fromDomainRegisterResponse(resp), http.StatusOK)
 }

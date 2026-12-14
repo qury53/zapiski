@@ -1,0 +1,43 @@
+package quiz
+
+import (
+	"context"
+
+	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	"github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider"
+	"github.com/qury53/GC_learn/platform/logger"
+)
+
+type QuizService struct {
+	log        *logger.Logger
+	repository QuizRepository
+	ai         ai_provider.AIProvider
+	note       NoteProvider
+}
+
+type NoteProvider interface {
+	GetNote(ctx context.Context, id int64, userID int64) (domain.Note, error)
+}
+
+type QuizRepository interface {
+	GenerateQuiz(ctx context.Context, quiz domain.Quiz) (domain.Quiz, error)
+	GetQuiz(ctx context.Context, quizID int64, userID int64) (domain.Quiz, error)
+	StartAttempt(ctx context.Context, attempt domain.Attempt) (int64, error)
+	SubmitAnswer(ctx context.Context, userID int64, attemptId int64, questionId int64, selectedOptions []int64, textAnswer string) error
+	GetAttempt(ctx context.Context, attemptID int64, userId int64) (domain.Attempt, []domain.UserAnswer, []domain.GradedQuestion, error)
+	ListAttemptsUser(ctx context.Context, userId int64, limit int32, offset int32) ([]domain.Attempt, error)
+}
+
+func NewQuizService(
+	log *logger.Logger,
+	repository QuizRepository,
+	ai ai_provider.AIProvider,
+	note NoteProvider,
+) *QuizService {
+	return &QuizService{
+		log:        log,
+		repository: repository,
+		ai:         ai,
+		note:       note,
+	}
+}

@@ -36,7 +36,7 @@ func (t *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	headers := metadata_carrier.NewGRPCCarrier(&headerMD)
 	ctx = core_cookie.WithForwardedMetadata(r)
 
-	resp, err := t.service.Login(ctx, req, headers)
+	resp, err := t.service.Login(ctx, toDomainLoginRequest(req), headers)
 	if err != nil {
 		responseWriter.ErrorResponse(err, "failed to login")
 		return
@@ -44,8 +44,5 @@ func (t *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	core_cookie.WriteSetCookiesFromMetadata(w, headerMD)
 
-	responseWriter.JSONResponse(LoginResponse{
-		AccessToken: resp.AccessToken,
-		UserID:      resp.UserID,
-	}, http.StatusOK)
+	responseWriter.JSONResponse(fromDomainLoginResponse(resp), http.StatusOK)
 }

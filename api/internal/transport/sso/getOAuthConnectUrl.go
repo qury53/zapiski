@@ -45,12 +45,12 @@ func (h *AuthHandler) GetOAuthConnectUrl(w http.ResponseWriter, r *http.Request)
 	headerMD := metadata.MD{}
 	headers := metadata_carrier.NewGRPCCarrier(&headerMD)
 
-	resp, err := h.service.GetOAuthConnectUrl(ctx, req, headers)
+	resp, err := h.service.GetOAuthConnectUrl(ctx, toDomainOauthConnectRequest(req), headers)
 	if err != nil {
 		rw.ErrorResponse(err, "failed to get oauth connect url")
 		return
 	}
 
 	core_cookie.WriteSetCookiesFromMetadata(w, headerMD)
-	rw.JSONResponse(resp, http.StatusOK)
+	rw.JSONResponse(fromDomainOauthConnectResponse(resp), http.StatusOK)
 }
