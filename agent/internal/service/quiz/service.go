@@ -24,7 +24,8 @@ type QuizRepository interface {
 	GetQuiz(ctx context.Context, quizID int64, userID int64) (domain.Quiz, error)
 	StartAttempt(ctx context.Context, attempt domain.Attempt) (int64, error)
 	SubmitAnswer(ctx context.Context, userID int64, attemptId int64, questionId int64, selectedOptions []int64, textAnswer string) error
-	SubmitAttempt(ctx context.Context, userID int64, attemptID int64) (domain.Attempt, []domain.GradedQuestion, error)
+	GetAttempt(ctx context.Context, attemptID int64, userId int64) (domain.Attempt, []domain.UserAnswer, []domain.GradedQuestion, error)
+	ListAttemptsUser(ctx context.Context, userId int64, limit int32, offset int32) ([]domain.Attempt, error)
 }
 
 func NewQuizService(

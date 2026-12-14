@@ -17,7 +17,7 @@ func (t *QuizTransport) SubmitAnswer(ctx context.Context, req *agentv1.SubmitAns
 		return nil, fmt.Errorf("not authorized")
 	}
 
-	err := t.service.SubmitAttempt(ctx, userId, req.GetAttemptId(), req.GetQuestionId(), req.GetSelectedOptionIds(), req.GetTextAnswer())
+	err := t.service.SubmitAnswer(ctx, userId, req.GetAttemptId(), req.GetQuestionId(), req.GetSelectedOptionIds(), req.GetTextAnswer())
 	if err != nil {
 		return nil, status.Error(core_errors.RespondCode(err), err.Error())
 	}

@@ -5,13 +5,12 @@ import (
 	"fmt"
 	agentv1 "shared/pkg/proto/agent/v1"
 
-	"github.com/qury53/GC_learn/agent/internal/core/domain"
 	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
 	"github.com/qury53/GC_learn/platform/auth"
 	"google.golang.org/grpc/status"
 )
 
-func (t *QuizTransport) GetAttemptForGrading(ctx context.Context, req *agentv1.SubmitAttemptRequest) (*agentv1.SubmitAttemptResponse, error) {
+func (t *QuizTransport) SubmitAttempt(ctx context.Context, req *agentv1.SubmitAttemptRequest) (*agentv1.SubmitAttemptResponse, error) {
 
 	userId, ok := auth.UserIDFrom(ctx)
 	if !ok {
@@ -23,6 +22,8 @@ func (t *QuizTransport) GetAttemptForGrading(ctx context.Context, req *agentv1.S
 		return nil, status.Error(core_errors.RespondCode(err), err.Error())
 	}
 
-	return agentv1.SubmitAttemptResponse{Attempt: domain.toProtoAttempt(attempt)}
-
+	return &agentv1.SubmitAttemptResponse{
+		Attempt:   toProtoAttempt(attempt),
+		Questions: toProtoGradedQuestions(graded),
+	}, nil
 }

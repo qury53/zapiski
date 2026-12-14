@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	QuizService_GenerateQuiz_FullMethodName     = "/agent.v1.QuizService/GenerateQuiz"
 	QuizService_GetQuiz_FullMethodName          = "/agent.v1.QuizService/GetQuiz"
 	QuizService_StartAttempt_FullMethodName     = "/agent.v1.QuizService/StartAttempt"
 	QuizService_SubmitAnswer_FullMethodName     = "/agent.v1.QuizService/SubmitAnswer"
@@ -31,6 +32,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type QuizServiceClient interface {
+	GenerateQuiz(ctx context.Context, in *GenerateQuizRequest, opts ...grpc.CallOption) (*GenerateQuizResponse, error)
 	// Получить квиз для прохождения. is_correct не входит в ответ.
 	GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*Quiz, error)
 	// Начать попытку: создаёт attempts (status = IN_PROGRESS).
@@ -54,6 +56,16 @@ type quizServiceClient struct {
 
 func NewQuizServiceClient(cc grpc.ClientConnInterface) QuizServiceClient {
 	return &quizServiceClient{cc}
+}
+
+func (c *quizServiceClient) GenerateQuiz(ctx context.Context, in *GenerateQuizRequest, opts ...grpc.CallOption) (*GenerateQuizResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateQuizResponse)
+	err := c.cc.Invoke(ctx, QuizService_GenerateQuiz_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *quizServiceClient) GetQuiz(ctx context.Context, in *GetQuizRequest, opts ...grpc.CallOption) (*Quiz, error) {
@@ -120,6 +132,7 @@ func (c *quizServiceClient) ListUserAttempts(ctx context.Context, in *ListUserAt
 // All implementations should embed UnimplementedQuizServiceServer
 // for forward compatibility.
 type QuizServiceServer interface {
+	GenerateQuiz(context.Context, *GenerateQuizRequest) (*GenerateQuizResponse, error)
 	// Получить квиз для прохождения. is_correct не входит в ответ.
 	GetQuiz(context.Context, *GetQuizRequest) (*Quiz, error)
 	// Начать попытку: создаёт attempts (status = IN_PROGRESS).
@@ -144,6 +157,9 @@ type QuizServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedQuizServiceServer struct{}
 
+func (UnimplementedQuizServiceServer) GenerateQuiz(context.Context, *GenerateQuizRequest) (*GenerateQuizResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateQuiz not implemented")
+}
 func (UnimplementedQuizServiceServer) GetQuiz(context.Context, *GetQuizRequest) (*Quiz, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetQuiz not implemented")
 }
@@ -180,6 +196,24 @@ func RegisterQuizServiceServer(s grpc.ServiceRegistrar, srv QuizServiceServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&QuizService_ServiceDesc, srv)
+}
+
+func _QuizService_GenerateQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateQuizRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QuizServiceServer).GenerateQuiz(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: QuizService_GenerateQuiz_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QuizServiceServer).GenerateQuiz(ctx, req.(*GenerateQuizRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _QuizService_GetQuiz_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -297,6 +331,10 @@ var QuizService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "agent.v1.QuizService",
 	HandlerType: (*QuizServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GenerateQuiz",
+			Handler:    _QuizService_GenerateQuiz_Handler,
+		},
 		{
 			MethodName: "GetQuiz",
 			Handler:    _QuizService_GetQuiz_Handler,

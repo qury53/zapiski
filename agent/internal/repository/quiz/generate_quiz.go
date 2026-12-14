@@ -8,7 +8,13 @@ import (
 )
 
 func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (domain.Quiz, error) {
-	row := r.pool.QueryRow(
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return domain.Quiz{}, fmt.Errorf("generate quiz repository: begin tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	row := tx.QueryRow(
 		ctx, `INSERT INTO zapiski.quizzes (user_id, note_id, document_id, source, status, title, difficulty, question_count)
 	        VALUES ($1, $2, $3, $4::zapiski.quiz_source, $5::zapiski.quiz_status, $6, $7, $8)
 	        RETURNING id, version, user_id, note_id, document_id, source, status, title,difficulty, question_count`,
@@ -37,7 +43,7 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 	for i := range quizDomain.Questions { // проходимся по кол-ву вопросов
 		var questionID int64
 
-		row = r.pool.QueryRow(ctx, `
+		row = tx.QueryRow(ctx, `
         INSERT INTO zapiski.questions
             (quiz_id, position, type, quest, points)
         VALUES ($1, $2, $3, $4, $5)
@@ -58,7 +64,7 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 		for j := range quizDomain.Questions[i].Options { // проходимся по кол-ву вариантов ответов в вопросах
 			var optionID int64
 
-			row = r.pool.QueryRow(ctx, `
+			row = tx.QueryRow(ctx, `
             INSERT INTO zapiski.options
                 (question_id, position, answer, is_correct)
             VALUES ($1, $2, $3, $4)
@@ -71,6 +77,10 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 
 			quizDomain.Questions[i].Options[j].Id = optionID
 		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return domain.Quiz{}, fmt.Errorf("generate quiz repository: commit: %w", err)
 	}
 
 	return quizDomain, nil

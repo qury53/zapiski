@@ -78,10 +78,10 @@ func (s *QuizService) gradeAttempt(
 			correctSelectedCount == correctCount
 
 		if gradedQuestion.IsCorrect {
-			gradedQuestion.Points = question.MaxPoints
+			gradedQuestion.PointsAwarded = question.MaxPoints
 		}
 
-		earnedPoints += gradedQuestion.Points
+		earnedPoints += gradedQuestion.PointsAwarded
 		maxPoints += gradedQuestion.MaxPoints
 
 		gradedQuestions = append(

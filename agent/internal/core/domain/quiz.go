@@ -57,7 +57,7 @@ type GradedQuestion struct {
 	TextAnswer    string         `json:"text_answer"`
 	GradedOptions []GradedOption `json:"graded_options"`
 	IsCorrect     bool           `json:"is_correct"`
-	Points        int32          `json:"points"`
+	PointsAwarded int32          `json:"points_awarded"`
 	MaxPoints     int32          `json:"max_points"`
 }
 
@@ -186,5 +186,3 @@ var (
 - вариантов в вопросе — от 2 до 5.
 `
 )
-
-// добавить крутой скилл

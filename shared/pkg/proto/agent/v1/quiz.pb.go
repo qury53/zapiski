@@ -1200,17 +1200,78 @@ func (x *GetAttemptRequest) GetAttemptId() int64 {
 	return 0
 }
 
+type UserAnswer struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	QuestionId        int64                  `protobuf:"varint,1,opt,name=question_id,json=questionId,proto3" json:"question_id,omitempty"`
+	SelectedOptionIds []int64                `protobuf:"varint,2,rep,packed,name=selected_option_ids,json=selectedOptionIds,proto3" json:"selected_option_ids,omitempty"`
+	TextAnswer        string                 `protobuf:"bytes,3,opt,name=text_answer,json=textAnswer,proto3" json:"text_answer,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *UserAnswer) Reset() {
+	*x = UserAnswer{}
+	mi := &file_agent_v1_quiz_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserAnswer) ProtoMessage() {}
+
+func (x *UserAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_quiz_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserAnswer.ProtoReflect.Descriptor instead.
+func (*UserAnswer) Descriptor() ([]byte, []int) {
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *UserAnswer) GetQuestionId() int64 {
+	if x != nil {
+		return x.QuestionId
+	}
+	return 0
+}
+
+func (x *UserAnswer) GetSelectedOptionIds() []int64 {
+	if x != nil {
+		return x.SelectedOptionIds
+	}
+	return nil
+}
+
+func (x *UserAnswer) GetTextAnswer() string {
+	if x != nil {
+		return x.TextAnswer
+	}
+	return ""
+}
+
 type GetAttemptResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Attempt       *Attempt               `protobuf:"bytes,1,opt,name=attempt,proto3" json:"attempt,omitempty"`
-	Questions     []*GradedQuestion      `protobuf:"bytes,2,rep,name=questions,proto3" json:"questions,omitempty"` // история прохождения
+	Answers       []*UserAnswer          `protobuf:"bytes,2,rep,name=answers,proto3" json:"answers,omitempty"`
+	Questions     []*GradedQuestion      `protobuf:"bytes,3,rep,name=questions,proto3" json:"questions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetAttemptResponse) Reset() {
 	*x = GetAttemptResponse{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[14]
+	mi := &file_agent_v1_quiz_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1222,7 +1283,7 @@ func (x *GetAttemptResponse) String() string {
 func (*GetAttemptResponse) ProtoMessage() {}
 
 func (x *GetAttemptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[14]
+	mi := &file_agent_v1_quiz_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1235,12 +1296,19 @@ func (x *GetAttemptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAttemptResponse.ProtoReflect.Descriptor instead.
 func (*GetAttemptResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{14}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetAttemptResponse) GetAttempt() *Attempt {
 	if x != nil {
 		return x.Attempt
+	}
+	return nil
+}
+
+func (x *GetAttemptResponse) GetAnswers() []*UserAnswer {
+	if x != nil {
+		return x.Answers
 	}
 	return nil
 }
@@ -1263,7 +1331,7 @@ type ListUserAttemptsRequest struct {
 
 func (x *ListUserAttemptsRequest) Reset() {
 	*x = ListUserAttemptsRequest{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[15]
+	mi := &file_agent_v1_quiz_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1275,7 +1343,7 @@ func (x *ListUserAttemptsRequest) String() string {
 func (*ListUserAttemptsRequest) ProtoMessage() {}
 
 func (x *ListUserAttemptsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[15]
+	mi := &file_agent_v1_quiz_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1288,7 +1356,7 @@ func (x *ListUserAttemptsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserAttemptsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserAttemptsRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{15}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListUserAttemptsRequest) GetUserId() int64 {
@@ -1321,7 +1389,7 @@ type ListUserAttemptsResponse struct {
 
 func (x *ListUserAttemptsResponse) Reset() {
 	*x = ListUserAttemptsResponse{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[16]
+	mi := &file_agent_v1_quiz_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1333,7 +1401,7 @@ func (x *ListUserAttemptsResponse) String() string {
 func (*ListUserAttemptsResponse) ProtoMessage() {}
 
 func (x *ListUserAttemptsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[16]
+	mi := &file_agent_v1_quiz_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1346,7 +1414,7 @@ func (x *ListUserAttemptsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserAttemptsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserAttemptsResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{16}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListUserAttemptsResponse) GetAttempts() []*Attempt {
@@ -1372,7 +1440,7 @@ type GenerateQuizRequest struct {
 
 func (x *GenerateQuizRequest) Reset() {
 	*x = GenerateQuizRequest{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[17]
+	mi := &file_agent_v1_quiz_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1384,7 +1452,7 @@ func (x *GenerateQuizRequest) String() string {
 func (*GenerateQuizRequest) ProtoMessage() {}
 
 func (x *GenerateQuizRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[17]
+	mi := &file_agent_v1_quiz_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1397,7 +1465,7 @@ func (x *GenerateQuizRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateQuizRequest.ProtoReflect.Descriptor instead.
 func (*GenerateQuizRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{17}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GenerateQuizRequest) GetSource() isGenerateQuizRequest_Source {
@@ -1471,7 +1539,7 @@ type GenerateQuizResponse struct {
 
 func (x *GenerateQuizResponse) Reset() {
 	*x = GenerateQuizResponse{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[18]
+	mi := &file_agent_v1_quiz_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1483,7 +1551,7 @@ func (x *GenerateQuizResponse) String() string {
 func (*GenerateQuizResponse) ProtoMessage() {}
 
 func (x *GenerateQuizResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[18]
+	mi := &file_agent_v1_quiz_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1496,7 +1564,7 @@ func (x *GenerateQuizResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateQuizResponse.ProtoReflect.Descriptor instead.
 func (*GenerateQuizResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{18}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GenerateQuizResponse) GetQuiz() *Quiz {
@@ -1515,7 +1583,7 @@ type GetGenerationStatusRequest struct {
 
 func (x *GetGenerationStatusRequest) Reset() {
 	*x = GetGenerationStatusRequest{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[19]
+	mi := &file_agent_v1_quiz_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1527,7 +1595,7 @@ func (x *GetGenerationStatusRequest) String() string {
 func (*GetGenerationStatusRequest) ProtoMessage() {}
 
 func (x *GetGenerationStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[19]
+	mi := &file_agent_v1_quiz_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1540,7 +1608,7 @@ func (x *GetGenerationStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGenerationStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetGenerationStatusRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{19}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetGenerationStatusRequest) GetQuizId() int64 {
@@ -1559,7 +1627,7 @@ type GetGenerationStatusResponse struct {
 
 func (x *GetGenerationStatusResponse) Reset() {
 	*x = GetGenerationStatusResponse{}
-	mi := &file_agent_v1_quiz_proto_msgTypes[20]
+	mi := &file_agent_v1_quiz_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1571,7 +1639,7 @@ func (x *GetGenerationStatusResponse) String() string {
 func (*GetGenerationStatusResponse) ProtoMessage() {}
 
 func (x *GetGenerationStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_quiz_proto_msgTypes[20]
+	mi := &file_agent_v1_quiz_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1584,7 +1652,7 @@ func (x *GetGenerationStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGenerationStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetGenerationStatusResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{20}
+	return file_agent_v1_quiz_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetGenerationStatusResponse) GetStatus() QuizStatus {
@@ -1681,10 +1749,18 @@ const file_agent_v1_quiz_proto_rawDesc = "" +
 	"\tquestions\x18\x02 \x03(\v2\x18.agent.v1.GradedQuestionR\tquestions\"2\n" +
 	"\x11GetAttemptRequest\x12\x1d\n" +
 	"\n" +
-	"attempt_id\x18\x01 \x01(\x03R\tattemptId\"y\n" +
+	"attempt_id\x18\x01 \x01(\x03R\tattemptId\"~\n" +
+	"\n" +
+	"UserAnswer\x12\x1f\n" +
+	"\vquestion_id\x18\x01 \x01(\x03R\n" +
+	"questionId\x12.\n" +
+	"\x13selected_option_ids\x18\x02 \x03(\x03R\x11selectedOptionIds\x12\x1f\n" +
+	"\vtext_answer\x18\x03 \x01(\tR\n" +
+	"textAnswer\"\xa9\x01\n" +
 	"\x12GetAttemptResponse\x12+\n" +
-	"\aattempt\x18\x01 \x01(\v2\x11.agent.v1.AttemptR\aattempt\x126\n" +
-	"\tquestions\x18\x02 \x03(\v2\x18.agent.v1.GradedQuestionR\tquestions\"`\n" +
+	"\aattempt\x18\x01 \x01(\v2\x11.agent.v1.AttemptR\aattempt\x12.\n" +
+	"\aanswers\x18\x02 \x03(\v2\x14.agent.v1.UserAnswerR\aanswers\x126\n" +
+	"\tquestions\x18\x03 \x03(\v2\x18.agent.v1.GradedQuestionR\tquestions\"`\n" +
 	"\x17ListUserAttemptsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -1732,8 +1808,9 @@ const file_agent_v1_quiz_proto_rawDesc = "" +
 	"\x1aATTEMPT_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aATTEMPT_STATUS_IN_PROGRESS\x10\x01\x12\x1c\n" +
 	"\x18ATTEMPT_STATUS_SUBMITTED\x10\x02\x12\x1c\n" +
-	"\x18ATTEMPT_STATUS_ABANDONED\x10\x032\xd6\x03\n" +
-	"\vQuizService\x123\n" +
+	"\x18ATTEMPT_STATUS_ABANDONED\x10\x032\xa5\x04\n" +
+	"\vQuizService\x12M\n" +
+	"\fGenerateQuiz\x12\x1d.agent.v1.GenerateQuizRequest\x1a\x1e.agent.v1.GenerateQuizResponse\x123\n" +
 	"\aGetQuiz\x12\x18.agent.v1.GetQuizRequest\x1a\x0e.agent.v1.Quiz\x12M\n" +
 	"\fStartAttempt\x12\x1d.agent.v1.StartAttemptRequest\x1a\x1e.agent.v1.StartAttemptResponse\x12M\n" +
 	"\fSubmitAnswer\x12\x1d.agent.v1.SubmitAnswerRequest\x1a\x1e.agent.v1.SubmitAnswerResponse\x12P\n" +
@@ -1756,7 +1833,7 @@ func file_agent_v1_quiz_proto_rawDescGZIP() []byte {
 }
 
 var file_agent_v1_quiz_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_agent_v1_quiz_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_agent_v1_quiz_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_agent_v1_quiz_proto_goTypes = []any{
 	(QuizSource)(0),                     // 0: agent.v1.QuizSource
 	(QuizStatus)(0),                     // 1: agent.v1.QuizStatus
@@ -1777,14 +1854,15 @@ var file_agent_v1_quiz_proto_goTypes = []any{
 	(*SubmitAttemptRequest)(nil),        // 16: agent.v1.SubmitAttemptRequest
 	(*SubmitAttemptResponse)(nil),       // 17: agent.v1.SubmitAttemptResponse
 	(*GetAttemptRequest)(nil),           // 18: agent.v1.GetAttemptRequest
-	(*GetAttemptResponse)(nil),          // 19: agent.v1.GetAttemptResponse
-	(*ListUserAttemptsRequest)(nil),     // 20: agent.v1.ListUserAttemptsRequest
-	(*ListUserAttemptsResponse)(nil),    // 21: agent.v1.ListUserAttemptsResponse
-	(*GenerateQuizRequest)(nil),         // 22: agent.v1.GenerateQuizRequest
-	(*GenerateQuizResponse)(nil),        // 23: agent.v1.GenerateQuizResponse
-	(*GetGenerationStatusRequest)(nil),  // 24: agent.v1.GetGenerationStatusRequest
-	(*GetGenerationStatusResponse)(nil), // 25: agent.v1.GetGenerationStatusResponse
-	(*timestamppb.Timestamp)(nil),       // 26: google.protobuf.Timestamp
+	(*UserAnswer)(nil),                  // 19: agent.v1.UserAnswer
+	(*GetAttemptResponse)(nil),          // 20: agent.v1.GetAttemptResponse
+	(*ListUserAttemptsRequest)(nil),     // 21: agent.v1.ListUserAttemptsRequest
+	(*ListUserAttemptsResponse)(nil),    // 22: agent.v1.ListUserAttemptsResponse
+	(*GenerateQuizRequest)(nil),         // 23: agent.v1.GenerateQuizRequest
+	(*GenerateQuizResponse)(nil),        // 24: agent.v1.GenerateQuizResponse
+	(*GetGenerationStatusRequest)(nil),  // 25: agent.v1.GetGenerationStatusRequest
+	(*GetGenerationStatusResponse)(nil), // 26: agent.v1.GetGenerationStatusResponse
+	(*timestamppb.Timestamp)(nil),       // 27: google.protobuf.Timestamp
 }
 var file_agent_v1_quiz_proto_depIdxs = []int32{
 	3,  // 0: agent.v1.Question.type:type_name -> agent.v1.QuestionType
@@ -1796,32 +1874,35 @@ var file_agent_v1_quiz_proto_depIdxs = []int32{
 	3,  // 6: agent.v1.GradedQuestion.type:type_name -> agent.v1.QuestionType
 	8,  // 7: agent.v1.GradedQuestion.options:type_name -> agent.v1.GradedOption
 	4,  // 8: agent.v1.Attempt.status:type_name -> agent.v1.AttemptStatus
-	26, // 9: agent.v1.Attempt.started_at:type_name -> google.protobuf.Timestamp
-	26, // 10: agent.v1.Attempt.finished_at:type_name -> google.protobuf.Timestamp
+	27, // 9: agent.v1.Attempt.started_at:type_name -> google.protobuf.Timestamp
+	27, // 10: agent.v1.Attempt.finished_at:type_name -> google.protobuf.Timestamp
 	10, // 11: agent.v1.SubmitAttemptResponse.attempt:type_name -> agent.v1.Attempt
 	9,  // 12: agent.v1.SubmitAttemptResponse.questions:type_name -> agent.v1.GradedQuestion
 	10, // 13: agent.v1.GetAttemptResponse.attempt:type_name -> agent.v1.Attempt
-	9,  // 14: agent.v1.GetAttemptResponse.questions:type_name -> agent.v1.GradedQuestion
-	10, // 15: agent.v1.ListUserAttemptsResponse.attempts:type_name -> agent.v1.Attempt
-	7,  // 16: agent.v1.GenerateQuizResponse.quiz:type_name -> agent.v1.Quiz
-	1,  // 17: agent.v1.GetGenerationStatusResponse.status:type_name -> agent.v1.QuizStatus
-	11, // 18: agent.v1.QuizService.GetQuiz:input_type -> agent.v1.GetQuizRequest
-	12, // 19: agent.v1.QuizService.StartAttempt:input_type -> agent.v1.StartAttemptRequest
-	14, // 20: agent.v1.QuizService.SubmitAnswer:input_type -> agent.v1.SubmitAnswerRequest
-	16, // 21: agent.v1.QuizService.SubmitAttempt:input_type -> agent.v1.SubmitAttemptRequest
-	18, // 22: agent.v1.QuizService.GetAttempt:input_type -> agent.v1.GetAttemptRequest
-	20, // 23: agent.v1.QuizService.ListUserAttempts:input_type -> agent.v1.ListUserAttemptsRequest
-	7,  // 24: agent.v1.QuizService.GetQuiz:output_type -> agent.v1.Quiz
-	13, // 25: agent.v1.QuizService.StartAttempt:output_type -> agent.v1.StartAttemptResponse
-	15, // 26: agent.v1.QuizService.SubmitAnswer:output_type -> agent.v1.SubmitAnswerResponse
-	17, // 27: agent.v1.QuizService.SubmitAttempt:output_type -> agent.v1.SubmitAttemptResponse
-	19, // 28: agent.v1.QuizService.GetAttempt:output_type -> agent.v1.GetAttemptResponse
-	21, // 29: agent.v1.QuizService.ListUserAttempts:output_type -> agent.v1.ListUserAttemptsResponse
-	24, // [24:30] is the sub-list for method output_type
-	18, // [18:24] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	19, // 14: agent.v1.GetAttemptResponse.answers:type_name -> agent.v1.UserAnswer
+	9,  // 15: agent.v1.GetAttemptResponse.questions:type_name -> agent.v1.GradedQuestion
+	10, // 16: agent.v1.ListUserAttemptsResponse.attempts:type_name -> agent.v1.Attempt
+	7,  // 17: agent.v1.GenerateQuizResponse.quiz:type_name -> agent.v1.Quiz
+	1,  // 18: agent.v1.GetGenerationStatusResponse.status:type_name -> agent.v1.QuizStatus
+	23, // 19: agent.v1.QuizService.GenerateQuiz:input_type -> agent.v1.GenerateQuizRequest
+	11, // 20: agent.v1.QuizService.GetQuiz:input_type -> agent.v1.GetQuizRequest
+	12, // 21: agent.v1.QuizService.StartAttempt:input_type -> agent.v1.StartAttemptRequest
+	14, // 22: agent.v1.QuizService.SubmitAnswer:input_type -> agent.v1.SubmitAnswerRequest
+	16, // 23: agent.v1.QuizService.SubmitAttempt:input_type -> agent.v1.SubmitAttemptRequest
+	18, // 24: agent.v1.QuizService.GetAttempt:input_type -> agent.v1.GetAttemptRequest
+	21, // 25: agent.v1.QuizService.ListUserAttempts:input_type -> agent.v1.ListUserAttemptsRequest
+	24, // 26: agent.v1.QuizService.GenerateQuiz:output_type -> agent.v1.GenerateQuizResponse
+	7,  // 27: agent.v1.QuizService.GetQuiz:output_type -> agent.v1.Quiz
+	13, // 28: agent.v1.QuizService.StartAttempt:output_type -> agent.v1.StartAttemptResponse
+	15, // 29: agent.v1.QuizService.SubmitAnswer:output_type -> agent.v1.SubmitAnswerResponse
+	17, // 30: agent.v1.QuizService.SubmitAttempt:output_type -> agent.v1.SubmitAttemptResponse
+	20, // 31: agent.v1.QuizService.GetAttempt:output_type -> agent.v1.GetAttemptResponse
+	22, // 32: agent.v1.QuizService.ListUserAttempts:output_type -> agent.v1.ListUserAttemptsResponse
+	26, // [26:33] is the sub-list for method output_type
+	19, // [19:26] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_quiz_proto_init() }
@@ -1829,7 +1910,7 @@ func file_agent_v1_quiz_proto_init() {
 	if File_agent_v1_quiz_proto != nil {
 		return
 	}
-	file_agent_v1_quiz_proto_msgTypes[17].OneofWrappers = []any{
+	file_agent_v1_quiz_proto_msgTypes[18].OneofWrappers = []any{
 		(*GenerateQuizRequest_NoteId)(nil),
 		(*GenerateQuizRequest_DocumentId)(nil),
 	}
@@ -1839,7 +1920,7 @@ func file_agent_v1_quiz_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_quiz_proto_rawDesc), len(file_agent_v1_quiz_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

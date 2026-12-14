@@ -144,6 +144,25 @@ func toProtoAttemptStatus(status domain.AttemptStatus) agentv1.AttemptStatus {
 		return agentv1.AttemptStatus_ATTEMPT_STATUS_UNSPECIFIED
 	}
 }
+func toProtoGradedQuestions(questions []domain.GradedQuestion) []*agentv1.GradedQuestion {
+	result := make([]*agentv1.GradedQuestion, 0, len(questions))
+
+	for i := range questions {
+		result = append(result, toProtoGradedQuestion(questions[i]))
+	}
+
+	return result
+}
+
+func toProtoListAttempts(attempts []domain.Attempt) []*agentv1.Attempt {
+	result := make([]*agentv1.Attempt, 0, len(attempts))
+
+	for i := range attempts {
+		result = append(result, toProtoAttempt(attempts[i]))
+	}
+
+	return result
+}
 
 func toProtoGradedQuestion(question domain.GradedQuestion) *agentv1.GradedQuestion {
 	return &agentv1.GradedQuestion{
@@ -154,7 +173,7 @@ func toProtoGradedQuestion(question domain.GradedQuestion) *agentv1.GradedQuesti
 		TextAnswer:    question.TextAnswer,
 		Options:       toProtoGradedOptions(question.GradedOptions),
 		IsCorrect:     question.IsCorrect,
-		PointsAwarded: question.Points,
+		PointsAwarded: question.PointsAwarded,
 		MaxPoints:     question.MaxPoints,
 	}
 }
@@ -171,6 +190,20 @@ func toProtoGradedOptions(options []domain.GradedOption) []*agentv1.GradedOption
 			Answer:      option.Answer,
 			IsCorrect:   option.IsCorrect,
 			WasSelected: option.WasSelected,
+		})
+	}
+
+	return result
+}
+
+func toProtoUserAnswers(answers []domain.UserAnswer) []*agentv1.UserAnswer {
+	result := make([]*agentv1.UserAnswer, 0, len(answers))
+
+	for i := range answers {
+		result = append(result, &agentv1.UserAnswer{
+			QuestionId:        answers[i].QuestionID,
+			SelectedOptionIds: answers[i].SelectedOptionIDs,
+			TextAnswer:        answers[i].TextAnswer,
 		})
 	}
 
