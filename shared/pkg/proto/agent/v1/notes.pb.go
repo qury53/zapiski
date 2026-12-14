@@ -601,9 +601,10 @@ func (x *ListNotesResponse) GetTotal() int64 {
 type UpdateNoteRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	// Незаданные поля не изменяются.
-	Title         *string `protobuf:"bytes,3,opt,name=title,proto3,oneof" json:"title,omitempty"`
-	Content       *string `protobuf:"bytes,4,opt,name=content,proto3,oneof" json:"content,omitempty"`
+	// Версия, которую прочитал клиент. При расхождении возвращается ABORTED.
+	Version       int64  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
+	Title         string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	Content       string `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -645,16 +646,23 @@ func (x *UpdateNoteRequest) GetId() int64 {
 	return 0
 }
 
+func (x *UpdateNoteRequest) GetVersion() int64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
 func (x *UpdateNoteRequest) GetTitle() string {
-	if x != nil && x.Title != nil {
-		return *x.Title
+	if x != nil {
+		return x.Title
 	}
 	return ""
 }
 
 func (x *UpdateNoteRequest) GetContent() string {
-	if x != nil && x.Content != nil {
-		return *x.Content
+	if x != nil {
+		return x.Content
 	}
 	return ""
 }
@@ -843,14 +851,12 @@ const file_agent_v1_notes_proto_rawDesc = "" +
 	"\b_chat_id\"O\n" +
 	"\x11ListNotesResponse\x12$\n" +
 	"\x05notes\x18\x01 \x03(\v2\x0e.agent.v1.NoteR\x05notes\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05total\"s\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"m\n" +
 	"\x11UpdateNoteRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
-	"\x05title\x18\x03 \x01(\tH\x00R\x05title\x88\x01\x01\x12\x1d\n" +
-	"\acontent\x18\x04 \x01(\tH\x01R\acontent\x88\x01\x01B\b\n" +
-	"\x06_titleB\n" +
-	"\n" +
-	"\b_content\"8\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x12\x18\n" +
+	"\acontent\x18\x04 \x01(\tR\acontent\"8\n" +
 	"\x12UpdateNoteResponse\x12\"\n" +
 	"\x04note\x18\x01 \x01(\v2\x0e.agent.v1.NoteR\x04note\"N\n" +
 	"\x11DeleteNoteRequest\x12\x0e\n" +
@@ -946,7 +952,6 @@ func file_agent_v1_notes_proto_init() {
 	file_agent_v1_notes_proto_msgTypes[1].OneofWrappers = []any{}
 	file_agent_v1_notes_proto_msgTypes[3].OneofWrappers = []any{}
 	file_agent_v1_notes_proto_msgTypes[7].OneofWrappers = []any{}
-	file_agent_v1_notes_proto_msgTypes[9].OneofWrappers = []any{}
 	file_agent_v1_notes_proto_msgTypes[11].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

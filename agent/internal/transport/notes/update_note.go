@@ -4,6 +4,8 @@ import (
 	"context"
 	agentv1 "shared/pkg/proto/agent/v1"
 
+	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
 	"github.com/qury53/GC_learn/platform/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

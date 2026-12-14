@@ -10,6 +10,8 @@ import (
 
 	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/platform/logger"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type HTTPResponseHandler struct {
@@ -39,28 +41,55 @@ func (h *HTTPResponseHandler) PanicResponse(p any, msg string) {
 }
 
 func (h *HTTPResponseHandler) ErrorResponse(err error, msg string) {
-	var statusCode int
-	level := slog.LevelError
-
-	switch {
-	case errors.Is(err, core_errors.ErrInvalidArgument):
-		statusCode = http.StatusBadRequest
-		level = slog.LevelWarn
-	case errors.Is(err, core_errors.ErrNotFound):
-		statusCode = http.StatusNotFound
-		level = slog.LevelDebug
-	case errors.Is(err, core_errors.ErrConflict):
-		statusCode = http.StatusConflict
-		level = slog.LevelWarn
-	default:
-		statusCode = http.StatusInternalServerError
-	}
+	statusCode, level := errorStatus(err)
 
 	if h.log != nil {
 		attrs := []any{slog.Any("error", err)}
 		h.log.Log(contextBackground(), level, msg, attrs...)
 	}
 	h.errorResponse(statusCode, err, msg)
+}
+
+func errorStatus(err error) (int, slog.Level) {
+	var maxBytesError *http.MaxBytesError
+
+	switch {
+	case errors.As(err, &maxBytesError):
+		return http.StatusRequestEntityTooLarge, slog.LevelWarn
+	case errors.Is(err, core_errors.ErrInvalidArgument):
+		return http.StatusBadRequest, slog.LevelWarn
+	case errors.Is(err, core_errors.ErrNotFound):
+		return http.StatusNotFound, slog.LevelDebug
+	case errors.Is(err, core_errors.ErrConflict):
+		return http.StatusConflict, slog.LevelWarn
+	}
+
+	if grpcStatus, ok := status.FromError(err); ok {
+		switch grpcStatus.Code() {
+		case codes.InvalidArgument, codes.OutOfRange:
+			return http.StatusBadRequest, slog.LevelWarn
+		case codes.Unauthenticated:
+			return http.StatusUnauthorized, slog.LevelWarn
+		case codes.PermissionDenied:
+			return http.StatusForbidden, slog.LevelWarn
+		case codes.NotFound:
+			return http.StatusNotFound, slog.LevelDebug
+		case codes.AlreadyExists, codes.Aborted:
+			return http.StatusConflict, slog.LevelWarn
+		case codes.FailedPrecondition:
+			return http.StatusPreconditionFailed, slog.LevelWarn
+		case codes.ResourceExhausted:
+			return http.StatusTooManyRequests, slog.LevelWarn
+		case codes.Unimplemented:
+			return http.StatusNotImplemented, slog.LevelWarn
+		case codes.Unavailable:
+			return http.StatusServiceUnavailable, slog.LevelWarn
+		case codes.DeadlineExceeded:
+			return http.StatusGatewayTimeout, slog.LevelWarn
+		}
+	}
+
+	return http.StatusInternalServerError, slog.LevelError
 }
 
 func contextBackground() context.Context { return context.Background() }

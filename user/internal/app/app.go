@@ -14,10 +14,12 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/qury53/GC_learn/platform/auth"
+	clientip "github.com/qury53/GC_learn/platform/client_ip"
 	"github.com/qury53/GC_learn/platform/interceptor"
 	"github.com/qury53/GC_learn/platform/logger"
 	prometheus_metrics "github.com/qury53/GC_learn/platform/metrics"
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
+	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
 	user_repository "github.com/qury53/GC_learn/user/internal/repository"
 	user_service "github.com/qury53/GC_learn/user/internal/service"
@@ -62,6 +64,8 @@ func New(
 		return nil, fmt.Errorf("redis client initialization failed: %w", err)
 	}
 
+	rateLimiter := ratelimit.New(redisClient)
+
 	app.closers = append(app.closers, func() { _ = redisClient.Close() })
 
 	pool, err := pgx_pool.NewPool(ctx, postgresConfig)
@@ -99,10 +103,17 @@ func New(
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 	authPolicy := auth.NewPolicy()
 
+	ratePolicies := map[string]ratelimit.Policy{
+		"/user.v1.User/GetUserByID": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/user.v1.User/GetUsers":    {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+	}
+
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		interceptor.TimeoutUnaryInterceptor(15*time.Second),
 		interceptor.RecoveryInterceptor(log),
+		interceptor.TimeoutUnaryInterceptor(15*time.Second),
+		clientip.UnaryServerInterceptor(),
 		auth.UnaryServerInterceptor(authValidator, authPolicy),
+		ratelimit.UnaryServerInterceptor(rateLimiter, ratePolicies),
 		srvMetrics.UnaryServerInterceptor(),
 		interceptor.LoggingUnaryInterceptor(log, serviceName),
 	))

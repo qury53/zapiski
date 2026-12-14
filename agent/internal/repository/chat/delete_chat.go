@@ -11,18 +11,22 @@ func (r *ChatRepository) DeleteChat(
 	ctx context.Context,
 	chatID int,
 ) error {
-	query := `
-		DELETE FROM zapiski.chats
-		WHERE id = $1;
+	const query = `
+		UPDATE zapiski.chats
+		SET deleted_at = now(),
+		    updated_at = now(),
+		    version = version + 1
+		WHERE id = $1 
+		  AND deleted_at IS NULL
 	`
 
 	cmdTag, err := r.pool.Exec(ctx, query, chatID)
 	if err != nil {
-		return fmt.Errorf("failed to exec: %w", err)
+		return fmt.Errorf("delete chat: %w", err)
 	}
 
 	if cmdTag.RowsAffected() == 0 {
-		return fmt.Errorf("delete: chat not found: %w", core_errors.ErrNotFound)
+		return fmt.Errorf("delete chat: chat not found: %w", core_errors.ErrNotFound)
 	}
 
 	return nil

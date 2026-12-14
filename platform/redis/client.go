@@ -13,6 +13,8 @@ type Client struct {
 	timeout time.Duration
 }
 
+func (c *Client) Raw() *redis.Client { return c.Client }
+
 func (c *Client) Timeout() time.Duration {
 	return c.timeout
 }

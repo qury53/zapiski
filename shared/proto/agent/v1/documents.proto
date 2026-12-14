@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "shared/pkg/proto/agent/v1;agentv1";
+
+// DocumentService
+//
+// Загрузка документа (PDF и т.п.) для генерации квиза.
+// Идентичность берётся из access-токена.
+service DocumentService {
+  // Загрузить документ.
+  //
+  // Первое сообщение стрима должно содержать meta, последующие — chunk.
+  // Это позволяет не упираться в лимит gRPC-сообщения (4 МБ).
+  rpc UploadDocument(stream UploadDocumentRequest) returns (UploadDocumentResponse);
+
+  // Получить документ и статус обработки.
+  rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse);
+
+  // Мягко удалить документ.
+  rpc DeleteDocument(DeleteDocumentRequest) returns (DeleteDocumentResponse);
+}
+
+message UploadDocumentRequest {
+  oneof payload {
+    DocumentMeta meta = 1;
+    bytes chunk = 2;
+  }
+}
+
+message DocumentMeta {
+  string filename = 1;
+  string mime_type = 2;
+  int64 size_bytes = 3;
+}
+
+message UploadDocumentResponse {
+  Document document = 1;
+}
+
+message GetDocumentRequest {
+  int64 document_id = 1;
+}
+
+message GetDocumentResponse {
+  Document document = 1;
+}
+
+message DeleteDocumentRequest {
+  int64 document_id = 1;
+}
+
+message DeleteDocumentResponse {}
+
+enum DocumentStatus {
+  DOCUMENT_STATUS_UNSPECIFIED = 0;
+  DOCUMENT_STATUS_PENDING = 1;
+  DOCUMENT_STATUS_READY = 2;
+  DOCUMENT_STATUS_FAILED = 3;
+}
+
+message Document {
+  int64 id = 1;
+  string filename = 2;
+  string mime_type = 3;
+  int64 size_bytes = 4;
+  DocumentStatus status = 5;
+
+  // Безопасное сообщение об ошибке для status = DOCUMENT_STATUS_FAILED.
+  optional string error = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}

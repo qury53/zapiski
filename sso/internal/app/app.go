@@ -13,10 +13,12 @@ import (
 	grpcProm "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	clientip "github.com/qury53/GC_learn/platform/client_ip"
 	"github.com/qury53/GC_learn/platform/interceptor"
 	"github.com/qury53/GC_learn/platform/logger"
 	prometheus_metrics "github.com/qury53/GC_learn/platform/metrics"
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
+	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
 	"github.com/qury53/GC_learn/sso/internal/core/domain"
 	core_encrypt "github.com/qury53/GC_learn/sso/internal/core/encrypt"
@@ -71,6 +73,8 @@ func New(
 		app.Close()
 		return nil, fmt.Errorf("redis client initialization failed: %w", err)
 	}
+
+	rateLimit := ratelimit.New(redisClient)
 
 	app.closers = append(app.closers, func() { _ = redisClient.Close() })
 
@@ -129,10 +133,20 @@ func New(
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
+	ratePolicies := map[string]ratelimit.Policy{
+		"/sso.v1.AuthService/Login":       {Limit: ratelimit.LoginIP, Key: ratelimit.IPKey},
+		"/sso.v1.AuthService/Register":    {Limit: ratelimit.LoginIP, Key: ratelimit.IPKey},
+		"/sso.v1.AuthService/VerifyEmail": {Limit: ratelimit.LoginIP, Key: ratelimit.IPKey},
+		"/sso.v1.AuthService/Refresh":     {Limit: ratelimit.APIUser, Key: ratelimit.IPKey},
+		"/sso.v1.AuthService/Logout":      {Limit: ratelimit.APIUser, Key: ratelimit.IPKey},
+	}
+
 	authTransport := auth_transport.NewAuthTransport(log, authService, authService)
 	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		interceptor.TimeoutUnaryInterceptor(15*time.Second),
 		interceptor.RecoveryInterceptor(log),
+		interceptor.TimeoutUnaryInterceptor(15*time.Second),
+		clientip.UnaryServerInterceptor(),
+		ratelimit.UnaryServerInterceptor(rateLimit, ratePolicies),
 		srvMetrics.UnaryServerInterceptor(),
 		interceptor.LoggingUnaryInterceptor(log, serviceName),
 	))

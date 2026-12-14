@@ -24,6 +24,14 @@ type Note struct {
 	DeletedAt       *time.Time
 }
 
+type NotePatch struct {
+	ID      int64
+	UserID  int64
+	Version int64
+	Title   string
+	Content string
+}
+
 // Конструктор для создания uninitialized конспекта, нужен будет для
 // ручного сохранения конспекта
 func NewNoteUninitialized(

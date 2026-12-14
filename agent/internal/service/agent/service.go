@@ -1,24 +1,37 @@
 package agent_service
 
 import (
+	"context"
+
+	"github.com/qury53/GC_learn/agent/internal/core/domain"
 	"github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider"
-	chat_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/chat"
-	message_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/message"
 	"github.com/qury53/GC_learn/platform/logger"
 )
 
 type AgentService struct {
 	log               *logger.Logger
 	aiProvider        ai_provider.AIProvider
-	messageRepository *message_postgres_repository.MessageRepository
-	chatRepository    *chat_postgres_repository.ChatRepository
+	messageRepository MessageRepository
+	chatRepository    ChatRepository
+}
+
+type ChatRepository interface {
+	CreateChat(ctx context.Context, chat domain.Chat) (domain.Chat, error)
+	GetChat(ctx context.Context, chatID int) (domain.Chat, error)
+	GetChats(ctx context.Context, userID int, limit int, offset int) ([]domain.Chat, error)
+	DeleteChat(ctx context.Context, chatID int) error
+}
+
+type MessageRepository interface {
+	Create(ctx context.Context, message domain.Message) (domain.Message, error)
+	GetMessages(ctx context.Context, chatID int, limit int, offset int) ([]domain.Message, error)
 }
 
 func NewAgentService(
 	log *logger.Logger,
 	provider ai_provider.AIProvider,
-	chatRepository *chat_postgres_repository.ChatRepository,
-	messageRepository *message_postgres_repository.MessageRepository,
+	chatRepository ChatRepository,
+	messageRepository MessageRepository,
 ) *AgentService {
 	return &AgentService{
 		log:               log,

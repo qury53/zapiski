@@ -9,6 +9,32 @@ import "google/protobuf/timestamp.proto";
 service User {
     rpc GetUserByID(GetUserByIDRequest) returns (GetUserByIDResponse);
     rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+    rpc GetUserStatisctics(GetUserStatisticsRequest) returns (GetUserStatisticsResponse);
+}
+
+message GetUserStatisticsRequest {
+    StatisticsPeriod period = 1;
+}
+
+message GetUserStatisticsResponse {
+    UserStatistics statistics = 1;
+}
+
+enum StatisticsPeriod {
+    STATISTICS_PERIOD_UNSPECIFIED = 0;
+    STATISTICS_PERIOD_DAY = 1;
+    STATISTICS_PERIOD_WEEK = 2;
+    STATISTICS_PERIOD_MONTH = 3;
+    STATISTICS_PERIOD_YEAR = 4;
+    STATISTICS_PERIOD_TOTAL = 5;
+}
+
+message UserStatistics {
+    int64 total_notes = 1;
+    int64 token_spent = 2;
+    int64 quizes_completed = 3;
+    string avg_right_quiz = 4;
+    google.protobuf.Timestamp avg_quiz_completion_time = 5;
 }
 
 message GetUserByIDRequest {

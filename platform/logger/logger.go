@@ -23,3 +23,10 @@ func New(config *Config, serviceName string) *Logger {
 		Logger: logger,
 	}
 }
+
+// NewNop возвращает логгер для юнит-тестов.
+func NewNop() *Logger {
+	return &Logger{
+		Logger: slog.New(slog.DiscardHandler),
+	}
+}
