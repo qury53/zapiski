@@ -113,6 +113,72 @@ func (_c *MockUserService_GetUserByID_Call) RunAndReturn(run func(ctx context.Co
 	return _c
 }
 
+// GetUserStatistics provides a mock function for the type MockUserService
+func (_mock *MockUserService) GetUserStatistics(ctx context.Context, period domain.StatisticsPeriod) (domain.Statistics, error) {
+	ret := _mock.Called(ctx, period)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUserStatistics")
+	}
+
+	var r0 domain.Statistics
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.StatisticsPeriod) (domain.Statistics, error)); ok {
+		return returnFunc(ctx, period)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, domain.StatisticsPeriod) domain.Statistics); ok {
+		r0 = returnFunc(ctx, period)
+	} else {
+		r0 = ret.Get(0).(domain.Statistics)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, domain.StatisticsPeriod) error); ok {
+		r1 = returnFunc(ctx, period)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserService_GetUserStatistics_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUserStatistics'
+type MockUserService_GetUserStatistics_Call struct {
+	*mock.Call
+}
+
+// GetUserStatistics is a helper method to define mock.On call
+//   - ctx context.Context
+//   - period domain.StatisticsPeriod
+func (_e *MockUserService_Expecter) GetUserStatistics(ctx any, period any) *MockUserService_GetUserStatistics_Call {
+	return &MockUserService_GetUserStatistics_Call{Call: _e.mock.On("GetUserStatistics", ctx, period)}
+}
+
+func (_c *MockUserService_GetUserStatistics_Call) Run(run func(ctx context.Context, period domain.StatisticsPeriod)) *MockUserService_GetUserStatistics_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 domain.StatisticsPeriod
+		if args[1] != nil {
+			arg1 = args[1].(domain.StatisticsPeriod)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserService_GetUserStatistics_Call) Return(statistics domain.Statistics, err error) *MockUserService_GetUserStatistics_Call {
+	_c.Call.Return(statistics, err)
+	return _c
+}
+
+func (_c *MockUserService_GetUserStatistics_Call) RunAndReturn(run func(ctx context.Context, period domain.StatisticsPeriod) (domain.Statistics, error)) *MockUserService_GetUserStatistics_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUsers provides a mock function for the type MockUserService
 func (_mock *MockUserService) GetUsers(ctx context.Context, limit *int64, offset *int64) ([]domain.UserProfile, error) {
 	ret := _mock.Called(ctx, limit, offset)
