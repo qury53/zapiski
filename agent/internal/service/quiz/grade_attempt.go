@@ -2,6 +2,7 @@ package quiz
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
 )
@@ -26,11 +27,6 @@ func (s *QuizService) gradeAttempt(
 				fmt.Errorf("unknown question type: %s", question.Type)
 		}
 
-		if questionType == domain.QuestionTypeShortAnswer {
-			return domain.Attempt{}, nil,
-				fmt.Errorf("short-answer grading is not implemented")
-		}
-
 		gradedQuestion := domain.GradedQuestion{
 			QuestionId: question.QuestionID,
 			Position:   question.Position,
@@ -38,6 +34,15 @@ func (s *QuizService) gradeAttempt(
 			Type:       questionType,
 			TextAnswer: question.TextAnswer,
 			MaxPoints:  question.MaxPoints,
+		}
+
+		if questionType == domain.QuestionTypeShortAnswer {
+			// Генератор пока не создаёт short-answer с эталонным ответом,
+			// поэтому такой вопрос не может быть засчитан автоматически.
+			maxPoints += question.MaxPoints
+			gradedQuestions = append(gradedQuestions, gradedQuestion)
+
+			continue
 		}
 
 		var correctCount int
@@ -98,10 +103,12 @@ func (s *QuizService) gradeAttempt(
 	scoredPercent := float64(earnedPoints) /
 		float64(maxPoints) * 100
 
+	finishedAt := time.Now()
 	attempt.EarnedPoints = &earnedPoints
 	attempt.MaxPoints = &maxPoints
 	attempt.ScoredPercent = &scoredPercent
 	attempt.Status = domain.AttemptStatusSubmitted
+	attempt.FinishedAt = &finishedAt
 
 	return attempt, gradedQuestions, nil
 }

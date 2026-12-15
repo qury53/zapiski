@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
@@ -20,6 +21,7 @@ func (s *QuizService) GenerateQuiz(
 	userID int64,
 	source domain.QuizSource,
 	refID int64,
+	questionCount int32,
 	model string,
 	chatMode int,
 ) (domain.Quiz, error) {
@@ -47,11 +49,27 @@ func (s *QuizService) GenerateQuiz(
 		}
 
 	case domain.QuizSourceDocument:
-		// TODO: подключить источник документов когда появится.
-		return domain.Quiz{}, fmt.Errorf(
-			"generate quiz: document source is not supported yet: %w",
-			core_errors.ErrUnprocessableEntity,
-		)
+		document, err := s.document.GetDocument(ctx, refID, userID)
+		if err != nil {
+			return domain.Quiz{}, fmt.Errorf("generate quiz: get document: %w", err)
+		}
+
+		if document.Status != domain.DocumentStatusReady {
+			return domain.Quiz{}, fmt.Errorf(
+				"generate quiz: document is not ready: %w",
+				core_errors.ErrUnprocessableEntity,
+			)
+		}
+
+		content = strings.TrimSpace(document.ExtractedText)
+		if content == "" {
+			return domain.Quiz{}, fmt.Errorf(
+				"generate quiz: document has no extracted text: %w",
+				core_errors.ErrUnprocessableEntity,
+			)
+		}
+
+		documentID = &refID
 
 	default:
 		return domain.Quiz{}, fmt.Errorf(
@@ -66,6 +84,12 @@ func (s *QuizService) GenerateQuiz(
 		messageChatID = *chatID
 	}
 
+	prompt := domain.Prompt
+	if questionCount > 0 {
+		prompt += fmt.Sprintf("\nСгенерируй ровно %d вопросов.\n", questionCount)
+	}
+	prompt += "\nКонспект:\n" + content
+
 	chatRequest := domain.ChatRequest{
 		ChatID:      chatID,
 		MaxTokens:   &MaxTokens,
@@ -75,7 +99,7 @@ func (s *QuizService) GenerateQuiz(
 			{
 				CreatedAt: time.Now(),
 				Role:      domain.RoleSystem,
-				Content:   domain.Prompt + content,
+				Content:   prompt,
 				ChatID:    messageChatID,
 			},
 		},

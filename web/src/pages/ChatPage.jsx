@@ -31,6 +31,7 @@ export default function ChatPage() {
     saveMessageAsNote,
     chatFocusId,
     clearChatFocus,
+    notes,
   } = useApp();
 
   const [selectedId, setSelectedId] = useState(chats[0]?.id ?? null);
@@ -89,10 +90,12 @@ export default function ChatPage() {
     }
   };
 
-  const handleNewChat = () => {
-    const id = createChat('full');
-    setSelectedId(id);
-    setMobileThreadOpen(true);
+  const handleNewChat = async () => {
+    const id = await createChat('full');
+    if (id) {
+      setSelectedId(id);
+      setMobileThreadOpen(true);
+    }
   };
 
   return (
@@ -223,7 +226,13 @@ export default function ChatPage() {
                 </div>
               )}
 
-              {selectedChat.messages.map((message) => (
+              {selectedChat.messages.map((message) => {
+                const noteSaved =
+                  message.role === 'assistant' &&
+                  notes.some(
+                    (note) => Number(note.sourceMessageId) === Number(message.id),
+                  );
+                return (
                 <article
                   key={message.id}
                   className={cn('message', message.role === 'user' && 'user')}
@@ -247,26 +256,27 @@ export default function ChatPage() {
                       <button
                         className={cn(
                           'message-action',
-                          message.noteSaved && 'saved',
+                          noteSaved && 'saved',
                         )}
                         onClick={() =>
                           saveMessageAsNote(selectedChat.id, message.id)
                         }
-                        disabled={message.noteSaved}
+                        disabled={noteSaved}
                       >
-                        {message.noteSaved ? (
+                        {noteSaved ? (
                           <Check size={14} />
                         ) : (
                           <BookmarkPlus size={14} />
                         )}
-                        {message.noteSaved
+                        {noteSaved
                           ? 'Сохранено в конспектах'
                           : 'Сохранить в конспект'}
                       </button>
                     )}
                   </div>
                 </article>
-              ))}
+                );
+              })}
 
               {isTyping && (
                 <article className="message">

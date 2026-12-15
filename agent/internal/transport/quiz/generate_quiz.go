@@ -48,6 +48,7 @@ func (t *QuizTransport) GenerateQuiz(
 		userID,
 		source,
 		refID,
+		req.GetQuestionCount(),
 		req.GetModel(),
 		int(req.GetChatMode()),
 	)

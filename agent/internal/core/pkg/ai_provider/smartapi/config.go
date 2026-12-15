@@ -8,6 +8,7 @@ import (
 
 type Config struct {
 	SecretKey string `envconfig:"SECRET_KEY" required:"true"`
+	Model     string `envconfig:"MODEL" default:"deepseek-v4-flash"`
 }
 
 func NewConfig() (*Config, error) {

@@ -1,4 +1,4 @@
-const AUTH_BASE = '/auth';
+const AUTH_BASE = '/api/v1/auth';
 
 async function request(path, { method = 'GET', body, ...options } = {}) {
   const response = await fetch(`${AUTH_BASE}${path}`, {

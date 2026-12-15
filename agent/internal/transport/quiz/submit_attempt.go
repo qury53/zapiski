@@ -2,11 +2,11 @@ package quiz
 
 import (
 	"context"
-	"fmt"
 	agentv1 "shared/pkg/proto/agent/v1"
 
 	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
 	"github.com/qury53/GC_learn/platform/auth"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
@@ -14,7 +14,7 @@ func (t *QuizTransport) SubmitAttempt(ctx context.Context, req *agentv1.SubmitAt
 
 	userId, ok := auth.UserIDFrom(ctx)
 	if !ok {
-		return nil, fmt.Errorf("not authorized")
+		return nil, status.Error(codes.Unauthenticated, "no identity")
 	}
 
 	attempt, graded, err := t.service.SubmitAttempt(ctx, userId, req.GetAttemptId())

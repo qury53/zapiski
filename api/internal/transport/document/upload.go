@@ -7,6 +7,8 @@ import (
 	"io"
 	"mime"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 	"strconv"
 	"strings"
 
@@ -232,7 +234,7 @@ func normalizeMimeType(value string) string {
 }
 
 func documentIDFromPath(r *http.Request) (int64, error) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil || id <= 0 {
 		return 0, fmt.Errorf("invalid document id: %w", core_errors.ErrInvalidArgument)
 	}

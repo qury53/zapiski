@@ -17,13 +17,55 @@ import {
   initialNotes,
   initialQuizzes,
 } from '../data/initialState.js';
-import { buildAssistantReply } from '../utils/assistant.js';
+import * as notesApi from '../api/notes.js';
+import * as documentsApi from '../api/documents.js';
+import * as quizzesApi from '../api/quizzes.js';
+import * as chatsApi from '../api/chats.js';
+import { apiErrorMessage } from '../api/client.js';
+import { useAuth } from './AuthContext.jsx';
 import { makeTitle, uid } from '../utils/format.js';
-import { generateQuestions } from '../utils/quizGenerator.js';
 
 const AppContext = createContext(null);
+const QUIZ_IDS_KEY = 'zapiski-quiz-ids';
+const DOC_IDS_KEY = 'zapiski-doc-ids';
+const QUIZ_META_KEY = 'zapiski-quiz-meta';
+const NOTE_SUBJECTS_KEY = 'zapiski-note-subjects';
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // localStorage may be unavailable; state still works for this session.
+  }
+}
+
+function readNoteSubjects() {
+  return readJson(NOTE_SUBJECTS_KEY, {});
+}
+
+function noteFromApi(note, subjects = readNoteSubjects()) {
+  return {
+    ...note,
+    subject: subjects[String(note.id)] || (note.source === 'message' ? 'Из чата' : 'Без темы'),
+  };
+}
+
+function titleFromMessages(messages) {
+  const firstUser = messages.find((message) => message.role === 'user');
+  return firstUser ? makeTitle(firstUser.content, 32) : 'Новый чат';
+}
 
 export function AppProvider({ children }) {
+  const { accessToken } = useAuth();
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('zapiski-theme') || 'dark';
@@ -45,7 +87,6 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
 
   const toastTimer = useRef(null);
-  const timers = useRef(new Set());
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -62,19 +103,9 @@ export function AppProvider({ children }) {
   useEffect(
     () => () => {
       clearTimeout(toastTimer.current);
-      timers.current.forEach((timer) => clearTimeout(timer));
     },
     [],
   );
-
-  const schedule = useCallback((callback, delay) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      callback();
-    }, delay);
-    timers.current.add(timer);
-    return timer;
-  }, []);
 
   const notify = useCallback((message, variant = 'success') => {
     clearTimeout(toastTimer.current);
@@ -91,36 +122,161 @@ export function AppProvider({ children }) {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const createChat = useCallback((mode = 'full') => {
-    const id = uid('chat');
-    const now = new Date().toISOString();
-    setChats((current) => [
-      {
-        id,
-        title: 'Новый чат',
-        mode,
-        createdAt: now,
-        updatedAt: now,
-        messages: [],
-      },
-      ...current,
-    ]);
-    setChatFocusId(id);
-    setTab('chat');
-    return id;
-  }, []);
+  const fail = useCallback(
+    (error, fallback) => {
+      notify(apiErrorMessage(error) || fallback, 'error');
+    },
+    [notify],
+  );
+
+  useEffect(() => {
+    if (!accessToken) {
+      setChats(initialChats);
+      setNotes(initialNotes);
+      setQuizzes(initialQuizzes);
+      setDocuments(initialDocuments);
+      setAttempts(initialAttempts);
+      setLeaderboard(initialLeaderboard);
+      setActivity(initialActivity);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    async function load() {
+      const subjects = readNoteSubjects();
+      const [notesResult, attemptsResult, chatsResult, docsResult, quizzesResult] =
+        await Promise.allSettled([
+          notesApi.listNotes(accessToken),
+          quizzesApi.listAttempts(accessToken),
+          loadChats(accessToken),
+          loadDocuments(accessToken),
+          loadQuizzes(accessToken),
+        ]);
+
+      if (cancelled) return;
+
+      if (notesResult.status === 'fulfilled') {
+        setNotes(notesResult.value.map((note) => noteFromApi(note, subjects)));
+      }
+      if (chatsResult.status === 'fulfilled') {
+        setChats(chatsResult.value);
+      }
+      if (docsResult.status === 'fulfilled') {
+        setDocuments(docsResult.value);
+      }
+
+      const loadedQuizzes = quizzesResult.status === 'fulfilled' ? quizzesResult.value : [];
+      const loadedAttempts = attemptsResult.status === 'fulfilled' ? attemptsResult.value : [];
+      const submitted = loadedAttempts.filter((attempt) => attempt.status === 'submitted');
+      const quizMap = new Map(loadedQuizzes.map((quiz) => [quiz.id, quiz]));
+      const attemptsWithQuiz = submitted.map((attempt) => {
+        const quiz = quizMap.get(attempt.quizId);
+        return {
+          ...attempt,
+          quizTitle: quiz?.title || `Квиз #${attempt.quizId}`,
+          difficulty: quiz?.difficulty || 'medium',
+        };
+      });
+
+      if (quizzesResult.status === 'fulfilled') {
+        setQuizzes(applyAttemptStats(loadedQuizzes, attemptsWithQuiz));
+      }
+      if (attemptsResult.status === 'fulfilled') {
+        setAttempts(attemptsWithQuiz);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken]);
+
+  async function loadChats(token) {
+    const list = await chatsApi.listChats(token);
+    const withMessages = await Promise.all(
+      list.map(async (chat) => {
+        try {
+          const messages = await chatsApi.listMessages(token, chat.id);
+          return { ...chat, messages, title: titleFromMessages(messages) };
+        } catch {
+          return chat;
+        }
+      }),
+    );
+    return withMessages;
+  }
+
+  async function loadDocuments(token) {
+    const ids = readJson(DOC_IDS_KEY, []);
+    const docs = await Promise.all(
+      ids.map(async (id) => {
+        try {
+          return await documentsApi.getDocument(token, id);
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const valid = docs.filter(Boolean);
+    writeJson(DOC_IDS_KEY, valid.map((doc) => doc.id));
+    return valid;
+  }
+
+  async function loadQuizzes(token) {
+    const ids = readJson(QUIZ_IDS_KEY, []);
+    const meta = readJson(QUIZ_META_KEY, {});
+    const loaded = await Promise.all(
+      ids.map(async (id) => {
+        try {
+          return await quizzesApi.getQuiz(token, id);
+        } catch {
+          return null;
+        }
+      }),
+    );
+    const valid = loaded.filter(Boolean).map((quiz) => {
+      const info = meta[String(quiz.id)] || {};
+      return {
+        ...quiz,
+        title: info.titleOverride || quiz.title,
+        sourceId: info.sourceId ?? null,
+        sourceTitle: info.sourceTitle || quiz.title,
+        createdAt: info.createdAt || quiz.createdAt,
+        updatedAt: info.updatedAt || quiz.updatedAt,
+      };
+    });
+    writeJson(QUIZ_IDS_KEY, valid.map((quiz) => quiz.id));
+    return valid;
+  }
+
+  const createChat = useCallback(
+    async (mode = 'full') => {
+      if (!accessToken) return null;
+      try {
+        const chat = await chatsApi.createChat(accessToken, mode);
+        setChats((current) => [chat, ...current]);
+        setChatFocusId(chat.id);
+        setTab('chat');
+        return chat.id;
+      } catch (error) {
+        fail(error, 'Не удалось создать чат');
+        return null;
+      }
+    },
+    [accessToken, fail],
+  );
 
   const clearChatFocus = useCallback(() => setChatFocusId(null), []);
 
   const sendMessage = useCallback(
-    (chatId, text) => {
+    async (chatId, text) => {
       const content = text.trim();
-      if (!content) return;
+      if (!content || !accessToken) return;
 
+      const tempId = uid('msg');
       const now = new Date().toISOString();
-      const chat = chats.find((item) => item.id === chatId);
-      const mode = chat?.mode ?? 'full';
-
       setChats((current) =>
         current.map((item) =>
           item.id === chatId
@@ -131,12 +287,7 @@ export function AppProvider({ children }) {
                 updatedAt: now,
                 messages: [
                   ...item.messages,
-                  {
-                    id: uid('msg'),
-                    role: 'user',
-                    content,
-                    createdAt: now,
-                  },
+                  { id: tempId, role: 'user', content, createdAt: now },
                 ],
               }
             : item,
@@ -144,342 +295,347 @@ export function AppProvider({ children }) {
       );
 
       setTypingChatId(chatId);
-      schedule(() => {
-        const reply = buildAssistantReply(content, mode);
-        const repliedAt = new Date().toISOString();
+      try {
+        await chatsApi.sendChatMessage(accessToken, chatId, content);
+        const messages = await chatsApi.listMessages(accessToken, chatId);
         setChats((current) =>
           current.map((item) =>
             item.id === chatId
               ? {
                   ...item,
-                  updatedAt: repliedAt,
-                  messages: [
-                    ...item.messages,
-                    {
-                      id: uid('msg'),
-                      role: 'assistant',
-                      content: reply,
-                      createdAt: repliedAt,
-                    },
-                  ],
+                  title: titleFromMessages(messages),
+                  updatedAt: messages.at(-1)?.createdAt || new Date().toISOString(),
+                  messages,
                 }
               : item,
           ),
         );
+      } catch (error) {
+        setChats((current) =>
+          current.map((item) =>
+            item.id === chatId
+              ? { ...item, messages: item.messages.filter((m) => m.id !== tempId) }
+              : item,
+          ),
+        );
+        fail(error, 'Не удалось получить ответ ассистента');
+      } finally {
         setTypingChatId((current) => (current === chatId ? null : current));
-      }, 1200);
+      }
     },
-    [chats, schedule],
+    [accessToken, fail],
   );
 
   const saveMessageAsNote = useCallback(
-    (chatId, messageId) => {
+    async (chatId, messageId) => {
+      if (!accessToken) return;
       const chat = chats.find((item) => item.id === chatId);
       const message = chat?.messages.find((item) => item.id === messageId);
       if (!chat || !message) return;
-
-      if (notes.some((note) => note.sourceMessageId === messageId)) {
+      if (notes.some((note) => Number(note.sourceMessageId) === Number(messageId))) {
         notify('Это сообщение уже сохранено в конспектах', 'info');
         return;
       }
-
-      const now = new Date().toISOString();
-      const note = {
-        id: uid('note'),
-        title: makeTitle(message.content, 48),
-        content: message.content,
-        source: 'message',
-        chatId,
-        sourceMessageId: messageId,
-        subject: chat.title === 'Новый чат' ? 'Из чата' : chat.title,
-        version: 1,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      setNotes((current) => [note, ...current]);
-      setChats((current) =>
-        current.map((item) =>
-          item.id === chatId
-            ? {
-                ...item,
-                messages: item.messages.map((entry) =>
-                  entry.id === messageId ? { ...entry, noteSaved: true } : entry,
-                ),
-              }
-            : item,
-        ),
-      );
-      notify('Сообщение сохранено в конспекты');
+      try {
+        const saved = await notesApi.saveNoteFromMessage(
+          accessToken,
+          messageId,
+          makeTitle(message.content, 48),
+        );
+        const subject = chat.title === 'Новый чат' ? 'Из чата' : chat.title;
+        const subjects = { ...readNoteSubjects(), [String(saved.id)]: subject };
+        writeJson(NOTE_SUBJECTS_KEY, subjects);
+        setNotes((current) => [noteFromApi(saved, subjects), ...current]);
+        notify('Сообщение сохранено в конспекты');
+      } catch (error) {
+        fail(error, 'Не удалось сохранить конспект');
+      }
     },
-    [chats, notes, notify],
+    [accessToken, chats, fail, notes, notify],
   );
 
   const createNote = useCallback(
-    ({ title, content, subject }) => {
-      const now = new Date().toISOString();
-      const note = {
-        id: uid('note'),
-        title: title.trim(),
-        content: content.trim(),
-        source: 'manual',
-        chatId: null,
-        sourceMessageId: null,
-        subject: subject?.trim() || 'Без темы',
-        version: 1,
-        createdAt: now,
-        updatedAt: now,
-      };
-      setNotes((current) => [note, ...current]);
-      notify('Конспект создан');
-      return note;
+    async ({ title, content, subject }) => {
+      if (!accessToken) return null;
+      try {
+        const saved = await notesApi.createNote(accessToken, {
+          title: title.trim(),
+          content: content.trim(),
+        });
+        const subjects = { ...readNoteSubjects(), [String(saved.id)]: subject?.trim() || 'Без темы' };
+        writeJson(NOTE_SUBJECTS_KEY, subjects);
+        const note = noteFromApi(saved, subjects);
+        setNotes((current) => [note, ...current]);
+        notify('Конспект создан');
+        return note;
+      } catch (error) {
+        fail(error, 'Не удалось создать конспект');
+        return null;
+      }
     },
-    [notify],
+    [accessToken, fail, notify],
   );
 
   const updateNote = useCallback(
-    (id, { title, content, subject }) => {
-      const now = new Date().toISOString();
-      setNotes((current) =>
-        current.map((note) =>
-          note.id === id
-            ? {
-                ...note,
-                title: title.trim(),
-                content: content.trim(),
-                subject: subject?.trim() || note.subject,
-                version: note.version + 1,
-                updatedAt: now,
-              }
-            : note,
-        ),
-      );
-      notify('Конспект обновлён');
+    async (id, { title, content, subject, version }) => {
+      if (!accessToken) return null;
+      const currentNote = notes.find((note) => note.id === id);
+      try {
+        const saved = await notesApi.updateNote(accessToken, id, {
+          version: version ?? currentNote?.version ?? 1,
+          title: title.trim(),
+          content: content.trim(),
+        });
+        const subjects = { ...readNoteSubjects(), [String(saved.id)]: subject?.trim() || 'Без темы' };
+        writeJson(NOTE_SUBJECTS_KEY, subjects);
+        const note = noteFromApi(saved, subjects);
+        setNotes((current) => current.map((item) => (item.id === id ? note : item)));
+        notify('Конспект обновлён');
+        return note;
+      } catch (error) {
+        fail(error, 'Не удалось обновить конспект');
+        return null;
+      }
     },
-    [notify],
+    [accessToken, fail, notes, notify],
   );
 
   const deleteNote = useCallback(
-    (id) => {
-      setNotes((current) => current.filter((note) => note.id !== id));
-      notify('Конспект удалён', 'info');
+    async (id) => {
+      if (!accessToken) return;
+      const currentNote = notes.find((note) => note.id === id);
+      try {
+        await notesApi.deleteNote(accessToken, id, currentNote?.version);
+        const subjects = readNoteSubjects();
+        delete subjects[String(id)];
+        writeJson(NOTE_SUBJECTS_KEY, subjects);
+        setNotes((current) => current.filter((note) => note.id !== id));
+        notify('Конспект удалён', 'info');
+      } catch (error) {
+        fail(error, 'Не удалось удалить конспект');
+      }
     },
-    [notify],
+    [accessToken, fail, notes, notify],
   );
 
   const startQuizFromNote = useCallback((note) => {
-    setQuizPreset({
-      sourceType: 'note',
-      sourceId: note.id,
-      title: note.title,
-    });
+    setQuizPreset({ sourceType: 'note', sourceId: note.id, title: note.title });
     setTab('quizzes');
   }, []);
 
   const startQuizFromDocument = useCallback((document) => {
-    setQuizPreset({
-      sourceType: 'document',
-      sourceId: document.id,
-      title: document.filename,
-    });
+    setQuizPreset({ sourceType: 'document', sourceId: document.id, title: document.filename });
     setTab('quizzes');
   }, []);
 
   const clearQuizPreset = useCallback(() => setQuizPreset(null), []);
 
   const createQuiz = useCallback(
-    ({ sourceType, sourceId, difficulty, questionCount, types, additions, title }) => {
+    async ({ sourceType, sourceId, questionCount, title }) => {
+      if (!accessToken) return null;
       const source =
         sourceType === 'note'
           ? notes.find((note) => note.id === sourceId)
           : documents.find((document) => document.id === sourceId);
-
-      const sourceTitle =
-        title?.trim() ||
-        source?.title ||
-        source?.filename ||
-        'Новый квиз';
-      const count = Number(questionCount) || 5;
-      const quizId = uid('quiz');
-      const now = new Date().toISOString();
-
-      const quiz = {
-        id: quizId,
-        title: sourceTitle,
-        status: 'pending',
-        difficulty,
-        source: sourceType,
-        sourceId,
-        sourceTitle: source?.title || source?.filename || sourceTitle,
-        questionCount: count,
-        bestScore: null,
-        attemptsCount: 0,
-        createdAt: now,
-        updatedAt: now,
-        questions: [],
+      const sourceTitle = title?.trim() || source?.title || source?.filename || 'Новый квиз';
+      const payload = {
+        question_count: Number(questionCount) || 5,
+        ...(sourceType === 'note'
+          ? { note_id: Number(sourceId) }
+          : { document_id: Number(sourceId) }),
       };
 
-      setQuizzes((current) => [quiz, ...current]);
-      notify('Генерируем квиз — это займёт пару секунд', 'info');
-
-      schedule(() => {
-        const questions = generateQuestions({
-          title: sourceTitle,
-          content: source?.content || '',
-          count,
-          types,
-          difficulty,
-        });
-        const readyAt = new Date().toISOString();
-        setQuizzes((current) =>
-          current.map((item) =>
-            item.id === quizId
-              ? {
-                  ...item,
-                  status: 'ready',
-                  questionCount: questions.length,
-                  questions,
-                  updatedAt: readyAt,
-                }
-              : item,
-          ),
-        );
-        notify(`Квиз «${sourceTitle}» готов`);
-      }, 2400);
-
-      return quizId;
+      try {
+        notify('Генерируем квиз — это займёт пару секунд', 'info');
+        const generated = await quizzesApi.generateQuiz(accessToken, payload);
+        const now = new Date().toISOString();
+        const quiz = {
+          ...generated,
+          title: title?.trim() || generated.title,
+          sourceId: Number(sourceId),
+          sourceTitle: source?.title || source?.filename || sourceTitle,
+          createdAt: now,
+          updatedAt: now,
+        };
+        const meta = readJson(QUIZ_META_KEY, {});
+        meta[String(quiz.id)] = {
+          titleOverride: title?.trim() || '',
+          sourceId: quiz.sourceId,
+          sourceTitle: quiz.sourceTitle,
+          createdAt: now,
+          updatedAt: now,
+        };
+        writeJson(QUIZ_META_KEY, meta);
+        const ids = readJson(QUIZ_IDS_KEY, []);
+        if (!ids.includes(quiz.id)) writeJson(QUIZ_IDS_KEY, [quiz.id, ...ids]);
+        setQuizzes((current) => [quiz, ...current.filter((item) => item.id !== quiz.id)]);
+        notify(`Квиз «${quiz.title}» готов`);
+        return quiz;
+      } catch (error) {
+        fail(error, 'Не удалось сгенерировать квиз');
+        throw error;
+      }
     },
-    [documents, notes, notify, schedule],
+    [accessToken, documents, fail, notes, notify],
   );
 
   const deleteQuiz = useCallback(
     (id) => {
       setQuizzes((current) => current.filter((quiz) => quiz.id !== id));
-      notify('Квиз удалён', 'info');
+      const ids = readJson(QUIZ_IDS_KEY, []).filter((item) => item !== id);
+      writeJson(QUIZ_IDS_KEY, ids);
+      const meta = readJson(QUIZ_META_KEY, {});
+      delete meta[String(id)];
+      writeJson(QUIZ_META_KEY, meta);
+      notify('Квиз скрыт из списка', 'info');
     },
     [notify],
   );
 
   const uploadDocument = useCallback(
-    (file) => {
-      if (!file) return;
-      const documentId = uid('doc');
-      const now = new Date().toISOString();
-      const document = {
-        id: documentId,
-        filename: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        sizeBytes: file.size,
-        status: 'pending',
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      setDocuments((current) => [document, ...current]);
-      notify('Загружаем документ…', 'info');
-
-      schedule(() => {
-        setDocuments((current) =>
-          current.map((item) =>
-            item.id === documentId
-              ? {
-                  ...item,
-                  status: 'ready',
-                  updatedAt: new Date().toISOString(),
-                }
-              : item,
-          ),
-        );
+    async (file) => {
+      if (!file || !accessToken) return null;
+      try {
+        notify('Загружаем документ…', 'info');
+        const document = await documentsApi.uploadDocument(accessToken, file);
+        const ids = readJson(DOC_IDS_KEY, []);
+        if (!ids.includes(document.id)) writeJson(DOC_IDS_KEY, [document.id, ...ids]);
+        setDocuments((current) => [document, ...current.filter((item) => item.id !== document.id)]);
         notify('Документ обработан — можно создавать квиз');
-      }, 1900);
+        return document;
+      } catch (error) {
+        fail(error, 'Не удалось загрузить документ');
+        return null;
+      }
     },
-    [notify, schedule],
+    [accessToken, fail, notify],
   );
 
   const deleteDocument = useCallback(
-    (id) => {
-      setDocuments((current) => current.filter((document) => document.id !== id));
-      notify('Документ удалён', 'info');
+    async (id) => {
+      if (!accessToken) return;
+      try {
+        await documentsApi.deleteDocument(accessToken, id);
+        writeJson(DOC_IDS_KEY, readJson(DOC_IDS_KEY, []).filter((item) => item !== id));
+        setDocuments((current) => current.filter((document) => document.id !== id));
+        notify('Документ удалён', 'info');
+      } catch (error) {
+        fail(error, 'Не удалось удалить документ');
+      }
     },
-    [notify],
+    [accessToken, fail, notify],
+  );
+
+  const startQuizAttempt = useCallback(
+    async (quizId) => {
+      if (!accessToken) return null;
+      try {
+        return await quizzesApi.startAttempt(accessToken, quizId);
+      } catch (error) {
+        fail(error, 'Не удалось начать попытку');
+        return null;
+      }
+    },
+    [accessToken, fail],
   );
 
   const submitQuizAttempt = useCallback(
-    (quizId, { results, earnedPoints, maxPoints, scorePercent }) => {
-      const quiz = quizzes.find((item) => item.id === quizId);
+    async (attemptId, quiz, answers) => {
+      if (!accessToken) throw new Error('unauthorized');
+
+      for (const question of quiz.questions) {
+        const answer = answers[question.id];
+        const isShort = question.type === 'short_answer';
+        const selected = Array.isArray(answer) ? answer : [];
+        if (isShort && !(typeof answer === 'string' && answer.trim())) continue;
+        if (!isShort && selected.length === 0) continue;
+        await quizzesApi.submitAnswer(accessToken, attemptId, {
+          question_id: question.id,
+          selected_option_ids: isShort ? [] : selected,
+          text_answer: isShort ? answer.trim() : '',
+        });
+      }
+
+      const submitted = await quizzesApi.submitAttempt(accessToken, attemptId);
       const now = new Date().toISOString();
       const attempt = {
-        id: uid('attempt'),
-        quizId,
-        quizTitle: quiz?.title || 'Квиз',
-        difficulty: quiz?.difficulty || 'medium',
-        scorePercent,
-        earnedPoints,
-        maxPoints,
-        finishedAt: now,
+        ...submitted.attempt,
+        quizTitle: quiz.title,
+        difficulty: quiz.difficulty,
+        finishedAt: submitted.attempt.finishedAt || now,
       };
+      const results = submitted.questions.map((graded) => {
+        const answer = answers[graded.questionId];
+        const selected = Array.isArray(answer) ? [...answer].sort() : [];
+        const correctOptions = graded.options.filter((option) => option.isCorrect);
+        return {
+          questionId: graded.questionId,
+          correct: graded.correct,
+          pointsAwarded: graded.pointsAwarded,
+          selectedOptionIds: selected,
+          textAnswer: typeof answer === 'string' ? answer : null,
+          correctOptionIds: correctOptions.map((option) => option.id),
+          correctText: correctOptions[0]?.text || '',
+          explanation: null,
+        };
+      });
 
       setQuizzes((current) =>
         current.map((item) =>
-          item.id === quizId
+          item.id === quiz.id
             ? {
                 ...item,
                 attemptsCount: (item.attemptsCount || 0) + 1,
-                bestScore: Math.max(item.bestScore || 0, scorePercent),
+                bestScore: Math.max(item.bestScore || 0, attempt.scorePercent),
                 updatedAt: now,
               }
             : item,
         ),
       );
-      setAttempts((current) => [attempt, ...current]);
+      setAttempts((current) => [attempt, ...current.filter((item) => item.id !== attempt.id)]);
       setActivity((current) =>
         current.map((item, index) =>
-          index === current.length - 1
-            ? { ...item, value: item.value + 1 }
-            : item,
+          index === current.length - 1 ? { ...item, value: item.value + 1 } : item,
         ),
       );
       setLeaderboard((current) => {
         const existing = current.find((user) => user.id === 'me');
-
         if (!existing) {
           return [
             ...current,
             {
               ...initialCurrentUser,
-              weekPoints: earnedPoints,
-              monthPoints: earnedPoints,
-              allPoints: earnedPoints,
+              weekPoints: attempt.earnedPoints,
+              monthPoints: attempt.earnedPoints,
+              allPoints: attempt.earnedPoints,
               quizzes: 1,
-              accuracy: scorePercent,
+              accuracy: attempt.scorePercent,
               streak: 1,
-              level: Math.max(1, Math.round(earnedPoints / 800)),
+              level: Math.max(1, Math.round(attempt.earnedPoints / 800)),
             },
           ];
         }
-
         return current.map((user) => {
           if (user.id !== 'me') return user;
-          const allPoints = user.allPoints + earnedPoints;
+          const allPoints = user.allPoints + attempt.earnedPoints;
           return {
             ...user,
-            weekPoints: user.weekPoints + earnedPoints,
-            monthPoints: user.monthPoints + earnedPoints,
+            weekPoints: user.weekPoints + attempt.earnedPoints,
+            monthPoints: user.monthPoints + attempt.earnedPoints,
             allPoints,
             quizzes: user.quizzes + 1,
             accuracy: Math.round(
-              (user.accuracy * user.quizzes + scorePercent) /
-                (user.quizzes + 1),
+              (user.accuracy * user.quizzes + attempt.scorePercent) / (user.quizzes + 1),
             ),
             level: Math.max(1, Math.round(allPoints / 800)),
           };
         });
       });
 
-      notify(`Квиз завершён: ${scorePercent}%`);
+      notify(`Квиз завершён: ${attempt.scorePercent}%`);
       return { ...attempt, results };
     },
-    [notify, quizzes],
+    [accessToken, notify],
   );
 
   const currentUser = useMemo(() => {
@@ -490,33 +646,23 @@ export function AppProvider({ children }) {
   const stats = useMemo(() => {
     const totalAttempts = attempts.length;
     const averageScore = totalAttempts
-      ? Math.round(
-          attempts.reduce((sum, attempt) => sum + attempt.scorePercent, 0) /
-            totalAttempts,
-        )
+      ? Math.round(attempts.reduce((sum, attempt) => sum + attempt.scorePercent, 0) / totalAttempts)
       : 0;
     const bestScore = totalAttempts
       ? Math.max(...attempts.map((attempt) => attempt.scorePercent))
       : 0;
     const notesFromChat = notes.filter((note) => note.source === 'message').length;
     const readyQuizzes = quizzes.filter((quiz) => quiz.status === 'ready').length;
-    const pendingQuizzes = quizzes.filter(
-      (quiz) => quiz.status === 'pending',
-    ).length;
+    const pendingQuizzes = quizzes.filter((quiz) => quiz.status === 'pending').length;
 
     const difficultyStats = [
       { key: 'easy', label: 'Лёгкие', color: 'green' },
       { key: 'medium', label: 'Средние', color: 'yellow' },
       { key: 'hard', label: 'Сложные', color: 'red' },
     ].map((item) => {
-      const list = attempts.filter(
-        (attempt) => attempt.difficulty === item.key,
-      );
+      const list = attempts.filter((attempt) => attempt.difficulty === item.key);
       const average = list.length
-        ? Math.round(
-            list.reduce((sum, attempt) => sum + attempt.scorePercent, 0) /
-              list.length,
-          )
+        ? Math.round(list.reduce((sum, attempt) => sum + attempt.scorePercent, 0) / list.length)
         : 0;
       return { ...item, total: list.length, average };
     });
@@ -538,10 +684,7 @@ export function AppProvider({ children }) {
       documentsCount: documents.length,
       difficultyStats,
       weekAttempts,
-      weeklyGoal: {
-        done: Math.min(weekAttempts, 5),
-        target: 5,
-      },
+      weeklyGoal: { done: Math.min(weekAttempts, 5), target: 5 },
     };
   }, [attempts, documents.length, notes, quizzes]);
 
@@ -580,6 +723,7 @@ export function AppProvider({ children }) {
       deleteQuiz,
       uploadDocument,
       deleteDocument,
+      startQuizAttempt,
       submitQuizAttempt,
     }),
     [
@@ -605,6 +749,7 @@ export function AppProvider({ children }) {
       quizzes,
       saveMessageAsNote,
       sendMessage,
+      startQuizAttempt,
       startQuizFromDocument,
       startQuizFromNote,
       stats,
@@ -628,4 +773,17 @@ export function useApp() {
     throw new Error('useApp must be used within AppProvider');
   }
   return context;
+}
+
+function applyAttemptStats(quizzes, attempts) {
+  return quizzes.map((quiz) => {
+    const related = attempts.filter((attempt) => attempt.quizId === quiz.id);
+    return {
+      ...quiz,
+      attemptsCount: related.length,
+      bestScore: related.length
+        ? Math.max(...related.map((attempt) => attempt.scorePercent))
+        : null,
+    };
+  });
 }

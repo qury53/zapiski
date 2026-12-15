@@ -1,0 +1,59 @@
+package chat
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
+	"github.com/qury53/GC_learn/api/internal/core/ports"
+	"github.com/qury53/GC_learn/platform/logger"
+)
+
+type ChatService struct {
+	client ports.ChatClient
+	log    *logger.Logger
+}
+
+func NewChatService(client ports.ChatClient, log *logger.Logger) *ChatService {
+	return &ChatService{client: client, log: log}
+}
+
+func (s *ChatService) CreateChat(ctx context.Context, req ports.CreateChatRequest) (ports.Chat, error) {
+	switch req.Mode {
+	case "":
+		req.Mode = ports.ChatModeFull
+	case ports.ChatModeFull, ports.ChatModeSupport:
+	default:
+		return ports.Chat{}, fmt.Errorf("invalid chat mode: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.CreateChat(ctx, req)
+}
+
+func (s *ChatService) GetChats(ctx context.Context) ([]ports.Chat, error) {
+	return s.client.GetChats(ctx)
+}
+
+func (s *ChatService) GetMessages(ctx context.Context, chatID int64) ([]ports.Message, error) {
+	if chatID <= 0 {
+		return nil, fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.GetMessages(ctx, chatID)
+}
+
+func (s *ChatService) ChatCompletion(ctx context.Context, chatID int64, req ports.ChatCompletionRequest) (ports.ChatCompletionResponse, error) {
+	if chatID <= 0 {
+		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
+	}
+	if strings.TrimSpace(req.Content) == "" || len([]rune(req.Content)) > 20000 {
+		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid message content: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.ChatCompletion(ctx, chatID, req)
+}
+
+func (s *ChatService) DeleteChat(ctx context.Context, chatID int64) error {
+	if chatID <= 0 {
+		return fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.DeleteChat(ctx, chatID)
+}

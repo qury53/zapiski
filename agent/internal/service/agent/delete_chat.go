@@ -20,7 +20,7 @@ func (s *AgentService) DeleteChat(
 		return fmt.Errorf("chat id has to be positive: %w", core_errors.ErrInvalidArgument)
 	}
 
-	if err := s.chatRepository.DeleteChat(ctx, int(id)); err != nil {
+	if err := s.chatRepository.DeleteChat(ctx, int(id), int(userID)); err != nil {
 		return fmt.Errorf("delete chat: %w", err)
 	}
 

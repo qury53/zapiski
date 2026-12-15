@@ -217,16 +217,22 @@ function NoteEditorModal({ editor, onClose }) {
   const isCreate = editor.mode === 'create';
   const canSubmit = title.trim().length > 0 && content.trim().length > 0;
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!canSubmit) return;
+  const [busy, setBusy] = useState(false);
 
-    if (isCreate) {
-      createNote({ title, content, subject });
-    } else {
-      updateNote(editor.note.id, { title, content, subject });
-    }
-    onClose();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!canSubmit || busy) return;
+    setBusy(true);
+    const saved = isCreate
+      ? await createNote({ title, content, subject })
+      : await updateNote(editor.note.id, {
+          title,
+          content,
+          subject,
+          version: editor.note.version,
+        });
+    setBusy(false);
+    if (saved) onClose();
   };
 
   return (
@@ -287,8 +293,8 @@ function NoteEditorModal({ editor, onClose }) {
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Отмена
           </button>
-          <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
-            {isCreate ? 'Создать конспект' : 'Сохранить изменения'}
+          <button type="submit" className="btn btn-primary" disabled={!canSubmit || busy}>
+            {busy ? 'Сохраняем…' : isCreate ? 'Создать конспект' : 'Сохранить изменения'}
           </button>
         </div>
       </form>

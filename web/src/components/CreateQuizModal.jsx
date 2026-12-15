@@ -37,6 +37,7 @@ export default function CreateQuizModal({ open, onClose, preset }) {
   ]);
   const [additions, setAdditions] = useState('');
   const [title, setTitle] = useState('');
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
 
   const readyDocuments = useMemo(
@@ -78,30 +79,36 @@ export default function CreateQuizModal({ open, onClose, preset }) {
     );
   };
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     const file = event.target.files?.[0];
     if (file) {
-      uploadDocument(file);
+      const uploaded = await uploadDocument(file);
       setSourceType('document');
-      setSourceId(readyDocuments[0]?.id || '');
+      if (uploaded) setSourceId(uploaded.id);
     }
     event.target.value = '';
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!selectedSource) return;
-
-    createQuiz({
-      sourceType,
-      sourceId,
-      difficulty,
-      questionCount,
-      types,
-      additions,
-      title,
-    });
-    onClose();
+    if (!selectedSource || busy) return;
+    setBusy(true);
+    try {
+      await createQuiz({
+        sourceType,
+        sourceId,
+        difficulty,
+        questionCount,
+        types,
+        additions,
+        title,
+      });
+      onClose();
+    } catch {
+      // Error toast is shown by AppContext.
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -317,9 +324,9 @@ export default function CreateQuizModal({ open, onClose, preset }) {
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             Отмена
           </button>
-          <button type="submit" className="btn btn-primary" disabled={!selectedSource}>
+          <button type="submit" className="btn btn-primary" disabled={!selectedSource || busy}>
             <Sparkles size={16} />
-            Сгенерировать квиз
+            {busy ? 'Генерируем…' : 'Сгенерировать квиз'}
           </button>
         </div>
       </form>

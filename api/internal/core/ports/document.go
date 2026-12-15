@@ -5,10 +5,10 @@ import "time"
 type DocumentStatus string
 
 const (
-	DocumentStatusUnspecified DocumentStatus = "DOCUMENT_STATUS_UNSPECIFIED"
-	DocumentStatusPending     DocumentStatus = "DOCUMENT_STATUS_PENDING"
-	DocumentStatusReady       DocumentStatus = "DOCUMENT_STATUS_READY"
-	DocumentStatusFailed      DocumentStatus = "DOCUMENT_STATUS_FAILED"
+	DocumentStatusUnspecified DocumentStatus = "unspecified"
+	DocumentStatusPending     DocumentStatus = "pending"
+	DocumentStatusReady       DocumentStatus = "ready"
+	DocumentStatusFailed      DocumentStatus = "failed"
 )
 
 type DocumentMeta struct {

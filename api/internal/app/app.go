@@ -5,14 +5,28 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	agentv1 "shared/pkg/proto/agent/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	adapters_chat "github.com/qury53/GC_learn/api/internal/adapters/chat"
+	adapters_document "github.com/qury53/GC_learn/api/internal/adapters/document"
+	adapters_notes "github.com/qury53/GC_learn/api/internal/adapters/notes"
+	adapters_quiz "github.com/qury53/GC_learn/api/internal/adapters/quiz"
 	adapters_sso "github.com/qury53/GC_learn/api/internal/adapters/sso"
+	service_chat "github.com/qury53/GC_learn/api/internal/service/chat"
+	service_document "github.com/qury53/GC_learn/api/internal/service/document"
+	service_notes "github.com/qury53/GC_learn/api/internal/service/notes"
+	service_quiz "github.com/qury53/GC_learn/api/internal/service/quiz"
 	service_sso "github.com/qury53/GC_learn/api/internal/service/sso"
+	transport_chat "github.com/qury53/GC_learn/api/internal/transport/chat"
+	transport_document "github.com/qury53/GC_learn/api/internal/transport/document"
+	transport_notes "github.com/qury53/GC_learn/api/internal/transport/notes"
+	transport_quiz "github.com/qury53/GC_learn/api/internal/transport/quiz"
 	transport_sso "github.com/qury53/GC_learn/api/internal/transport/sso"
+	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/logger"
 	"google.golang.org/grpc"
 )
@@ -21,12 +35,14 @@ type App struct {
 	httpServer *http.Server
 	logger     *logger.Logger
 	ssoConn    *grpc.ClientConn
+	agentConn  *grpc.ClientConn
 }
 
 func NewApp(
 	log *logger.Logger,
 	config *Config,
 	ssoConn *grpc.ClientConn,
+	agentConn *grpc.ClientConn,
 ) *App {
 	httpAddr := config.HTTP_port
 
@@ -34,6 +50,29 @@ func NewApp(
 	ssoAdapter := adapters_sso.NewGRPCClient(ssoProtoClient, log)
 	ssoService := service_sso.NewAuthService(ssoAdapter, log)
 	ssoHandler := transport_sso.NewAuthHandler(ssoService, log)
+
+	quizProtoClient := agentv1.NewQuizServiceClient(agentConn)
+	quizAdapter := adapters_quiz.NewQuizClient(quizProtoClient, log)
+	quizService := service_quiz.NewQuizService(quizAdapter, log)
+	quizHandler := transport_quiz.NewQuizTransport(quizService, log)
+
+	notesProtoClient := agentv1.NewNoteServiceClient(agentConn)
+	notesAdapter := adapters_notes.NewNoteClient(notesProtoClient, log)
+	notesService := service_notes.NewNoteService(notesAdapter, log)
+	notesHandler := transport_notes.NewNoteTransport(notesService, log)
+
+	documentProtoClient := agentv1.NewDocumentServiceClient(agentConn)
+	documentAdapter := adapters_document.NewDocumentClient(documentProtoClient, log)
+	documentService := service_document.NewDocumentService(documentAdapter, log)
+	documentHandler := transport_document.NewDocumentTransport(documentService, log)
+
+	chatProtoClient := agentv1.NewAgentServiceClient(agentConn)
+	chatAdapter := adapters_chat.NewChatClient(chatProtoClient, log)
+	chatService := service_chat.NewChatService(chatAdapter, log)
+	chatHandler := transport_chat.NewChatTransport(chatService, log)
+
+	authConfig := auth.NewConfigMust()
+	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -56,12 +95,53 @@ func NewApp(
 		})
 	})
 
+	r.Group(func(r chi.Router) {
+		r.Use(auth.RequireAuth(authValidator))
+
+		r.Route("/api/v1/quizzes", func(r chi.Router) {
+			r.Post("/generate", quizHandler.GenerateQuiz)
+			r.Post("/{quiz_id}/attempts", quizHandler.StartAttempt)
+			r.Get("/{quiz_id}", quizHandler.GetQuiz)
+		})
+
+		r.Route("/api/v1/notes", func(r chi.Router) {
+			r.Post("/", notesHandler.CreateNote)
+			r.Post("/from-message", notesHandler.SaveNoteFromMessage)
+			r.Get("/", notesHandler.ListNotes)
+			r.Get("/{note_id}", notesHandler.GetNote)
+			r.Put("/{note_id}", notesHandler.UpdateNote)
+			r.Delete("/{note_id}", notesHandler.DeleteNote)
+		})
+
+		r.Route("/api/v1/documents", func(r chi.Router) {
+			r.Post("/", documentHandler.Upload)
+			r.Get("/{id}", documentHandler.Get)
+			r.Delete("/{id}", documentHandler.Delete)
+		})
+
+		r.Route("/api/v1/chats", func(r chi.Router) {
+			r.Post("/", chatHandler.CreateChat)
+			r.Get("/", chatHandler.GetChats)
+			r.Get("/{chat_id}/messages", chatHandler.GetMessages)
+			r.Post("/{chat_id}/messages", chatHandler.ChatCompletion)
+			r.Delete("/{chat_id}", chatHandler.DeleteChat)
+		})
+
+		r.Route("/api/v1/attempts", func(r chi.Router) {
+			r.Get("/", quizHandler.ListUserAttempts)
+			r.Get("/{attempt_id}", quizHandler.GetAttempt)
+			r.Post("/{attempt_id}/answers", quizHandler.SubmitAnswer)
+			r.Post("/{attempt_id}/submit", quizHandler.SubmitAttempt)
+		})
+	})
+
 	srv := &http.Server{Addr: httpAddr, Handler: r}
 
 	return &App{
 		httpServer: srv,
 		logger:     log,
 		ssoConn:    ssoConn,
+		agentConn:  agentConn,
 	}
 }
 
@@ -85,6 +165,9 @@ func (a *App) Run(ctx context.Context) error {
 		}
 		if err := a.ssoConn.Close(); err != nil {
 			a.logger.Error("close sso conn", slog.Any("error", err))
+		}
+		if err := a.agentConn.Close(); err != nil {
+			a.logger.Error("close agent conn", slog.Any("error", err))
 		}
 
 		a.logger.Info("HTTP server stopped")

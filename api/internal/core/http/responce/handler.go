@@ -58,6 +58,8 @@ func errorStatus(err error) (int, slog.Level) {
 		return http.StatusRequestEntityTooLarge, slog.LevelWarn
 	case errors.Is(err, core_errors.ErrInvalidArgument):
 		return http.StatusBadRequest, slog.LevelWarn
+	case errors.Is(err, core_errors.ErrUnauthorized):
+		return http.StatusUnauthorized, slog.LevelWarn
 	case errors.Is(err, core_errors.ErrNotFound):
 		return http.StatusNotFound, slog.LevelDebug
 	case errors.Is(err, core_errors.ErrConflict):

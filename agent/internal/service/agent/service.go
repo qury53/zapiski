@@ -19,7 +19,7 @@ type ChatRepository interface {
 	CreateChat(ctx context.Context, chat domain.Chat) (domain.Chat, error)
 	GetChat(ctx context.Context, chatID int) (domain.Chat, error)
 	GetChats(ctx context.Context, userID int, limit int, offset int) ([]domain.Chat, error)
-	DeleteChat(ctx context.Context, chatID int) error
+	DeleteChat(ctx context.Context, chatID int, userID int) error
 }
 
 type MessageRepository interface {

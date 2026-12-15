@@ -15,13 +15,16 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	ai_provider_smartapi "github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider/smartapi"
 	chat_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/chat"
+	document_repository "github.com/qury53/GC_learn/agent/internal/repository/document"
 	message_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/message"
 	notes_repository "github.com/qury53/GC_learn/agent/internal/repository/notes"
 	quiz_repository "github.com/qury53/GC_learn/agent/internal/repository/quiz"
 	agent_service "github.com/qury53/GC_learn/agent/internal/service/agent"
+	document_service "github.com/qury53/GC_learn/agent/internal/service/document"
 	notes_service "github.com/qury53/GC_learn/agent/internal/service/notes"
 	quiz_service "github.com/qury53/GC_learn/agent/internal/service/quiz"
 	agent_transport "github.com/qury53/GC_learn/agent/internal/transport/agent"
+	document_transport "github.com/qury53/GC_learn/agent/internal/transport/document"
 	notes_transport "github.com/qury53/GC_learn/agent/internal/transport/notes"
 	quiz_transport "github.com/qury53/GC_learn/agent/internal/transport/quiz"
 	"github.com/qury53/GC_learn/platform/auth"
@@ -86,6 +89,7 @@ func New(
 
 	chatRepository := chat_postgres_repository.NewChatRepository(pool)
 	messageRepository := message_postgres_repository.NewMessageRepository(pool)
+	documentRepository := document_repository.NewDocumentRepository(pool)
 
 	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository)
 	transport := agent_transport.NewAgentTransport(service, log)
@@ -94,8 +98,11 @@ func New(
 	noteService := notes_service.NewNoteService(log, noteRepository, chatRepository, messageRepository)
 	noteTransport := notes_transport.NewNoteTransport(noteService, log)
 
+	documentService := document_service.NewDocumentService(documentRepository)
+	documentTransport := document_transport.NewDocumentTransport(documentService)
+
 	quizRepository := quiz_repository.NewQuizRepository(pool)
-	quizService := quiz_service.NewQuizService(log, quizRepository, provider, noteService)
+	quizService := quiz_service.NewQuizService(log, quizRepository, provider, noteService, documentRepository)
 	quizTransport := quiz_transport.NewQuizTransport(quizService, log)
 
 	srvMetrics := grpcProm.NewServerMetrics(
@@ -129,12 +136,22 @@ func New(
 		"/agent.v1.AgentService/CreateChat":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.AgentService/GetChats":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.AgentService/GetMessages":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.AgentService/DeleteChat":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/CreateNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/GetNote":             {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/SaveNoteFromMessage": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/ListNotes":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/UpdateNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/DeleteNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/GenerateQuiz":        {Limit: ratelimit.AIRequest, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/GetQuiz":             {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/StartAttempt":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/SubmitAnswer":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/SubmitAttempt":       {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/GetAttempt":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.QuizService/ListUserAttempts":    {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.DocumentService/GetDocument":     {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.DocumentService/DeleteDocument":  {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 	}
 
 	s := grpc.NewServer(
@@ -147,10 +164,15 @@ func New(
 			srvMetrics.UnaryServerInterceptor(),
 			interceptor.LoggingUnaryInterceptor(log, serviceName),
 		),
+		grpc.ChainStreamInterceptor(
+			auth.StreamServerInterceptor(authValidator, authPolicy),
+			srvMetrics.StreamServerInterceptor(),
+		),
 	)
 
 	v1.RegisterAgentServiceServer(s, transport)
 	v1.RegisterNoteServiceServer(s, noteTransport)
+	v1.RegisterDocumentServiceServer(s, documentTransport)
 	v1.RegisterQuizServiceServer(s, quizTransport)
 	srvMetrics.InitializeMetrics(s)
 	if config.Env == "dev" {

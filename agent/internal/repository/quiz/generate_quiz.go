@@ -14,14 +14,24 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 	}
 	defer tx.Rollback(ctx)
 
+	normalizedDifficulty := quiz.Difficulty
+	if normalizedDifficulty != "easy" && normalizedDifficulty != "hard" {
+		normalizedDifficulty = "medium"
+	}
+
 	row := tx.QueryRow(
 		ctx, `INSERT INTO zapiski.quizzes (user_id, note_id, document_id, source, status, title, difficulty, question_count)
-	        VALUES ($1, $2, $3, $4::zapiski.quiz_source, $5::zapiski.quiz_status, $6, $7, $8)
-	        RETURNING id, version, user_id, note_id, document_id, source, status, title,difficulty, question_count`,
-		quiz.UserId, quiz.NoteId, quiz.DocumentId, sourceToModel(quiz.Source), quiz.Status.String(), quiz.Title, quiz.Difficulty, quiz.QuestionCount,
+	        VALUES ($1, $2, $3, $4::zapiski.quiz_source, $5::zapiski.quiz_status, $6, $7::zapiski.quiz_difficulty, $8)
+	        RETURNING id, version, user_id, note_id, document_id, source::text, status::text, title, difficulty::text, question_count`,
+		quiz.UserId, quiz.NoteId, quiz.DocumentId, sourceToModel(quiz.Source), quiz.Status.String(), quiz.Title, normalizedDifficulty, quiz.QuestionCount,
 	)
 
-	var quizDomain domain.Quiz // пустой экземпляр
+	var (
+		quizDomain domain.Quiz // пустой экземпляр
+		source     string
+		status     string
+		difficulty string
+	)
 
 	if err := row.Scan(
 		&quizDomain.Id,
@@ -29,14 +39,18 @@ func (r *QuizRepository) GenerateQuiz(ctx context.Context, quiz domain.Quiz) (do
 		&quizDomain.UserId,
 		&quizDomain.NoteId,
 		&quizDomain.DocumentId,
-		&quizDomain.Source,
-		&quizDomain.Status,
+		&source,
+		&status,
 		&quizDomain.Title,
-		&quizDomain.Difficulty,
+		&difficulty,
 		&quizDomain.QuestionCount,
 	); err != nil {
 		return domain.Quiz{}, fmt.Errorf("generate quiz repository: scan error: %w", err)
 	} // все парсим в этот экземпляр, кроме вопросов и вариантов ответов
+
+	quizDomain.Source = domain.ParseQuizSource(source)
+	quizDomain.Status = domain.ParseQuizStatus(status)
+	quizDomain.Difficulty = difficulty
 
 	quizDomain.Questions = quiz.Questions // здесь происходит замена структр вопросов, вместе с содержимым
 

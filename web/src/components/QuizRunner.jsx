@@ -70,12 +70,14 @@ function formatDuration(seconds = 0) {
 }
 
 export default function QuizRunner({ quiz, onClose }) {
-  const { submitQuizAttempt } = useApp();
+  const { startQuizAttempt, submitQuizAttempt } = useApp();
   const [phase, setPhase] = useState('intro');
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const [startedAt, setStartedAt] = useState(null);
+  const [attemptId, setAttemptId] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const questions = quiz?.questions ?? [];
 
@@ -85,6 +87,8 @@ export default function QuizRunner({ quiz, onClose }) {
     setAnswers({});
     setResult(null);
     setStartedAt(null);
+    setAttemptId(null);
+    setBusy(false);
   }, [quiz?.id]);
 
   const totalPoints = useMemo(
@@ -102,7 +106,13 @@ export default function QuizRunner({ quiz, onClose }) {
     ? Math.round(((index + 1) / questions.length) * 100)
     : 0;
 
-  const startQuiz = () => {
+  const startQuiz = async () => {
+    if (busy) return;
+    setBusy(true);
+    const id = await startQuizAttempt(quiz.id);
+    setBusy(false);
+    if (!id) return;
+    setAttemptId(id);
     setPhase('quiz');
     setIndex(0);
     setAnswers({});
@@ -130,7 +140,7 @@ export default function QuizRunner({ quiz, onClose }) {
     setAnswers((current) => ({ ...current, [question.id]: value }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const unanswered = questions.length - answeredCount;
     if (
       unanswered > 0 &&
@@ -140,77 +150,21 @@ export default function QuizRunner({ quiz, onClose }) {
     ) {
       return;
     }
+    if (busy || !attemptId) return;
 
-    const results = questions.map((question) => {
-      const answer = answers[question.id];
-
-      if (question.type === 'short_answer') {
-        const text = typeof answer === 'string' ? answer : '';
-        const accepted = [
-          question.correctText,
-          ...(question.acceptedAnswers || []),
-        ].filter(Boolean);
-        const correct = accepted.some(
-          (item) => normalizeAnswer(item) === normalizeAnswer(text),
-        );
-        return {
-          questionId: question.id,
-          correct,
-          pointsAwarded: correct ? question.points : 0,
-          selectedOptionIds: [],
-          textAnswer: text,
-          correctOptionIds: question.correctOptionIds || [],
-          correctText: question.correctText,
-          explanation: question.explanation,
-        };
-      }
-
-      const selected = Array.isArray(answer) ? [...answer].sort() : [];
-      const correctIds = [...(question.correctOptionIds || [])].sort();
-      const correct =
-        selected.length === correctIds.length &&
-        selected.every((id, position) => id === correctIds[position]);
-
-      return {
-        questionId: question.id,
-        correct,
-        pointsAwarded: correct ? question.points : 0,
-        selectedOptionIds: selected,
-        textAnswer: null,
-        correctOptionIds: question.correctOptionIds || [],
-        correctText: null,
-        explanation: question.explanation,
-      };
-    });
-
-    const earnedPoints = results.reduce(
-      (sum, item) => sum + item.pointsAwarded,
-      0,
-    );
-    const maxPoints = totalPoints;
-    const scorePercent = maxPoints
-      ? Math.round((earnedPoints / maxPoints) * 100)
-      : 0;
-    const durationSec = startedAt
-      ? Math.round((Date.now() - startedAt) / 1000)
-      : 0;
-
-    const attempt = submitQuizAttempt(quiz.id, {
-      results,
-      earnedPoints,
-      maxPoints,
-      scorePercent,
-    });
-
-    setResult({
-      ...attempt,
-      results,
-      earnedPoints,
-      maxPoints,
-      scorePercent,
-      durationSec,
-    });
-    setPhase('result');
+    setBusy(true);
+    try {
+      const durationSec = startedAt
+        ? Math.round((Date.now() - startedAt) / 1000)
+        : 0;
+      const attempt = await submitQuizAttempt(attemptId, quiz, answers);
+      setResult({ ...attempt, durationSec });
+      setPhase('result');
+    } catch {
+      // The context already shows an error toast.
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleClose = () => {
@@ -284,8 +238,8 @@ export default function QuizRunner({ quiz, onClose }) {
           </div>
 
           <div className="modal-actions modal-actions-center">
-            <button className="btn btn-primary btn-lg" onClick={startQuiz}>
-              Начать квиз
+            <button className="btn btn-primary btn-lg" onClick={startQuiz} disabled={busy}>
+              {busy ? 'Подготовка…' : 'Начать квиз'}
               <ArrowRight size={18} />
             </button>
           </div>
@@ -409,8 +363,8 @@ export default function QuizRunner({ quiz, onClose }) {
                 <ChevronRight size={17} />
               </button>
             ) : (
-              <button className="btn btn-primary" onClick={handleSubmit}>
-                Завершить квиз
+              <button className="btn btn-primary" onClick={handleSubmit} disabled={busy}>
+                {busy ? 'Проверяем…' : 'Завершить квиз'}
                 <CheckCircle2 size={17} />
               </button>
             )}
@@ -511,9 +465,9 @@ export default function QuizRunner({ quiz, onClose }) {
               <ArrowLeft size={17} />
               К списку квизов
             </button>
-            <button className="btn btn-primary" onClick={startQuiz}>
+            <button className="btn btn-primary" onClick={startQuiz} disabled={busy}>
               <Sparkles size={17} />
-              Пройти ещё раз
+              {busy ? 'Подготовка…' : 'Пройти ещё раз'}
             </button>
           </div>
         </div>

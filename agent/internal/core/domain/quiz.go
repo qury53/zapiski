@@ -128,6 +128,19 @@ func ParseQuizStatus(value string) QuizStatus {
 	}
 }
 
+func ParseQuizSource(value string) QuizSource {
+	switch value {
+	case "note":
+		return QuizSourceNote
+	case "document":
+		return QuizSourceDocument
+	case "manual":
+		return QuizSourceManual
+	default:
+		return QuizSourceUnspecified
+	}
+}
+
 func ParseQuestionType(value string) QuestionType {
 	switch value {
 	case "single-choice":

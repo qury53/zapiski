@@ -34,7 +34,13 @@ func main() {
 	}
 	defer connSSO.Close()
 
-	gateway := app.NewApp(appLog, config, connSSO)
+	connAgent, err := grpc.NewClient(config.Agent_port, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatal("agent grpc connect", slog.Any("error", err))
+	}
+	defer connAgent.Close()
+
+	gateway := app.NewApp(appLog, config, connSSO, connAgent)
 
 	err = gateway.Run(ctx)
 	if err != nil {

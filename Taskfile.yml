@@ -176,6 +176,7 @@ tasks:
       - go build -o {{.BIN_DIR}}/agent ./agent/cmd
       - go build -o {{.BIN_DIR}}/sso ./sso/cmd
       - go build -o {{.BIN_DIR}}/api ./api/cmd
+      - go build -o {{.BIN_DIR}}/user ./user/cmd
 
   build-api:
     desc: "Сборка только API gateway"
@@ -217,4 +218,5 @@ tasks:
         ./{{.BIN_DIR}}/api &
         ./{{.BIN_DIR}}/sso &
         ./{{.BIN_DIR}}/agent &
+        ./{{.BIN_DIR}}/user &
         wait

@@ -21,6 +21,10 @@ func (p *SmartAPIProvider) GenerateCompletion(
 	ctx context.Context,
 	request domain.ChatRequest,
 ) (domain.ChatResponse, error) {
+	if request.Model == "" {
+		request.Model = p.defaultModel
+	}
+
 	dtoReq := domainReqToDto(request)
 
 	p.log.Debug(

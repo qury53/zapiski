@@ -8,15 +8,17 @@ import (
 )
 
 type SmartAPIProvider struct {
-	client    *http.Client
-	log       *logger.Logger
-	secretKey string
+	client       *http.Client
+	log          *logger.Logger
+	secretKey    string
+	defaultModel string
 }
 
 func NewSmartAPIProvider(config *Config, log *logger.Logger) *SmartAPIProvider {
 	return &SmartAPIProvider{
-		client:    &http.Client{Timeout: 90 * time.Second},
-		log:       log,
-		secretKey: config.SecretKey,
+		client:       &http.Client{Timeout: 90 * time.Second},
+		log:          log,
+		secretKey:    config.SecretKey,
+		defaultModel: config.Model,
 	}
 }
