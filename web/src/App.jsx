@@ -6,6 +6,7 @@ import { useApp } from './context/AppContext.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import ChatPage from './pages/ChatPage.jsx';
+import GoalsPage from './pages/GoalsPage.jsx';
 import LeaderboardPage from './pages/LeaderboardPage.jsx';
 import NotesPage from './pages/NotesPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -14,6 +15,7 @@ import StatsPage from './pages/StatsPage.jsx';
 
 const pages = {
   chat: ChatPage,
+  goals: GoalsPage,
   notes: NotesPage,
   quizzes: QuizzesPage,
   stats: StatsPage,

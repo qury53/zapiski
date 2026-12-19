@@ -7,6 +7,7 @@ import {
   NotebookPen,
   Plus,
   Sparkles,
+  Target,
   Trophy,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
@@ -15,6 +16,7 @@ import { cn, plural } from '../utils/format.js';
 
 const navItems = [
   { id: 'chat', label: 'Чат', icon: MessageSquare },
+  { id: 'goals', label: 'Цели', icon: Target },
   { id: 'notes', label: 'Конспекты', icon: NotebookPen },
   { id: 'quizzes', label: 'Квизы', icon: ListChecks },
   { id: 'stats', label: 'Статистика', icon: BarChart3 },
@@ -22,8 +24,9 @@ const navItems = [
 ];
 
 export default function Sidebar() {
-  const { tab, setTab, createChat, currentUser, stats } = useApp();
+  const { tab, setTab, createChat, currentUser, stats, goals } = useApp();
   const { profile } = useAuth();
+  const activeGoals = goals.filter((goal) => !goal.completed).length;
 
   const handleNewChat = () => {
     createChat('full');
@@ -64,6 +67,9 @@ export default function Sidebar() {
             >
               <Icon size={19} />
               <span>{item.label}</span>
+              {item.id === 'goals' && activeGoals > 0 && (
+                <span className="nav-count">{activeGoals}</span>
+              )}
               {item.id === 'quizzes' && stats.pendingQuizzes > 0 && (
                 <span className="nav-count">{stats.pendingQuizzes}</span>
               )}

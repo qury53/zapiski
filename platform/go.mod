@@ -2,7 +2,10 @@ module github.com/qury53/GC_learn/platform
 
 go 1.26.9
 
-require github.com/golang-jwt/jwt/v5 v5.3.1
+require (
+	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/rabbitmq/amqp091-go v1.17.0
+)
 
 require (
 	github.com/beorn7/perks v1.0.1 // indirect

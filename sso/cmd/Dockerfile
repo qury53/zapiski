@@ -10,13 +10,15 @@ COPY sso/go.mod      sso/go.sum      ./sso/
 COPY agent/go.mod    agent/go.sum    ./agent/
 COPY api/go.mod      api/go.sum      ./api/
 COPY user/go.mod                     ./user/
+COPY goal/go.mod      goal/go.sum     ./goal/
 
 RUN --mount=type=cache,target=/go/pkg/mod \
-    for m in platform shared sso agent api user; do (cd "$m" && go mod download) || exit 1; done
+    for m in platform shared sso agent api user goal; do (cd "$m" && go mod download) || exit 1; done
 
 COPY platform ./platform
 COPY shared   ./shared
 COPY sso      ./sso
+COPY goal     ./goal
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

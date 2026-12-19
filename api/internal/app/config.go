@@ -11,6 +11,7 @@ type Config struct {
 	HTTP_port  string `envconfig:"GATEWAY_API_HTTP_ADDR" required:"true"`
 	SSO_port   string `envconfig:"GATEWAY_SSO_GRPC_ADDR" required:"true"`
 	Agent_port string `envconfig:"AGENT_GRPC_ADDR" required:"true"`
+	Goal_port  string `envconfig:"GOAL_GRPC_ADDR" required:"true"`
 }
 
 func NewConfig() (*Config, error) {

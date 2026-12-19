@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	agentv1 "shared/pkg/proto/agent/v1"
+	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
 	"time"
 
@@ -13,16 +14,19 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	adapters_chat "github.com/qury53/GC_learn/api/internal/adapters/chat"
 	adapters_document "github.com/qury53/GC_learn/api/internal/adapters/document"
+	adapters_goal "github.com/qury53/GC_learn/api/internal/adapters/goal"
 	adapters_notes "github.com/qury53/GC_learn/api/internal/adapters/notes"
 	adapters_quiz "github.com/qury53/GC_learn/api/internal/adapters/quiz"
 	adapters_sso "github.com/qury53/GC_learn/api/internal/adapters/sso"
 	service_chat "github.com/qury53/GC_learn/api/internal/service/chat"
 	service_document "github.com/qury53/GC_learn/api/internal/service/document"
+	service_goal "github.com/qury53/GC_learn/api/internal/service/goal"
 	service_notes "github.com/qury53/GC_learn/api/internal/service/notes"
 	service_quiz "github.com/qury53/GC_learn/api/internal/service/quiz"
 	service_sso "github.com/qury53/GC_learn/api/internal/service/sso"
 	transport_chat "github.com/qury53/GC_learn/api/internal/transport/chat"
 	transport_document "github.com/qury53/GC_learn/api/internal/transport/document"
+	transport_goal "github.com/qury53/GC_learn/api/internal/transport/goal"
 	transport_notes "github.com/qury53/GC_learn/api/internal/transport/notes"
 	transport_quiz "github.com/qury53/GC_learn/api/internal/transport/quiz"
 	transport_sso "github.com/qury53/GC_learn/api/internal/transport/sso"
@@ -36,6 +40,7 @@ type App struct {
 	logger     *logger.Logger
 	ssoConn    *grpc.ClientConn
 	agentConn  *grpc.ClientConn
+	goalConn   *grpc.ClientConn
 }
 
 func NewApp(
@@ -43,6 +48,7 @@ func NewApp(
 	config *Config,
 	ssoConn *grpc.ClientConn,
 	agentConn *grpc.ClientConn,
+	goalConn *grpc.ClientConn,
 ) *App {
 	httpAddr := config.HTTP_port
 
@@ -70,6 +76,11 @@ func NewApp(
 	chatAdapter := adapters_chat.NewChatClient(chatProtoClient, log)
 	chatService := service_chat.NewChatService(chatAdapter, log)
 	chatHandler := transport_chat.NewChatTransport(chatService, log)
+
+	goalProtoClient := goalv1.NewGoalServiceClient(goalConn)
+	goalAdapter := adapters_goal.NewGoalClient(goalProtoClient, log)
+	goalService := service_goal.NewGoalService(goalAdapter, log)
+	goalHandler := transport_goal.NewGoalTransport(goalService, log)
 
 	authConfig := auth.NewConfigMust()
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
@@ -102,6 +113,16 @@ func NewApp(
 			r.Post("/generate", quizHandler.GenerateQuiz)
 			r.Post("/{quiz_id}/attempts", quizHandler.StartAttempt)
 			r.Get("/{quiz_id}", quizHandler.GetQuiz)
+		})
+
+		r.Route("/api/v1/goals", func(r chi.Router) {
+			r.Post("/", goalHandler.CreateGoal)
+			r.Get("/", goalHandler.ListGoals)
+			r.Get("/telegram", goalHandler.GetTelegramChatID)
+			r.Put("/telegram", goalHandler.SetTelegramChatID)
+			r.Get("/{goal_id}", goalHandler.GetGoal)
+			r.Patch("/{goal_id}", goalHandler.UpdateGoal)
+			r.Delete("/{goal_id}", goalHandler.DeleteGoal)
 		})
 
 		r.Route("/api/v1/notes", func(r chi.Router) {
@@ -142,6 +163,7 @@ func NewApp(
 		logger:     log,
 		ssoConn:    ssoConn,
 		agentConn:  agentConn,
+		goalConn:   goalConn,
 	}
 }
 
@@ -168,6 +190,11 @@ func (a *App) Run(ctx context.Context) error {
 		}
 		if err := a.agentConn.Close(); err != nil {
 			a.logger.Error("close agent conn", slog.Any("error", err))
+		}
+		if a.goalConn != nil {
+			if err := a.goalConn.Close(); err != nil {
+				a.logger.Error("close goal conn", slog.Any("error", err))
+			}
 		}
 
 		a.logger.Info("HTTP server stopped")

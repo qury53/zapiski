@@ -10,13 +10,14 @@ COPY sso/go.mod      sso/go.sum      ./sso/
 COPY agent/go.mod    agent/go.sum    ./agent/
 COPY api/go.mod      api/go.sum      ./api/
 COPY user/go.mod                     ./user/
+COPY goal/go.mod      goal/go.sum     ./goal/
 
 
 # Download deps for the modules you actually build (user + its deps).
 # go.work requires all listed modules to be present, so either download all six,
 # or use a filtered workspace (see Option B).
 RUN --mount=type=cache,target=/go/pkg/mod \
-    for m in platform shared sso agent api user; do (cd "$m" && go mod download) || exit 1; done
+    for m in platform shared sso agent api user goal; do (cd "$m" && go mod download) || exit 1; done
 
 # Copy full source of everything the workspace lists.
 COPY platform ./platform
@@ -25,6 +26,7 @@ COPY sso      ./sso
 COPY agent    ./agent
 COPY api      ./api
 COPY user     ./user
+COPY goal     ./goal
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

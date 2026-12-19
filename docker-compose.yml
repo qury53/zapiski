@@ -22,6 +22,29 @@ services:
         condition: service_healthy
     volumes:
       - ./migrations:/migrations
+    command:
+      - "-path"
+      - "/migrations"
+      - "-database"
+      - "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@zapiski-postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      - "up"
+    restart: "no"
+
+  zapiski-rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: zapiski-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-zapiski}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-rabbitpass}
+    ports:
+      - "127.0.0.1:5677:5672"
+      - "127.0.0.1:15677:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   zapiski-redis:
     image: redis:8.10-alpine
@@ -37,10 +60,10 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.50'
+          cpus: "0.50"
           memory: 512M
         reservations:
-          cpus: '0.25'
+          cpus: "0.25"
           memory: 256M
     command: >
       sh -c '
@@ -54,7 +77,7 @@ services:
         redis-server /usr/local/etc/redis/redis.conf --aclfile /usr/local/etc/redis/users.acl
       '
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      test: ["CMD-SHELL", 'redis-cli -a "$${REDIS_PASSWORD}" ping | grep PONG']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -82,6 +105,8 @@ services:
     depends_on:
       zapiski-postgres:
         condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
       zapiski-redis:
         condition: service_healthy
 
@@ -97,6 +122,7 @@ services:
     environment:
       POSTGRES_HOST: zapiski-postgres
       POSTGRES_PORT: 5432
+      REDIS_ADDR: zapiski-redis:6379
       AGENT_GRPC_PORT: 5678
       AGENT_METRICS_PORT: 9092
     ports:
@@ -105,6 +131,10 @@ services:
       - "9092"
     depends_on:
       zapiski-postgres:
+        condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
+      zapiski-redis:
         condition: service_healthy
 
   zapiski-user:
@@ -129,8 +159,65 @@ services:
     depends_on:
       zapiski-postgres:
         condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
       zapiski-redis:
         condition: service_healthy
+
+  zapiski-goal:
+    build:
+      context: .
+      dockerfile: goal/cmd/Dockerfile
+    image: zapiski-goal:local
+    container_name: zapiski-goal
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: zapiski-postgres
+      POSTGRES_PORT: 5432
+      REDIS_ADDR: zapiski-redis:6379
+      GOAL_GRPC_PORT: 50054
+      GOAL_METRICS_PORT: 9095
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
+    ports:
+      - "127.0.0.1:50054:50054"
+    expose:
+      - "9095"
+    depends_on:
+      zapiski-postgres:
+        condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
+      zapiski-redis:
+        condition: service_healthy
+      zapiski-rabbitmq:
+        condition: service_healthy
+
+  zapiski-api:
+    build:
+      context: .
+      dockerfile: api/cmd/Dockerfile
+    image: zapiski-api:local
+    container_name: zapiski-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_API_HTTP_ADDR: ":8080"
+      GATEWAY_SSO_GRPC_ADDR: zapiski-sso:50051
+      GATEWAY_AGENT_GRPC_ADDR: zapiski-agent:5678
+      GATEWAY_GOAL_GRPC_ADDR: zapiski-goal:50054
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      zapiski-sso:
+        condition: service_started
+      zapiski-agent:
+        condition: service_started
+      zapiski-goal:
+        condition: service_started
 
   mailhog:
     image: mailhog/mailhog:v1.0.1
