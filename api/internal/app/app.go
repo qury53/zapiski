@@ -5,6 +5,9 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
@@ -105,6 +108,38 @@ func NewApp(
 			r.Get("/oauth/callback", ssoHandler.HandleOAuthCallback)
 		})
 	})
+
+	webDir := os.Getenv("WEB_DIR")
+	if webDir == "" {
+		for _, candidate := range []string{"./web/dist", "./web", "/app/web"} {
+			if _, err := os.Stat(filepath.Join(candidate, "index.html")); err == nil {
+				webDir = candidate
+				break
+			}
+		}
+	}
+
+	if webDir != "" {
+		fileServer := http.FileServer(http.Dir(webDir))
+		indexFile := filepath.Join(webDir, "index.html")
+
+		r.Handle("/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				http.NotFound(w, r)
+				return
+			}
+
+			assetPath := filepath.Join(webDir, filepath.Clean("/"+r.URL.Path))
+			if info, err := os.Stat(assetPath); err == nil && !info.IsDir() {
+				fileServer.ServeHTTP(w, r)
+				return
+			}
+
+			http.ServeFile(w, r, indexFile)
+		}))
+	} else {
+		log.Warn("web assets not found, frontend will not be served")
+	}
 
 	r.Group(func(r chi.Router) {
 		r.Use(auth.RequireAuth(authValidator))

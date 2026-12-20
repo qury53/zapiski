@@ -27,9 +27,19 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/api ./api/cmd
 
+FROM node:22-bookworm-slim AS web-builder
+
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund --ignore-scripts
+
+COPY web/ ./
+RUN npm run build
+
 FROM gcr.io/distroless/static-debian12:nonroot
 WORKDIR /app
 COPY --from=builder /out/api /app/api
+COPY --from=web-builder /web/dist/ /app/web/
 EXPOSE 8080
 USER nonroot:nonroot
 ENTRYPOINT ["/app/api"]
