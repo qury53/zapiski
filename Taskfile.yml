@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
-version: '3'
+version: "3"
 
 dotenv:
   - .env
 
 env:
-  PROJECT_ROOT: '{{.ROOT_DIR}}'
+  PROJECT_ROOT: "{{.ROOT_DIR}}"
 
 vars:
   APP_NAME: "GC_learn"
@@ -24,11 +24,11 @@ tasks:
       - docker network inspect zapiski-net >/dev/null 2>&1 || docker network create zapiski-net
 
   docker-up-infra:
-    desc: "Поднимает Postgres и Redis и ждёт готовности"
+    desc: "Поднимает Postgres, Redis и RabbitMQ и ждёт готовности"
     deps:
       - docker-net-init
     cmds:
-      - docker compose up -d --wait zapiski-postgres zapiski-redis
+      - docker compose up -d --wait zapiski-postgres zapiski-redis zapiski-rabbitmq
 
   migrate-force-0:
     desc: "Сбрасывает dirty-состояние миграций на версию 0"
@@ -95,7 +95,7 @@ tasks:
   migrate-create:
     desc: "Создаёт новую миграцию: task migrate-create name=create_users"
     vars:
-      NAME: '{{.name}}'
+      NAME: "{{.name}}"
     requires:
       vars:
         - name
@@ -158,7 +158,6 @@ tasks:
 
   generate-proto:
     desc: "Генерирует код из .proto файлов"
-    deps:
     dir: "{{.ROOT_DIR}}/{{.PROTO_DIR}}"
     cmds:
       - "{{.ROOT_DIR}}/{{.BIN_DIR}}/buf generate"
@@ -166,7 +165,7 @@ tasks:
   cleanup-binaries:
     desc: "Чистит бинарники сервисов перед запуском"
     cmds:
-      - rm -f {{.BIN_DIR}}/agent {{.BIN_DIR}}/sso {{.BIN_DIR}}/api
+      - rm -f {{.BIN_DIR}}/agent {{.BIN_DIR}}/sso {{.BIN_DIR}}/api {{.BIN_DIR}}/goal
 
   build:
     desc: "Сборка всех сервисов"
@@ -177,6 +176,7 @@ tasks:
       - go build -o {{.BIN_DIR}}/sso ./sso/cmd
       - go build -o {{.BIN_DIR}}/api ./api/cmd
       - go build -o {{.BIN_DIR}}/user ./user/cmd
+      - go build -o {{.BIN_DIR}}/goal ./goal/cmd
 
   build-api:
     desc: "Сборка только API gateway"
@@ -187,6 +187,11 @@ tasks:
     desc: "Сборка только SSO"
     cmds:
       - go build -o {{.BIN_DIR}}/sso ./sso/cmd
+
+  build-goal:
+    desc: "Сборка только сервиса целей"
+    cmds:
+      - go build -o {{.BIN_DIR}}/goal ./goal/cmd
 
   run-agent:
     desc: "Запуск сервиса агентов (agent)"
@@ -209,8 +214,15 @@ tasks:
     cmds:
       - ./{{.BIN_DIR}}/api
 
+  run-goal:
+    desc: "Запуск сервиса целей"
+    deps:
+      - build
+    cmds:
+      - ./{{.BIN_DIR}}/goal
+
   run:
-    desc: "Запускает собранные сервисы локально (api,sso,agent)"
+    desc: "Запускает собранные сервисы локально (api,sso,agent,user,goal)"
     deps:
       - build
     cmds:
@@ -219,4 +231,5 @@ tasks:
         ./{{.BIN_DIR}}/sso &
         ./{{.BIN_DIR}}/agent &
         ./{{.BIN_DIR}}/user &
+        ./{{.BIN_DIR}}/goal &
         wait

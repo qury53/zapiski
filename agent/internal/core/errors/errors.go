@@ -1,11 +1,16 @@
 package core_errors
 
-import "errors"
+import (
+	"errors"
+
+	platform_errors "github.com/qury53/GC_learn/platform/errors"
+)
 
 var (
-	ErrInvalidArgument     = errors.New("invalid argument")
-	ErrUnauthorized        = errors.New("unauthorized")
-	ErrNotFound            = errors.New("not found")
+	ErrInvalidArgument = platform_errors.ErrInvalidArgument
+	ErrUnauthorized    = platform_errors.ErrUnauthorized
+	ErrNotFound        = platform_errors.ErrNotFound
+
 	ErrAborted             = errors.New("aborted")
 	ErrUnprocessableEntity = errors.New("unprocessable entity")
 	ErrTooMantRequest      = errors.New("too many request")

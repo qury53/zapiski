@@ -21,6 +21,7 @@ import * as notesApi from '../api/notes.js';
 import * as documentsApi from '../api/documents.js';
 import * as quizzesApi from '../api/quizzes.js';
 import * as chatsApi from '../api/chats.js';
+import * as goalsApi from '../api/goals.js';
 import { apiErrorMessage } from '../api/client.js';
 import { useAuth } from './AuthContext.jsx';
 import { makeTitle, uid } from '../utils/format.js';
@@ -76,6 +77,8 @@ export function AppProvider({ children }) {
   const [tab, setTab] = useState('chat');
   const [chats, setChats] = useState(initialChats);
   const [notes, setNotes] = useState(initialNotes);
+  const [goals, setGoals] = useState([]);
+  const [telegramChatId, setTelegramChatId] = useState(null);
   const [quizzes, setQuizzes] = useState(initialQuizzes);
   const [documents, setDocuments] = useState(initialDocuments);
   const [attempts, setAttempts] = useState(initialAttempts);
@@ -133,6 +136,8 @@ export function AppProvider({ children }) {
     if (!accessToken) {
       setChats(initialChats);
       setNotes(initialNotes);
+      setGoals([]);
+      setTelegramChatId(null);
       setQuizzes(initialQuizzes);
       setDocuments(initialDocuments);
       setAttempts(initialAttempts);
@@ -145,14 +150,23 @@ export function AppProvider({ children }) {
 
     async function load() {
       const subjects = readNoteSubjects();
-      const [notesResult, attemptsResult, chatsResult, docsResult, quizzesResult] =
-        await Promise.allSettled([
-          notesApi.listNotes(accessToken),
-          quizzesApi.listAttempts(accessToken),
-          loadChats(accessToken),
-          loadDocuments(accessToken),
-          loadQuizzes(accessToken),
-        ]);
+      const [
+        notesResult,
+        attemptsResult,
+        chatsResult,
+        docsResult,
+        quizzesResult,
+        goalsResult,
+        telegramResult,
+      ] = await Promise.allSettled([
+        notesApi.listNotes(accessToken),
+        quizzesApi.listAttempts(accessToken),
+        loadChats(accessToken),
+        loadDocuments(accessToken),
+        loadQuizzes(accessToken),
+        goalsApi.listGoals(accessToken),
+        goalsApi.getTelegramChatId(accessToken),
+      ]);
 
       if (cancelled) return;
 
@@ -164,6 +178,12 @@ export function AppProvider({ children }) {
       }
       if (docsResult.status === 'fulfilled') {
         setDocuments(docsResult.value);
+      }
+      if (goalsResult.status === 'fulfilled') {
+        setGoals(goalsResult.value);
+      }
+      if (telegramResult.status === 'fulfilled') {
+        setTelegramChatId(telegramResult.value);
       }
 
       const loadedQuizzes = quizzesResult.status === 'fulfilled' ? quizzesResult.value : [];
@@ -416,6 +436,91 @@ export function AppProvider({ children }) {
       }
     },
     [accessToken, fail, notes, notify],
+  );
+
+  const createGoal = useCallback(
+    async ({ title, description, reminder, remindAt }) => {
+      if (!accessToken) return null;
+      const payload = {
+        title: title.trim(),
+        reminder: Boolean(reminder),
+      };
+      const cleanDescription = description?.trim();
+      if (cleanDescription) payload.description = cleanDescription;
+      if (reminder && remindAt) payload.remind_at = remindAt;
+
+      try {
+        const saved = await goalsApi.createGoal(accessToken, payload);
+        setGoals((current) => [...current, saved]);
+        notify('Цель создана');
+        return saved;
+      } catch (error) {
+        fail(error, 'Не удалось создать цель');
+        return null;
+      }
+    },
+    [accessToken, fail, notify],
+  );
+
+  const updateGoal = useCallback(
+    async (id, changes, successMessage = 'Цель обновлена') => {
+      if (!accessToken) return null;
+
+      const payload = {};
+      if ('title' in changes) payload.title = changes.title.trim();
+      if ('description' in changes) {
+        payload.description = (changes.description || '').trim();
+      }
+      if ('completed' in changes) payload.completed = Boolean(changes.completed);
+      if ('reminder' in changes) payload.reminder = Boolean(changes.reminder);
+      if ('remindAt' in changes && changes.remindAt) {
+        payload.remind_at = changes.remindAt;
+      }
+
+      try {
+        const saved = await goalsApi.updateGoal(accessToken, id, payload);
+        setGoals((current) => current.map((goal) => (goal.id === id ? saved : goal)));
+        notify(successMessage);
+        return saved;
+      } catch (error) {
+        fail(error, 'Не удалось обновить цель');
+        return null;
+      }
+    },
+    [accessToken, fail, notify],
+  );
+
+  const deleteGoal = useCallback(
+    async (id) => {
+      if (!accessToken) return;
+      try {
+        await goalsApi.deleteGoal(accessToken, id);
+        setGoals((current) => current.filter((goal) => goal.id !== id));
+        notify('Цель удалена', 'info');
+      } catch (error) {
+        fail(error, 'Не удалось удалить цель');
+      }
+    },
+    [accessToken, fail, notify],
+  );
+
+  const saveTelegramChatId = useCallback(
+    async (chatId) => {
+      if (!accessToken) return null;
+      try {
+        const saved = await goalsApi.setTelegramChatId(accessToken, chatId);
+        setTelegramChatId(saved);
+        notify(
+          saved ? 'Telegram для напоминаний подключён' : 'Telegram для напоминаний отключён',
+          saved ? 'success' : 'info',
+        );
+        return saved;
+      } catch (error) {
+        fail(error, 'Не удалось сохранить Telegram chat ID');
+        return null;
+      }
+    },
+    [accessToken, fail, notify],
   );
 
   const startQuizFromNote = useCallback((note) => {
@@ -694,6 +799,8 @@ export function AppProvider({ children }) {
       tab,
       chats,
       notes,
+      goals,
+      telegramChatId,
       quizzes,
       documents,
       attempts,
@@ -716,6 +823,10 @@ export function AppProvider({ children }) {
       createNote,
       updateNote,
       deleteNote,
+      createGoal,
+      updateGoal,
+      deleteGoal,
+      saveTelegramChatId,
       startQuizFromNote,
       startQuizFromDocument,
       clearQuizPreset,
@@ -744,10 +855,13 @@ export function AppProvider({ children }) {
       documents,
       leaderboard,
       notes,
+      goals,
+      telegramChatId,
       notify,
       quizPreset,
       quizzes,
       saveMessageAsNote,
+      saveTelegramChatId,
       sendMessage,
       startQuizAttempt,
       startQuizFromDocument,
@@ -760,6 +874,9 @@ export function AppProvider({ children }) {
       toggleTheme,
       typingChatId,
       updateNote,
+      updateGoal,
+      deleteGoal,
+      createGoal,
       uploadDocument,
     ],
   );

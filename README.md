@@ -39,24 +39,37 @@ REDIS_ADDR=localhost:6379
 SSO_GRPC_PORT=50051
 AGENT_GRPC_PORT=5678
 USER_GRPC_PORT=50053
+GOAL_GRPC_PORT=50054
 
 GATEWAY_HOST=0.0.0.0
 GATEWAY_API_HTTP_ADDR=:8080
 GATEWAY_SSO_GRPC_ADDR=127.0.0.1:50051
 GATEWAY_AGENT_GRPC_ADDR=127.0.0.1:5678
+GATEWAY_GOAL_GRPC_ADDR=127.0.0.1:50054
+
+# Для локального Redis и RabbitMQ из Docker
+REDIS_ADDR=localhost:6379
+RABBITMQ_URL=amqp://zapiski:rabbitpass@localhost:5672/
+TELEGRAM_BOT_TOKEN=<токен вашего Telegram-бота>
 ```
 
 `REDIS_PASSWORD` — это пароль пользователя `REDIS_USER`, а не пароль
 пользователя `default`.
 
+Напоминания в Telegram работают, когда одновременно заданы:
+`RABBITMQ_URL`, `TELEGRAM_BOT_TOKEN` и Telegram chat ID пользователя. Chat ID
+можно сохранить прямо в интерфейсе на странице «Цели». Если RabbitMQ или
+токен не настроены, сервис целей продолжает работать, а напоминания
+отключаются с предупреждением в логах.
+
 ## Вариант 1: инфраструктура в Docker
 
 ```bash
-task docker-up-infra   # PostgreSQL + Redis
+task docker-up-infra   # PostgreSQL + Redis + RabbitMQ
 task migrate-up        # миграции
 
-# SSO, agent, user, mailhog
-docker compose up -d --build zapiski-sso zapiski-agent zapiski-user
+# SSO, agent, user, goal (и RabbitMQ)
+docker compose up -d --build zapiski-sso zapiski-agent zapiski-user zapiski-goal
 
 # API gateway в compose не входит — запускаем локально
 task run-api
@@ -84,7 +97,7 @@ done
 
 ```bash
 task build
-task run   # api, sso, agent, user
+task run   # api, sso, agent, user, goal
 ```
 
 `task run` передаёт переменные из `.env` всем процессам. Бинарники тоже
@@ -95,6 +108,7 @@ task run   # api, sso, agent, user
 ./bin/sso
 ./bin/agent
 ./bin/user
+./bin/goal
 ```
 
 ## Фронтенд
@@ -116,9 +130,11 @@ npm run dev
 | SSO | 50051 |
 | Agent | 5678 |
 | User | 50053 |
+| Goal | 50054 |
 | Web (Vite) | 5173 |
 | PostgreSQL | 5432 |
 | Redis | 6379 |
+| RabbitMQ | 5672 / 15672 |
 
 ## Проверка
 

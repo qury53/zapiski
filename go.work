@@ -1,10 +1,12 @@
 go 1.26.9
 
 use (
-    ./platform
-    ./agent
-    ./shared
-    ./sso
+	./platform
+	./agent
+	./shared
+	./sso
 	./api
-    ./user
+	./user
+	./goal
 )
+

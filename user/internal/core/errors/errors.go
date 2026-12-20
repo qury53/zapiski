@@ -1,8 +1,10 @@
 package core_errors
 
-import "errors"
+import (
+	platform_errors "github.com/qury53/GC_learn/platform/errors"
+)
 
 var (
-	ErrNotFound        = errors.New("not found")
-	ErrInvalidArgument = errors.New("invalid argument")
+	ErrNotFound        = platform_errors.ErrNotFound
+	ErrInvalidArgument = platform_errors.ErrInvalidArgument
 )
