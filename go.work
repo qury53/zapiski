@@ -8,5 +8,5 @@ use (
 	./api
 	./user
 	./goal
+	./bot
 )
-

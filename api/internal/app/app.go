@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
