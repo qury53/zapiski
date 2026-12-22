@@ -38,5 +38,5 @@ func (s *AuthService) Login(
 		)
 	}
 
-	return s.issueSession(ctx, user.ID, userAgent, ipAddr)
+	return s.issueSession(ctx, user, userAgent, ipAddr)
 }

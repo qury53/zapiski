@@ -108,7 +108,7 @@ func (s *AuthService) Refresh(
 
 	// 6. Access выпускаем после успешной ротации: если Rotate упал,
 	//    клиент не получит рабочую пару, а сессия останется прежней.
-	accessToken, err := s.GenerateAccessToken(session.UserID)
+	accessToken, err := s.GenerateAccessToken(session.UserID, "", "")
 	if err != nil {
 		return "", "", fmt.Errorf("service: generate access token: %w", err)
 	}

@@ -54,30 +54,6 @@ func extractRefreshFromCookie(ctx context.Context) string {
 	return ""
 }
 
-func extractCodeVerifierFromCookie(ctx context.Context) string {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return ""
-	}
-
-	var rawCookies []string
-	rawCookies = append(rawCookies, md.Get("cookie")...)
-
-	if len(rawCookies) == 0 {
-		return ""
-	}
-
-	req := &http.Request{Header: http.Header{}}
-	for _, line := range rawCookies {
-		req.Header.Add("Cookie", strings.TrimSpace(line))
-	}
-
-	if cookie, err := req.Cookie("code_verifier"); err == nil {
-		return cookie.Value
-	}
-	return ""
-}
-
 type TokenPair struct {
 	AccessToken  string `json:"access_token"`
 	RefreshToken string `json:"refresh_token"`

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   authErrorMessage,
+  oauthErrorMessage,
   registerRequest,
   verifyEmailErrorMessage,
   verifyEmailRequest,
@@ -52,6 +53,29 @@ const modeCopy = {
   },
 };
 
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M21.6 12.23c0-.71-.06-1.4-.18-2.06H12v3.9h5.38a4.6 4.6 0 0 1-2 3.02v2.52h3.24c1.9-1.75 2.98-4.33 2.98-7.38Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 22c2.7 0 4.97-.9 6.62-2.42l-3.24-2.52c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.6-4.12H3.06v2.6A10 10 0 0 0 12 22Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.06a10 10 0 0 0 0 9l3.34-2.6Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 6c1.47 0 2.79.5 3.83 1.5l2.86-2.86A9.64 9.64 0 0 0 12 2a10 10 0 0 0-8.94 5.5L6.4 10.1C7.2 7.74 9.4 6 12 6Z"
+      />
+    </svg>
+  );
+}
+
 function validateForm(mode, form) {
   const username = form.username.trim();
   const password = form.password;
@@ -80,7 +104,7 @@ function validateForm(mode, form) {
 }
 
 export default function AuthPage() {
-  const { login } = useAuth();
+  const { login, startOAuth, oauthError, clearOAuthError } = useAuth();
   const { theme, toggleTheme } = useApp();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState(emptyForm);
@@ -90,10 +114,13 @@ export default function AuthPage() {
   const [pendingPassword, setPendingPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   const copy = modeCopy[mode];
+  const formBusy = busy || oauthBusy;
+  const displayedError = error || oauthError;
 
   const updateField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -104,11 +131,29 @@ export default function AuthPage() {
     setError('');
     setNotice('');
     setCode('');
+    clearOAuthError();
     setForm((current) => ({
       ...current,
       password: '',
       confirm: '',
     }));
+  };
+
+  const handleGoogleLogin = async () => {
+    if (formBusy) return;
+
+    setOauthBusy(true);
+    setError('');
+    setNotice('');
+    clearOAuthError();
+
+    try {
+      await startOAuth('google');
+    } catch (requestError) {
+      setError(oauthErrorMessage(requestError));
+    } finally {
+      setOauthBusy(false);
+    }
   };
 
   const handleLogin = async () => {
@@ -182,7 +227,7 @@ export default function AuthPage() {
   const handleVerify = async (event) => {
     event.preventDefault();
 
-    if (busy) return;
+    if (formBusy) return;
 
     if (!/^\d{6}$/.test(code.trim())) {
       setError('Введите шестизначный код из письма.');
@@ -229,7 +274,7 @@ export default function AuthPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (busy) return;
+    if (formBusy) return;
 
     if (mode === 'verify') {
       handleVerify(event);
@@ -351,10 +396,10 @@ export default function AuthPage() {
             <p>{copy.subtitle}</p>
           </div>
 
-          {error && (
+          {displayedError && (
             <div className="auth-alert auth-alert-error" role="alert">
               <AlertCircle size={18} />
-              <span>{error}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 
@@ -363,6 +408,29 @@ export default function AuthPage() {
               <CheckCircle2 size={18} />
               <span>{notice}</span>
             </div>
+          )}
+
+          {mode !== 'verify' && (
+            <>
+              <button
+                type="button"
+                className="btn auth-oauth-btn"
+                onClick={handleGoogleLogin}
+                disabled={formBusy}
+              >
+                {oauthBusy ? (
+                  <Loader2 size={18} className="spin" />
+                ) : (
+                  <span className="auth-oauth-icon">
+                    <GoogleIcon />
+                  </span>
+                )}
+                {oauthBusy ? 'Перенаправляем…' : 'Продолжить с Google'}
+              </button>
+              <div className="auth-divider">
+                <span>или</span>
+              </div>
+            </>
           )}
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
@@ -502,7 +570,7 @@ export default function AuthPage() {
             <button
               type="submit"
               className="btn btn-primary btn-lg auth-submit"
-              disabled={busy}
+              disabled={formBusy}
             >
               {busy ? (
                 <>

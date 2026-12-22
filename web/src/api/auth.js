@@ -72,6 +72,18 @@ export function logoutRequest() {
   return request('/logout', { method: 'POST' });
 }
 
+export function oauthConnectRequest(payload) {
+  return request('/oauth/connect', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export function oauthCallbackRequest({ provider, code, state }) {
+  const query = new URLSearchParams({ provider, code, state });
+  return request(`/oauth/callback?${query.toString()}`, { method: 'GET' });
+}
+
 export function authErrorMessage(error) {
   if (!error) return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
 
@@ -102,4 +114,23 @@ export function verifyEmailErrorMessage(error) {
     return 'Неверный или устаревший код подтверждения.';
   }
   return authErrorMessage(error);
+}
+
+export function oauthErrorMessage(error) {
+  if (!error?.status) {
+    if (error?.name === 'TypeError') {
+      return 'Не удалось связаться с сервером. Проверьте подключение и попробуйте снова.';
+    }
+    return error?.message || 'Не удалось войти через Google. Попробуйте ещё раз.';
+  }
+  if (error.status === 400 || error.status === 401 || error.status === 403) {
+    return 'Не удалось войти через Google. Попробуйте ещё раз.';
+  }
+  if (error.status === 429) {
+    return 'Слишком много попыток входа. Подождите немного и попробуйте снова.';
+  }
+  if (error.status >= 500) {
+    return 'Сервис авторизации временно недоступен. Попробуйте позже.';
+  }
+  return error.message || 'Не удалось войти через Google. Попробуйте ещё раз.';
 }

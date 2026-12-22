@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BadgeCheck,
   CalendarClock,
@@ -6,12 +6,12 @@ import {
   Loader2,
   Lock,
   LogOut,
-  Mail,
   Save,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
+import { apiErrorMessage } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { formatDateTime, plural } from '../utils/format.js';
@@ -26,22 +26,60 @@ const statusMeta = {
 };
 
 export default function ProfilePage() {
-  const { profile, logout } = useAuth();
-  const { currentUser } = useApp();
+  const { profile, logout, refreshProfile, updateProfile } = useAuth();
+  const { currentUser, notify } = useApp();
   const [displayName, setDisplayName] = useState(profile?.username ?? '');
-  const [email, setEmail] = useState(profile?.email ?? '');
   const [passwords, setPasswords] = useState({
     current: '',
     next: '',
     confirm: '',
   });
+  const [savingProfile, setSavingProfile] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const initials = (profile?.username || 'П').slice(0, 1).toUpperCase();
   const status = statusMeta[profile?.status] ?? statusMeta.AUTH_STATUS_ACTIVE;
+  const trimmedName = displayName.trim();
+  const profileChanged = trimmedName !== (profile?.username ?? '').trim();
+
+  useEffect(() => {
+    setDisplayName(profile?.username ?? '');
+  }, [profile?.username]);
+
+  useEffect(() => {
+    refreshProfile().catch(() => {
+      // Keep the cached profile if the user service is temporarily unavailable.
+    });
+  }, [refreshProfile]);
 
   const updatePassword = (field) => (event) => {
     setPasswords((current) => ({ ...current, [field]: event.target.value }));
+  };
+
+  const handleSaveProfile = async (event) => {
+    event.preventDefault();
+
+    if (!trimmedName) {
+      notify('Введите отображаемое имя', 'error');
+      return;
+    }
+
+    if ([...trimmedName].length < 3 || [...trimmedName].length > 32) {
+      notify('Логин должен содержать от 3 до 32 символов', 'error');
+      return;
+    }
+
+    setSavingProfile(true);
+
+    try {
+      await updateProfile(trimmedName);
+      setDisplayName(trimmedName);
+      notify('Имя профиля обновлено');
+    } catch (error) {
+      notify(apiErrorMessage(error), 'error');
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -61,8 +99,8 @@ export default function ProfilePage() {
           <span className="section-label">Аккаунт</span>
           <h2>Профиль</h2>
           <p>
-            Управляйте данными аккаунта и сессией. Редактирование имени и пароля
-            появится сразу после добавления соответствующих методов в API.
+            Управляйте данными аккаунта и сессией. Смена пароля появится
+            после добавления соответствующего метода в API.
           </p>
         </div>
         <div className="heading-chip">
@@ -129,12 +167,11 @@ export default function ProfilePage() {
           <div className="panel-head">
             <div>
               <span className="section-label">Личные данные</span>
-              <h3>Имя и email</h3>
+              <h3>Отображаемое имя</h3>
             </div>
-            <Badge variant="yellow">Скоро</Badge>
           </div>
 
-          <div className="form">
+          <form className="form" onSubmit={handleSaveProfile}>
             <label className="field">
               <span>Отображаемое имя</span>
               <span className="profile-input-wrap">
@@ -145,41 +182,33 @@ export default function ProfilePage() {
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                   placeholder="Как к вам обращаться"
-                />
-              </span>
-            </label>
-
-            <label className="field">
-              <span>Email</span>
-              <span className="profile-input-wrap">
-                <Mail size={17} className="profile-input-icon" />
-                <input
-                  className="input"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
+                  minLength={3}
+                  maxLength={32}
                 />
               </span>
             </label>
 
             <p className="profile-note">
-              Изменение имени и email станет доступно после появления
-              соответствующего метода в user/sso API.
+              Логин должен содержать от 3 до 32 символов. Имя отображается в
+              профиле и боковом меню. Email используется для входа и пока не
+              изменяется.
             </p>
 
             <div className="profile-actions">
               <button
-                type="button"
+                type="submit"
                 className="btn btn-primary"
-                disabled
-                title="API пока не поддерживает изменение профиля"
+                disabled={savingProfile || !trimmedName || !profileChanged}
               >
-                <Save size={17} />
-                Сохранить
+                {savingProfile ? (
+                  <Loader2 size={17} className="spin" />
+                ) : (
+                  <Save size={17} />
+                )}
+                {savingProfile ? 'Сохраняем…' : 'Сохранить'}
               </button>
             </div>
-          </div>
+          </form>
         </section>
 
         <section className="card profile-section">

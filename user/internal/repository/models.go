@@ -8,6 +8,7 @@ import (
 
 const userColumns = `
 	id,
+	version,
 	username,
 	email,
 	state,
@@ -16,6 +17,7 @@ const userColumns = `
 
 type UserProfileModel struct {
 	ID        int64     `db:"id"`
+	Version   int64     `db:"version"`
 	Username  string    `db:"username"`
 	Email     string    `db:"email"`
 	State     string    `db:"state"`
@@ -25,6 +27,7 @@ type UserProfileModel struct {
 func modelToDomain(model UserProfileModel) domain.UserProfile {
 	return domain.UserProfile{
 		ID:        model.ID,
+		Version:   model.Version,
 		Username:  model.Username,
 		Email:     model.Email,
 		State:     mapDBVerificationStatusToDomain(model.State),

@@ -211,7 +211,7 @@ func (s *AuthService) ExchangeCallback(
 		}
 	}
 
-	return s.issueSession(ctx, user.ID, userAgent, ipAddr)
+	return s.issueSession(ctx, user, userAgent, ipAddr)
 }
 
 // issueSession создает refresh-сессию и выпускает пару локальных токенов.
@@ -220,20 +220,20 @@ func (s *AuthService) ExchangeCallback(
 // Returns: access token, refresh token, user ID, error
 func (s *AuthService) issueSession(
 	ctx context.Context,
-	userID int64,
+	user domain.User,
 	userAgent *string,
 	ipAddr *netip.Addr,
 ) (string, string, int64, error) {
 	jti := uuid.NewString()
 	now := time.Now()
 
-	refreshToken, err := s.GenerateRefreshToken(userID, jti)
+	refreshToken, err := s.GenerateRefreshToken(user.ID, jti)
 	if err != nil {
 		return "", "", 0, fmt.Errorf("service: generate refresh token: %w", err)
 	}
 
 	session := domain.NewSessionUninitialized(
-		userID,
+		user.ID,
 		jti,
 		s.encryptor.HashToken(refreshToken),
 		userAgent,
@@ -246,12 +246,12 @@ func (s *AuthService) issueSession(
 		return "", "", 0, fmt.Errorf("service: create session: %w", err)
 	}
 
-	accessToken, err := s.GenerateAccessToken(userID)
+	accessToken, err := s.GenerateAccessToken(user.ID, user.Username, user.Email)
 	if err != nil {
 		return "", "", 0, fmt.Errorf("service: generate access token: %w", err)
 	}
 
-	return accessToken, refreshToken, userID, nil
+	return accessToken, refreshToken, user.ID, nil
 }
 
 // validateRedirectURI проверяет, что redirect_uri — абсолютный https URL

@@ -19,6 +19,8 @@ const (
 type Claims struct {
 	UserID    int64  `json:"user_id"`
 	TokenType string `json:"typ"`
+	Username  string `json:"username,omitempty"`
+	Email     string `json:"email,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -34,10 +36,12 @@ func (s *AuthService) GetRefreshTokenTTL() time.Duration {
 //
 // Returns: string, error
 
-func (s *AuthService) GenerateAccessToken(userID int64) (string, error) {
+func (s *AuthService) GenerateAccessToken(userID int64, username string, email string) (string, error) {
 	claims := Claims{
 		UserID:    userID,
 		TokenType: TokenTypeAccess,
+		Username:  username,
+		Email:     email,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(s.AccessTokenTTL)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

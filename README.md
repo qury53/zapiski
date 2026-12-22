@@ -46,6 +46,7 @@ GATEWAY_API_HTTP_ADDR=:8080
 GATEWAY_SSO_GRPC_ADDR=127.0.0.1:50051
 GATEWAY_AGENT_GRPC_ADDR=127.0.0.1:5678
 GATEWAY_GOAL_GRPC_ADDR=127.0.0.1:50054
+GATEWAY_USER_GRPC_ADDR=127.0.0.1:50053
 
 # Для локального Redis и RabbitMQ из Docker
 REDIS_ADDR=localhost:6379
@@ -121,6 +122,23 @@ npm run dev
 
 Откройте http://localhost:5173. Vite проксирует `/api` на
 `http://localhost:8080`.
+
+## Вход через Google (OAuth)
+
+На странице входа доступна кнопка «Продолжить с Google». Фронтенд
+использует PKCE и возвращается на маршрут `/auth/oauth/callback`.
+
+Чтобы OAuth работал:
+
+- `OAUTH_GOOGLE_CLIENT_ID` и `OAUTH_GOOGLE_CLIENT_SECRET` должны быть
+  заполнены ключами Google OAuth-клиента;
+- `OAUTH_GOOGLE_REDIRECT_URI` должен указывать на
+  `<origin>/auth/oauth/callback` и быть добавлен в Google Cloud Console
+  в список Authorized redirect URIs (для Vite dev это
+  `http://localhost:5173/auth/oauth/callback`, для сборки на API —
+  `http://localhost:8080/auth/oauth/callback`);
+- `AUTH_OAUTH_ALLOWED_REDIRECT_URIS` должен содержать тот же адрес
+  (несколько адресов можно перечислить через запятую).
 
 ## Порты
 

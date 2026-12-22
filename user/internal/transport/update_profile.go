@@ -28,7 +28,6 @@ func (t *UserTransport) UpdateProfile(
 
 	return ToUpdateResponse(&user), nil
 }
-
 func toPatch(req *userv1.UpdateProfileRequest) domain.UserPatch {
 	return domain.UserPatch{
 		Username: types.ToNullableFromPtr(req.Username),
