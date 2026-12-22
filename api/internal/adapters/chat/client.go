@@ -2,7 +2,10 @@ package chat
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
+	"strings"
 	"time"
 
 	agentv1 "shared/pkg/proto/agent/v1"
@@ -69,9 +72,15 @@ func (c *ChatClient) ChatCompletion(
 	ctx context.Context,
 	chatID int64,
 	req ports.ChatCompletionRequest,
+	onChunk func(ports.ChatCompletionChunk) error,
 ) (ports.ChatCompletionResponse, error) {
-	response, err := c.client.ChatCompletion(ctx, &agentv1.ChatRequest{
-		Model: req.Model,
+	protoModel, err := chatModelToProto(req.Model)
+	if err != nil {
+		return ports.ChatCompletionResponse{}, fmt.Errorf("chat completion: %w", err)
+	}
+
+	stream, err := c.client.ChatCompletion(ctx, &agentv1.ChatRequest{
+		Model: protoModel,
 		Messages: []*agentv1.Message{
 			{
 				Role:    agentv1.Role_ROLE_USER,
@@ -86,14 +95,44 @@ func (c *ChatClient) ChatCompletion(
 		return ports.ChatCompletionResponse{}, fmt.Errorf("chat completion: %w", err)
 	}
 
-	createdAt := time.Now()
-	if response.GetCreatedAt() != nil {
-		createdAt = response.GetCreatedAt().AsTime()
+	var (
+		content   strings.Builder
+		model     = strings.TrimSpace(req.Model)
+		createdAt = time.Now()
+	)
+
+	for {
+		chunk, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return ports.ChatCompletionResponse{}, fmt.Errorf("chat completion stream: %w", err)
+		}
+
+		if mapped := chatModelFromProto(chunk.GetModel()); mapped != "" {
+			model = mapped
+		}
+		if chunk.GetCreatedAt() != nil {
+			createdAt = chunk.GetCreatedAt().AsTime()
+		}
+
+		delta := chunk.GetContent()
+		if delta == "" {
+			continue
+		}
+
+		content.WriteString(delta)
+		if onChunk != nil {
+			if err := onChunk(ports.ChatCompletionChunk{Content: delta}); err != nil {
+				return ports.ChatCompletionResponse{}, err
+			}
+		}
 	}
 
 	return ports.ChatCompletionResponse{
-		Content:   response.GetContent(),
-		Model:     response.GetModel(),
+		Content:   content.String(),
+		Model:     model,
 		CreatedAt: createdAt,
 	}, nil
 }

@@ -18,8 +18,59 @@ func (s *AgentService) GenerateCompletion(
 	ctx context.Context,
 	request domain.ChatRequest,
 ) (domain.ChatResponse, error) {
+	request, newMessages, err := s.prepareChatRequest(ctx, request)
+	if err != nil {
+		return domain.ChatResponse{}, err
+	}
+
+	resp, err := s.aiProvider.GenerateCompletion(ctx, request)
+	if err != nil {
+		return domain.ChatResponse{}, err
+	}
+
+	s.saveChatMessages(ctx, *request.ChatID, newMessages, resp.Content)
+
+	return resp, nil
+}
+
+func (s *AgentService) GenerateCompletionStream(
+	ctx context.Context,
+	request domain.ChatRequest,
+	onChunk func(domain.ChatStreamChunk) error,
+) (domain.ChatResponse, error) {
+	request, newMessages, err := s.prepareChatRequest(ctx, request)
+	if err != nil {
+		return domain.ChatResponse{}, err
+	}
+
+	resp, err := s.aiProvider.StreamCompletion(
+		ctx,
+		request,
+		func(delta string) error {
+			if onChunk == nil {
+				return nil
+			}
+			return onChunk(domain.ChatStreamChunk{Content: delta})
+		},
+	)
+	if err != nil {
+		return domain.ChatResponse{}, err
+	}
+
+	s.saveChatMessages(ctx, *request.ChatID, newMessages, resp.Content)
+
+	return resp, nil
+}
+
+// prepareChatRequest валидирует запрос, находит или создаёт чат, подмешивает
+// историю и системный промпт. Возвращает готовый запрос и новые сообщения
+// пользователя (без истории), чтобы потом сохранить их в БД.
+func (s *AgentService) prepareChatRequest(
+	ctx context.Context,
+	request domain.ChatRequest,
+) (domain.ChatRequest, []domain.Message, error) {
 	if request.UserID <= 0 {
-		return domain.ChatResponse{}, fmt.Errorf(
+		return domain.ChatRequest{}, nil, fmt.Errorf(
 			"GenerateCompletion service: userID has to be positive: %w",
 			core_errors.ErrInvalidArgument,
 		)
@@ -28,7 +79,7 @@ func (s *AgentService) GenerateCompletion(
 	// Роли system/assistant от клиента подменяют системный промпт и историю.
 	for _, m := range request.Messages {
 		if m.Role != domain.RoleUser {
-			return domain.ChatResponse{}, fmt.Errorf(
+			return domain.ChatRequest{}, nil, fmt.Errorf(
 				"GenerateCompletion service: only user messages are allowed: %w",
 				core_errors.ErrInvalidArgument,
 			)
@@ -53,7 +104,7 @@ func (s *AgentService) GenerateCompletion(
 				slog.Any("error", err),
 			)
 
-			return domain.ChatResponse{}, fmt.Errorf(
+			return domain.ChatRequest{}, nil, fmt.Errorf(
 				"GenerateCompletion service: failed to create chat: %w",
 				err,
 			)
@@ -69,7 +120,7 @@ func (s *AgentService) GenerateCompletion(
 				slog.Any("error", err),
 			)
 
-			return domain.ChatResponse{}, fmt.Errorf(
+			return domain.ChatRequest{}, nil, fmt.Errorf(
 				"GenerateCompletion service: failed to get chat: %w",
 				err,
 			)
@@ -77,7 +128,7 @@ func (s *AgentService) GenerateCompletion(
 
 		// Чужой чат неотличим от отсутствующего.
 		if chat.UserID != request.UserID {
-			return domain.ChatResponse{}, fmt.Errorf(
+			return domain.ChatRequest{}, nil, fmt.Errorf(
 				"GenerateCompletion service: chat not found: %w",
 				core_errors.ErrNotFound,
 			)
@@ -100,7 +151,7 @@ func (s *AgentService) GenerateCompletion(
 			slog.Any("error", err),
 		)
 
-		return domain.ChatResponse{}, fmt.Errorf("generate completion: %w", err)
+		return domain.ChatRequest{}, nil, fmt.Errorf("generate completion: %w", err)
 	}
 
 	// Новые сообщения запоминаем до склейки с историей: в склейке к ним
@@ -109,10 +160,16 @@ func (s *AgentService) GenerateCompletion(
 
 	messages := make([]domain.Message, 0, len(msgContext)+len(newMessages)+1)
 
-	if request.ChatMode == domain.ModeSupport {
+	switch request.ChatMode {
+	case domain.ModeSupport:
 		messages = append(messages, domain.Message{
 			Role:    domain.RoleSystem,
 			Content: supportSystemPrompt,
+		})
+	case domain.ModeFull:
+		messages = append(messages, domain.Message{
+			Role:    domain.RoleSystem,
+			Content: fullSystemPrompt,
 		})
 	}
 
@@ -120,15 +177,20 @@ func (s *AgentService) GenerateCompletion(
 	messages = append(messages, newMessages...)
 
 	request.Messages = messages
-	resp, err := s.aiProvider.GenerateCompletion(ctx, request)
-	if err != nil {
-		return domain.ChatResponse{}, err
-	}
 
+	return request, newMessages, nil
+}
+
+func (s *AgentService) saveChatMessages(
+	ctx context.Context,
+	chatID int,
+	newMessages []domain.Message,
+	assistantContent string,
+) {
 	for _, m := range newMessages {
 		if m.Role == domain.RoleUser {
 			if _, err := s.messageRepository.Create(ctx, domain.Message{
-				ChatID:  *request.ChatID,
+				ChatID:  chatID,
 				Role:    m.Role,
 				Content: m.Content,
 			}); err != nil {
@@ -138,12 +200,10 @@ func (s *AgentService) GenerateCompletion(
 	}
 
 	if _, err := s.messageRepository.Create(ctx, domain.Message{
-		ChatID:  *request.ChatID,
+		ChatID:  chatID,
 		Role:    domain.RoleAssistant,
-		Content: resp.Content,
+		Content: assistantContent,
 	}); err != nil {
 		s.log.Error("failed to save assistant message", slog.Any("error", err))
 	}
-
-	return resp, nil
 }

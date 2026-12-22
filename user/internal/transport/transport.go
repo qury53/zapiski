@@ -30,6 +30,12 @@ type UserService interface {
 		ctx context.Context,
 		period domain.StatisticsPeriod,
 	) (domain.Statistics, error)
+
+	UpdateProfile(
+		ctx context.Context,
+		userID int64,
+		patch domain.UserPatch,
+	) (domain.UserProfile, error)
 }
 
 func NewUserTransport(log *logger.Logger, service UserService) *UserTransport {

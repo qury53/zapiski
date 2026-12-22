@@ -8,6 +8,12 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
+func ToUpdateResponse(user *domain.UserProfile) *userv1.UpdateProfileResponse {
+	return &userv1.UpdateProfileResponse{
+		Profile: UserProfileDomainToProto(user),
+	}
+}
+
 // UserProfileDomainToProto конвертирует доменную модель в proto-сообщение.
 func UserProfileDomainToProto(u *domain.UserProfile) *userv1.UserProfile {
 	if u == nil {

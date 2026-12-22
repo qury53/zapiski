@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Badge from './Badge.jsx';
 import Modal from './Modal.jsx';
+import ModelPicker from './ModelPicker.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { cn, formatBytes } from '../utils/format.js';
 
@@ -28,6 +29,7 @@ export default function CreateQuizModal({ open, onClose, preset }) {
   const { notes, documents, createQuiz, uploadDocument } = useApp();
   const [sourceType, setSourceType] = useState('note');
   const [sourceId, setSourceId] = useState('');
+  const [model, setModel] = useState('');
   const [difficulty, setDifficulty] = useState('medium');
   const [questionCount, setQuestionCount] = useState(5);
   const [types, setTypes] = useState([
@@ -57,6 +59,7 @@ export default function CreateQuizModal({ open, onClose, preset }) {
     setSourceType(nextType);
     setSourceId(presetSourceIsValid ? preset.sourceId : nextSources[0]?.id || '');
     setTitle(preset?.title || '');
+    setModel('');
     setDifficulty('medium');
     setQuestionCount(5);
     setTypes(['single_choice', 'multiple_choice', 'true_false']);
@@ -102,6 +105,7 @@ export default function CreateQuizModal({ open, onClose, preset }) {
         types,
         additions,
         title,
+        model,
       });
       onClose();
     } catch {
@@ -237,6 +241,18 @@ export default function CreateQuizModal({ open, onClose, preset }) {
             />
           </div>
         )}
+
+        <div className="field">
+          <span>Модель генерации</span>
+          <ModelPicker
+            value={model}
+            onChange={setModel}
+            label=""
+          />
+          <span className="field-hint">
+            Оставьте «По умолчанию», чтобы использовать модель сервера.
+          </span>
+        </div>
 
         <div className="form-grid two">
           <label className="field">

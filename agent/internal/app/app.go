@@ -165,8 +165,13 @@ func New(
 			interceptor.LoggingUnaryInterceptor(log, serviceName),
 		),
 		grpc.ChainStreamInterceptor(
+			interceptor.RecoveryStreamInterceptor(log),
+			interceptor.TimeoutStreamInterceptor(3*time.Minute),
+			clientip.StreamServerInterceptor(),
 			auth.StreamServerInterceptor(authValidator, authPolicy),
+			ratelimit.StreamServerInterceptor(rateLimiter, ratePolicies),
 			srvMetrics.StreamServerInterceptor(),
+			interceptor.LoggingStreamInterceptore(log, serviceName),
 		),
 	)
 

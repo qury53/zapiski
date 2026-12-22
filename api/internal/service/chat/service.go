@@ -41,14 +41,23 @@ func (s *ChatService) GetMessages(ctx context.Context, chatID int64) ([]ports.Me
 	return s.client.GetMessages(ctx, chatID)
 }
 
-func (s *ChatService) ChatCompletion(ctx context.Context, chatID int64, req ports.ChatCompletionRequest) (ports.ChatCompletionResponse, error) {
+func (s *ChatService) ChatCompletion(
+	ctx context.Context,
+	chatID int64,
+	req ports.ChatCompletionRequest,
+	onChunk func(ports.ChatCompletionChunk) error,
+) (ports.ChatCompletionResponse, error) {
 	if chatID <= 0 {
 		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
 	}
 	if strings.TrimSpace(req.Content) == "" || len([]rune(req.Content)) > 20000 {
 		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid message content: %w", core_errors.ErrInvalidArgument)
 	}
-	return s.client.ChatCompletion(ctx, chatID, req)
+	req.Model = strings.TrimSpace(req.Model)
+	if len([]rune(req.Model)) > 100 {
+		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid model: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.ChatCompletion(ctx, chatID, req, onChunk)
 }
 
 func (s *ChatService) DeleteChat(ctx context.Context, chatID int64) error {

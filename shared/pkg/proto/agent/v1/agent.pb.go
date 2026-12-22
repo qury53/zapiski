@@ -72,6 +72,133 @@ func (ChatMode) EnumDescriptor() ([]byte, []int) {
 	return file_agent_v1_agent_proto_rawDescGZIP(), []int{0}
 }
 
+type ChatModel int32
+
+const (
+	ChatModel_MODEL_UNSPECIFIED   ChatModel = 0
+	ChatModel_CLAUDE_FABLE_5      ChatModel = 1
+	ChatModel_CLAUDE_FABLE_5_1    ChatModel = 2
+	ChatModel_CLAUDE_FABLE_5_2    ChatModel = 3
+	ChatModel_CLAUDE_HAIKU_5_5    ChatModel = 4
+	ChatModel_CLAUDE_OPUS_4_6     ChatModel = 5
+	ChatModel_CLAUDE_OPUS_4_8     ChatModel = 6
+	ChatModel_CLAUDE_OPUS_5       ChatModel = 7
+	ChatModel_CLAUDE_OPUS_5_5     ChatModel = 8
+	ChatModel_CLAUDE_SONNET_4_6   ChatModel = 9
+	ChatModel_CLAUDE_SONNET_5     ChatModel = 10
+	ChatModel_CLAUDE_SONNET_5_5   ChatModel = 11
+	ChatModel_DEEPSEEK_V4_FLASH   ChatModel = 12
+	ChatModel_DEEPSEEK_V4_PRO     ChatModel = 13
+	ChatModel_DEEPSEEK_V4_1_FLASH ChatModel = 14
+	ChatModel_GEMINI_3_1_PRO      ChatModel = 15
+	ChatModel_GEMINI_3_8_FLASH    ChatModel = 16
+	ChatModel_GEMINI_4_ARGON      ChatModel = 17
+	ChatModel_GEMINI_4_CARBON     ChatModel = 18
+	ChatModel_KIMI_K_2_6          ChatModel = 19
+	ChatModel_KIMI_K_2_7_CODE     ChatModel = 20
+	ChatModel_KIMI_K_3            ChatModel = 21
+	ChatModel_KIMI_K_3_1_PRO      ChatModel = 22
+	ChatModel_GPT_6_ASTRA         ChatModel = 23
+	ChatModel_GPT_6_LUNA          ChatModel = 24
+	ChatModel_GPT_6_SOL           ChatModel = 25
+	ChatModel_GPT_6_1_SOL         ChatModel = 26
+	ChatModel_GPT_6_2_ASTRA       ChatModel = 27
+	ChatModel_GPT_6_3_ASTRA       ChatModel = 28
+)
+
+// Enum value maps for ChatModel.
+var (
+	ChatModel_name = map[int32]string{
+		0:  "MODEL_UNSPECIFIED",
+		1:  "CLAUDE_FABLE_5",
+		2:  "CLAUDE_FABLE_5_1",
+		3:  "CLAUDE_FABLE_5_2",
+		4:  "CLAUDE_HAIKU_5_5",
+		5:  "CLAUDE_OPUS_4_6",
+		6:  "CLAUDE_OPUS_4_8",
+		7:  "CLAUDE_OPUS_5",
+		8:  "CLAUDE_OPUS_5_5",
+		9:  "CLAUDE_SONNET_4_6",
+		10: "CLAUDE_SONNET_5",
+		11: "CLAUDE_SONNET_5_5",
+		12: "DEEPSEEK_V4_FLASH",
+		13: "DEEPSEEK_V4_PRO",
+		14: "DEEPSEEK_V4_1_FLASH",
+		15: "GEMINI_3_1_PRO",
+		16: "GEMINI_3_8_FLASH",
+		17: "GEMINI_4_ARGON",
+		18: "GEMINI_4_CARBON",
+		19: "KIMI_K_2_6",
+		20: "KIMI_K_2_7_CODE",
+		21: "KIMI_K_3",
+		22: "KIMI_K_3_1_PRO",
+		23: "GPT_6_ASTRA",
+		24: "GPT_6_LUNA",
+		25: "GPT_6_SOL",
+		26: "GPT_6_1_SOL",
+		27: "GPT_6_2_ASTRA",
+		28: "GPT_6_3_ASTRA",
+	}
+	ChatModel_value = map[string]int32{
+		"MODEL_UNSPECIFIED":   0,
+		"CLAUDE_FABLE_5":      1,
+		"CLAUDE_FABLE_5_1":    2,
+		"CLAUDE_FABLE_5_2":    3,
+		"CLAUDE_HAIKU_5_5":    4,
+		"CLAUDE_OPUS_4_6":     5,
+		"CLAUDE_OPUS_4_8":     6,
+		"CLAUDE_OPUS_5":       7,
+		"CLAUDE_OPUS_5_5":     8,
+		"CLAUDE_SONNET_4_6":   9,
+		"CLAUDE_SONNET_5":     10,
+		"CLAUDE_SONNET_5_5":   11,
+		"DEEPSEEK_V4_FLASH":   12,
+		"DEEPSEEK_V4_PRO":     13,
+		"DEEPSEEK_V4_1_FLASH": 14,
+		"GEMINI_3_1_PRO":      15,
+		"GEMINI_3_8_FLASH":    16,
+		"GEMINI_4_ARGON":      17,
+		"GEMINI_4_CARBON":     18,
+		"KIMI_K_2_6":          19,
+		"KIMI_K_2_7_CODE":     20,
+		"KIMI_K_3":            21,
+		"KIMI_K_3_1_PRO":      22,
+		"GPT_6_ASTRA":         23,
+		"GPT_6_LUNA":          24,
+		"GPT_6_SOL":           25,
+		"GPT_6_1_SOL":         26,
+		"GPT_6_2_ASTRA":       27,
+		"GPT_6_3_ASTRA":       28,
+	}
+)
+
+func (x ChatModel) Enum() *ChatModel {
+	p := new(ChatModel)
+	*p = x
+	return p
+}
+
+func (x ChatModel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ChatModel) Descriptor() protoreflect.EnumDescriptor {
+	return file_agent_v1_agent_proto_enumTypes[1].Descriptor()
+}
+
+func (ChatModel) Type() protoreflect.EnumType {
+	return &file_agent_v1_agent_proto_enumTypes[1]
+}
+
+func (x ChatModel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ChatModel.Descriptor instead.
+func (ChatModel) EnumDescriptor() ([]byte, []int) {
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+}
+
 type Role int32
 
 const (
@@ -111,11 +238,11 @@ func (x Role) String() string {
 }
 
 func (Role) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_agent_proto_enumTypes[1].Descriptor()
+	return file_agent_v1_agent_proto_enumTypes[2].Descriptor()
 }
 
 func (Role) Type() protoreflect.EnumType {
-	return &file_agent_v1_agent_proto_enumTypes[1]
+	return &file_agent_v1_agent_proto_enumTypes[2]
 }
 
 func (x Role) Number() protoreflect.EnumNumber {
@@ -124,7 +251,7 @@ func (x Role) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Role.Descriptor instead.
 func (Role) EnumDescriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{2}
 }
 
 type FinishReason int32
@@ -166,11 +293,11 @@ func (x FinishReason) String() string {
 }
 
 func (FinishReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_agent_v1_agent_proto_enumTypes[2].Descriptor()
+	return file_agent_v1_agent_proto_enumTypes[3].Descriptor()
 }
 
 func (FinishReason) Type() protoreflect.EnumType {
-	return &file_agent_v1_agent_proto_enumTypes[2]
+	return &file_agent_v1_agent_proto_enumTypes[3]
 }
 
 func (x FinishReason) Number() protoreflect.EnumNumber {
@@ -179,7 +306,7 @@ func (x FinishReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FinishReason.Descriptor instead.
 func (FinishReason) EnumDescriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{2}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{3}
 }
 
 type DeleteChatRequest struct {
@@ -625,7 +752,7 @@ func (x *Chat) GetUserId() int64 {
 // Запрос на генерацию ответа LLM.
 type ChatRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
-	Model    string                 `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
+	Model    ChatModel              `protobuf:"varint,1,opt,name=model,proto3,enum=agent.v1.ChatModel" json:"model,omitempty"`
 	Messages []*Message             `protobuf:"bytes,2,rep,name=messages,proto3" json:"messages,omitempty"`
 	// Максимальное количество генерируемых токенов.
 	MaxTokens *int32 `protobuf:"varint,3,opt,name=max_tokens,json=maxTokens,proto3,oneof" json:"max_tokens,omitempty"`
@@ -668,11 +795,11 @@ func (*ChatRequest) Descriptor() ([]byte, []int) {
 	return file_agent_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *ChatRequest) GetModel() string {
+func (x *ChatRequest) GetModel() ChatModel {
 	if x != nil {
 		return x.Model
 	}
-	return ""
+	return ChatModel_MODEL_UNSPECIFIED
 }
 
 func (x *ChatRequest) GetMessages() []*Message {
@@ -793,33 +920,34 @@ func (x *Message) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-// Ответ LLM.
-type ChatResponse struct {
+// Часть потокового ответа LLM. content — дельта текста.
+type ChatStreamChunk struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ThreadId      string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	Model         string                 `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`
-	Content       string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
-	FinishReason  FinishReason           `protobuf:"varint,4,opt,name=finish_reason,json=finishReason,proto3,enum=agent.v1.FinishReason" json:"finish_reason,omitempty"`
-	Usage         *Usage                 `protobuf:"bytes,5,opt,name=usage,proto3" json:"usage,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	Done          bool                   `protobuf:"varint,2,opt,name=done,proto3" json:"done,omitempty"`
+	ThreadId      string                 `protobuf:"bytes,3,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	Model         ChatModel              `protobuf:"varint,4,opt,name=model,proto3,enum=agent.v1.ChatModel" json:"model,omitempty"`
+	FinishReason  FinishReason           `protobuf:"varint,5,opt,name=finish_reason,json=finishReason,proto3,enum=agent.v1.FinishReason" json:"finish_reason,omitempty"`
+	Usage         *Usage                 `protobuf:"bytes,6,opt,name=usage,proto3" json:"usage,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ChatResponse) Reset() {
-	*x = ChatResponse{}
+func (x *ChatStreamChunk) Reset() {
+	*x = ChatStreamChunk{}
 	mi := &file_agent_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ChatResponse) String() string {
+func (x *ChatStreamChunk) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ChatResponse) ProtoMessage() {}
+func (*ChatStreamChunk) ProtoMessage() {}
 
-func (x *ChatResponse) ProtoReflect() protoreflect.Message {
+func (x *ChatStreamChunk) ProtoReflect() protoreflect.Message {
 	mi := &file_agent_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -831,47 +959,54 @@ func (x *ChatResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ChatResponse.ProtoReflect.Descriptor instead.
-func (*ChatResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ChatStreamChunk.ProtoReflect.Descriptor instead.
+func (*ChatStreamChunk) Descriptor() ([]byte, []int) {
 	return file_agent_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *ChatResponse) GetThreadId() string {
-	if x != nil {
-		return x.ThreadId
-	}
-	return ""
-}
-
-func (x *ChatResponse) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *ChatResponse) GetContent() string {
+func (x *ChatStreamChunk) GetContent() string {
 	if x != nil {
 		return x.Content
 	}
 	return ""
 }
 
-func (x *ChatResponse) GetFinishReason() FinishReason {
+func (x *ChatStreamChunk) GetDone() bool {
+	if x != nil {
+		return x.Done
+	}
+	return false
+}
+
+func (x *ChatStreamChunk) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *ChatStreamChunk) GetModel() ChatModel {
+	if x != nil {
+		return x.Model
+	}
+	return ChatModel_MODEL_UNSPECIFIED
+}
+
+func (x *ChatStreamChunk) GetFinishReason() FinishReason {
 	if x != nil {
 		return x.FinishReason
 	}
 	return FinishReason_FINISH_REASON_UNSPECIFIED
 }
 
-func (x *ChatResponse) GetUsage() *Usage {
+func (x *ChatStreamChunk) GetUsage() *Usage {
 	if x != nil {
 		return x.Usage
 	}
 	return nil
 }
 
-func (x *ChatResponse) GetCreatedAt() *timestamppb.Timestamp {
+func (x *ChatStreamChunk) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
 	}
@@ -951,7 +1086,7 @@ var File_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x14agent/v1/agent.proto\x12\bagent.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\"#\n" +
+	"\x14agent/v1/agent.proto\x12\bagent.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"#\n" +
 	"\x11DeleteChatRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\";\n" +
 	"\x11CreateChatRequest\x12&\n" +
@@ -986,9 +1121,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"deleted_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tdeletedAt\x88\x01\x01\x12\x17\n" +
 	"\auser_id\x18\a \x01(\x03R\x06userIdB\r\n" +
-	"\v_deleted_at\"\xa7\x02\n" +
-	"\vChatRequest\x12\x14\n" +
-	"\x05model\x18\x01 \x01(\tR\x05model\x12-\n" +
+	"\v_deleted_at\"\xbc\x02\n" +
+	"\vChatRequest\x12)\n" +
+	"\x05model\x18\x01 \x01(\x0e2\x13.agent.v1.ChatModelR\x05model\x12-\n" +
 	"\bmessages\x18\x02 \x03(\v2\x11.agent.v1.MessageR\bmessages\x12\"\n" +
 	"\n" +
 	"max_tokens\x18\x03 \x01(\x05H\x00R\tmaxTokens\x88\x01\x01\x12%\n" +
@@ -1006,15 +1141,16 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x04role\x18\x03 \x01(\x0e2\x0e.agent.v1.RoleR\x04role\x12\x18\n" +
 	"\acontent\x18\x04 \x01(\tR\acontent\x129\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xfa\x01\n" +
-	"\fChatResponse\x12\x1b\n" +
-	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12\x14\n" +
-	"\x05model\x18\x02 \x01(\tR\x05model\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\tR\acontent\x12;\n" +
-	"\rfinish_reason\x18\x04 \x01(\x0e2\x16.agent.v1.FinishReasonR\ffinishReason\x12%\n" +
-	"\x05usage\x18\x05 \x01(\v2\x0f.agent.v1.UsageR\x05usage\x129\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xa6\x02\n" +
+	"\x0fChatStreamChunk\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\x12\x12\n" +
+	"\x04done\x18\x02 \x01(\bR\x04done\x12\x1b\n" +
+	"\tthread_id\x18\x03 \x01(\tR\bthreadId\x12)\n" +
+	"\x05model\x18\x04 \x01(\x0e2\x13.agent.v1.ChatModelR\x05model\x12;\n" +
+	"\rfinish_reason\x18\x05 \x01(\x0e2\x16.agent.v1.FinishReasonR\ffinishReason\x12%\n" +
+	"\x05usage\x18\x06 \x01(\v2\x0f.agent.v1.UsageR\x05usage\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x97\x01\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x97\x01\n" +
 	"\x05Usage\x12!\n" +
 	"\finput_tokens\x18\x01 \x01(\x05R\vinputTokens\x12#\n" +
 	"\routput_tokens\x18\x02 \x01(\x05R\foutputTokens\x12!\n" +
@@ -1023,7 +1159,40 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\bChatMode\x12\x19\n" +
 	"\x15CHAT_MODE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11CHAT_MODE_SUPPORT\x10\x01\x12\x12\n" +
-	"\x0eCHAT_MODE_FULL\x10\x02*_\n" +
+	"\x0eCHAT_MODE_FULL\x10\x02*\xd3\x04\n" +
+	"\tChatModel\x12\x15\n" +
+	"\x11MODEL_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eCLAUDE_FABLE_5\x10\x01\x12\x14\n" +
+	"\x10CLAUDE_FABLE_5_1\x10\x02\x12\x14\n" +
+	"\x10CLAUDE_FABLE_5_2\x10\x03\x12\x14\n" +
+	"\x10CLAUDE_HAIKU_5_5\x10\x04\x12\x13\n" +
+	"\x0fCLAUDE_OPUS_4_6\x10\x05\x12\x13\n" +
+	"\x0fCLAUDE_OPUS_4_8\x10\x06\x12\x11\n" +
+	"\rCLAUDE_OPUS_5\x10\a\x12\x13\n" +
+	"\x0fCLAUDE_OPUS_5_5\x10\b\x12\x15\n" +
+	"\x11CLAUDE_SONNET_4_6\x10\t\x12\x13\n" +
+	"\x0fCLAUDE_SONNET_5\x10\n" +
+	"\x12\x15\n" +
+	"\x11CLAUDE_SONNET_5_5\x10\v\x12\x15\n" +
+	"\x11DEEPSEEK_V4_FLASH\x10\f\x12\x13\n" +
+	"\x0fDEEPSEEK_V4_PRO\x10\r\x12\x17\n" +
+	"\x13DEEPSEEK_V4_1_FLASH\x10\x0e\x12\x12\n" +
+	"\x0eGEMINI_3_1_PRO\x10\x0f\x12\x14\n" +
+	"\x10GEMINI_3_8_FLASH\x10\x10\x12\x12\n" +
+	"\x0eGEMINI_4_ARGON\x10\x11\x12\x13\n" +
+	"\x0fGEMINI_4_CARBON\x10\x12\x12\x0e\n" +
+	"\n" +
+	"KIMI_K_2_6\x10\x13\x12\x13\n" +
+	"\x0fKIMI_K_2_7_CODE\x10\x14\x12\f\n" +
+	"\bKIMI_K_3\x10\x15\x12\x12\n" +
+	"\x0eKIMI_K_3_1_PRO\x10\x16\x12\x0f\n" +
+	"\vGPT_6_ASTRA\x10\x17\x12\x0e\n" +
+	"\n" +
+	"GPT_6_LUNA\x10\x18\x12\r\n" +
+	"\tGPT_6_SOL\x10\x19\x12\x0f\n" +
+	"\vGPT_6_1_SOL\x10\x1a\x12\x11\n" +
+	"\rGPT_6_2_ASTRA\x10\x1b\x12\x11\n" +
+	"\rGPT_6_3_ASTRA\x10\x1c*_\n" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vROLE_SYSTEM\x10\x01\x12\r\n" +
@@ -1035,9 +1204,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x12FINISH_REASON_STOP\x10\x01\x12\x18\n" +
 	"\x14FINISH_REASON_LENGTH\x10\x02\x12\x1c\n" +
 	"\x18FINISH_REASON_TOOL_CALLS\x10\x03\x12 \n" +
-	"\x1cFINISH_REASON_CONTENT_FILTER\x10\x042\xea\x02\n" +
-	"\fAgentService\x12?\n" +
-	"\x0eChatCompletion\x12\x15.agent.v1.ChatRequest\x1a\x16.agent.v1.ChatResponse\x12G\n" +
+	"\x1cFINISH_REASON_CONTENT_FILTER\x10\x042\xef\x02\n" +
+	"\fAgentService\x12D\n" +
+	"\x0eChatCompletion\x12\x15.agent.v1.ChatRequest\x1a\x19.agent.v1.ChatStreamChunk0\x01\x12G\n" +
 	"\n" +
 	"CreateChat\x12\x1b.agent.v1.CreateChatRequest\x1a\x1c.agent.v1.CreateChatResponse\x12A\n" +
 	"\bGetChats\x12\x19.agent.v1.GetChatsRequest\x1a\x1a.agent.v1.GetChatsResponse\x12A\n" +
@@ -1059,58 +1228,61 @@ func file_agent_v1_agent_proto_rawDescGZIP() []byte {
 	return file_agent_v1_agent_proto_rawDescData
 }
 
-var file_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_agent_v1_agent_proto_goTypes = []any{
 	(ChatMode)(0),                 // 0: agent.v1.ChatMode
-	(Role)(0),                     // 1: agent.v1.Role
-	(FinishReason)(0),             // 2: agent.v1.FinishReason
-	(*DeleteChatRequest)(nil),     // 3: agent.v1.DeleteChatRequest
-	(*CreateChatRequest)(nil),     // 4: agent.v1.CreateChatRequest
-	(*CreateChatResponse)(nil),    // 5: agent.v1.CreateChatResponse
-	(*GetMessagesRequest)(nil),    // 6: agent.v1.GetMessagesRequest
-	(*GetMessagesResponse)(nil),   // 7: agent.v1.GetMessagesResponse
-	(*GetChatsRequest)(nil),       // 8: agent.v1.GetChatsRequest
-	(*GetChatsResponse)(nil),      // 9: agent.v1.GetChatsResponse
-	(*Chat)(nil),                  // 10: agent.v1.Chat
-	(*ChatRequest)(nil),           // 11: agent.v1.ChatRequest
-	(*Message)(nil),               // 12: agent.v1.Message
-	(*ChatResponse)(nil),          // 13: agent.v1.ChatResponse
-	(*Usage)(nil),                 // 14: agent.v1.Usage
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 16: google.protobuf.Empty
+	(ChatModel)(0),                // 1: agent.v1.ChatModel
+	(Role)(0),                     // 2: agent.v1.Role
+	(FinishReason)(0),             // 3: agent.v1.FinishReason
+	(*DeleteChatRequest)(nil),     // 4: agent.v1.DeleteChatRequest
+	(*CreateChatRequest)(nil),     // 5: agent.v1.CreateChatRequest
+	(*CreateChatResponse)(nil),    // 6: agent.v1.CreateChatResponse
+	(*GetMessagesRequest)(nil),    // 7: agent.v1.GetMessagesRequest
+	(*GetMessagesResponse)(nil),   // 8: agent.v1.GetMessagesResponse
+	(*GetChatsRequest)(nil),       // 9: agent.v1.GetChatsRequest
+	(*GetChatsResponse)(nil),      // 10: agent.v1.GetChatsResponse
+	(*Chat)(nil),                  // 11: agent.v1.Chat
+	(*ChatRequest)(nil),           // 12: agent.v1.ChatRequest
+	(*Message)(nil),               // 13: agent.v1.Message
+	(*ChatStreamChunk)(nil),       // 14: agent.v1.ChatStreamChunk
+	(*Usage)(nil),                 // 15: agent.v1.Usage
+	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),         // 17: google.protobuf.Empty
 }
 var file_agent_v1_agent_proto_depIdxs = []int32{
 	0,  // 0: agent.v1.CreateChatRequest.mode:type_name -> agent.v1.ChatMode
-	10, // 1: agent.v1.CreateChatResponse.chat:type_name -> agent.v1.Chat
-	12, // 2: agent.v1.GetMessagesResponse.message:type_name -> agent.v1.Message
-	10, // 3: agent.v1.GetChatsResponse.chats:type_name -> agent.v1.Chat
+	11, // 1: agent.v1.CreateChatResponse.chat:type_name -> agent.v1.Chat
+	13, // 2: agent.v1.GetMessagesResponse.message:type_name -> agent.v1.Message
+	11, // 3: agent.v1.GetChatsResponse.chats:type_name -> agent.v1.Chat
 	0,  // 4: agent.v1.Chat.mode:type_name -> agent.v1.ChatMode
-	15, // 5: agent.v1.Chat.created_at:type_name -> google.protobuf.Timestamp
-	15, // 6: agent.v1.Chat.updated_at:type_name -> google.protobuf.Timestamp
-	15, // 7: agent.v1.Chat.deleted_at:type_name -> google.protobuf.Timestamp
-	12, // 8: agent.v1.ChatRequest.messages:type_name -> agent.v1.Message
-	0,  // 9: agent.v1.ChatRequest.mode:type_name -> agent.v1.ChatMode
-	1,  // 10: agent.v1.Message.role:type_name -> agent.v1.Role
-	15, // 11: agent.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	2,  // 12: agent.v1.ChatResponse.finish_reason:type_name -> agent.v1.FinishReason
-	14, // 13: agent.v1.ChatResponse.usage:type_name -> agent.v1.Usage
-	15, // 14: agent.v1.ChatResponse.created_at:type_name -> google.protobuf.Timestamp
-	11, // 15: agent.v1.AgentService.ChatCompletion:input_type -> agent.v1.ChatRequest
-	4,  // 16: agent.v1.AgentService.CreateChat:input_type -> agent.v1.CreateChatRequest
-	8,  // 17: agent.v1.AgentService.GetChats:input_type -> agent.v1.GetChatsRequest
-	3,  // 18: agent.v1.AgentService.DeleteChat:input_type -> agent.v1.DeleteChatRequest
-	6,  // 19: agent.v1.AgentService.GetMessages:input_type -> agent.v1.GetMessagesRequest
-	13, // 20: agent.v1.AgentService.ChatCompletion:output_type -> agent.v1.ChatResponse
-	5,  // 21: agent.v1.AgentService.CreateChat:output_type -> agent.v1.CreateChatResponse
-	9,  // 22: agent.v1.AgentService.GetChats:output_type -> agent.v1.GetChatsResponse
-	16, // 23: agent.v1.AgentService.DeleteChat:output_type -> google.protobuf.Empty
-	7,  // 24: agent.v1.AgentService.GetMessages:output_type -> agent.v1.GetMessagesResponse
-	20, // [20:25] is the sub-list for method output_type
-	15, // [15:20] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	16, // 5: agent.v1.Chat.created_at:type_name -> google.protobuf.Timestamp
+	16, // 6: agent.v1.Chat.updated_at:type_name -> google.protobuf.Timestamp
+	16, // 7: agent.v1.Chat.deleted_at:type_name -> google.protobuf.Timestamp
+	1,  // 8: agent.v1.ChatRequest.model:type_name -> agent.v1.ChatModel
+	13, // 9: agent.v1.ChatRequest.messages:type_name -> agent.v1.Message
+	0,  // 10: agent.v1.ChatRequest.mode:type_name -> agent.v1.ChatMode
+	2,  // 11: agent.v1.Message.role:type_name -> agent.v1.Role
+	16, // 12: agent.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 13: agent.v1.ChatStreamChunk.model:type_name -> agent.v1.ChatModel
+	3,  // 14: agent.v1.ChatStreamChunk.finish_reason:type_name -> agent.v1.FinishReason
+	15, // 15: agent.v1.ChatStreamChunk.usage:type_name -> agent.v1.Usage
+	16, // 16: agent.v1.ChatStreamChunk.created_at:type_name -> google.protobuf.Timestamp
+	12, // 17: agent.v1.AgentService.ChatCompletion:input_type -> agent.v1.ChatRequest
+	5,  // 18: agent.v1.AgentService.CreateChat:input_type -> agent.v1.CreateChatRequest
+	9,  // 19: agent.v1.AgentService.GetChats:input_type -> agent.v1.GetChatsRequest
+	4,  // 20: agent.v1.AgentService.DeleteChat:input_type -> agent.v1.DeleteChatRequest
+	7,  // 21: agent.v1.AgentService.GetMessages:input_type -> agent.v1.GetMessagesRequest
+	14, // 22: agent.v1.AgentService.ChatCompletion:output_type -> agent.v1.ChatStreamChunk
+	6,  // 23: agent.v1.AgentService.CreateChat:output_type -> agent.v1.CreateChatResponse
+	10, // 24: agent.v1.AgentService.GetChats:output_type -> agent.v1.GetChatsResponse
+	17, // 25: agent.v1.AgentService.DeleteChat:output_type -> google.protobuf.Empty
+	8,  // 26: agent.v1.AgentService.GetMessages:output_type -> agent.v1.GetMessagesResponse
+	22, // [22:27] is the sub-list for method output_type
+	17, // [17:22] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_agent_proto_init() }
@@ -1127,7 +1299,7 @@ func file_agent_v1_agent_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_agent_proto_rawDesc), len(file_agent_v1_agent_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,

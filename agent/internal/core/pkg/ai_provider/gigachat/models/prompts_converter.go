@@ -19,7 +19,7 @@ func ToGigaChatRequest(req domain.ChatRequest) ChatCompletionRequest {
 	}
 
 	apiReq := ChatCompletionRequest{
-		Model:    req.Model,
+		Model:    string(req.Model),
 		Messages: messages,
 	}
 
@@ -59,7 +59,7 @@ func ToDomainResponse(resp ChatCompletionResponse) domain.ChatResponse {
 
 	return domain.ChatResponse{
 		ThreadID:     resp.ThreadID,
-		Model:        resp.Model,
+		Model:        domain.ChatModel(resp.Model),
 		Content:      text,
 		FinishReason: domain.FinishReason(resp.FinishReason),
 		Usage:        usage,

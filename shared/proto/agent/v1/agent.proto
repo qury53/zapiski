@@ -2,17 +2,17 @@ syntax = "proto3";
 
 package agent.v1;
 
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "shared/pkg/proto/agent/v1;agentv1";
 
 service AgentService {
-    rpc ChatCompletion(ChatRequest) returns (ChatResponse);
-    rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
-    rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
-    rpc DeleteChat(DeleteChatRequest) returns (google.protobuf.Empty);
-    rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc ChatCompletion(ChatRequest) returns (stream ChatStreamChunk);
+  rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
+  rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
+  rpc DeleteChat(DeleteChatRequest) returns (google.protobuf.Empty);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
 }
 
 message DeleteChatRequest {
@@ -64,10 +64,45 @@ message Chat {
   int64 user_id = 7;
 }
 
+enum ChatModel {
+  MODEL_UNSPECIFIED = 0;
+  CLAUDE_FABLE_5 = 1;
+  CLAUDE_FABLE_5_1 = 2;
+  CLAUDE_FABLE_5_2 = 3;
+  CLAUDE_HAIKU_5_5 = 4;
+  CLAUDE_OPUS_4_6 = 5;
+  CLAUDE_OPUS_4_8 = 6;
+  CLAUDE_OPUS_5 = 7;
+  CLAUDE_OPUS_5_5 = 8;
+  CLAUDE_SONNET_4_6 = 9;
+  CLAUDE_SONNET_5 = 10;
+  CLAUDE_SONNET_5_5 = 11;
+
+  DEEPSEEK_V4_FLASH = 12;
+  DEEPSEEK_V4_PRO = 13;
+  DEEPSEEK_V4_1_FLASH = 14;
+
+  GEMINI_3_1_PRO = 15;
+  GEMINI_3_8_FLASH = 16;
+  GEMINI_4_ARGON = 17;
+  GEMINI_4_CARBON = 18;
+
+  KIMI_K_2_6 = 19;
+  KIMI_K_2_7_CODE = 20;
+  KIMI_K_3 = 21;
+  KIMI_K_3_1_PRO = 22;
+
+  GPT_6_ASTRA = 23;
+  GPT_6_LUNA = 24;
+  GPT_6_SOL = 25;
+  GPT_6_1_SOL = 26;
+  GPT_6_2_ASTRA = 27;
+  GPT_6_3_ASTRA = 28;
+}
 
 // Запрос на генерацию ответа LLM.
 message ChatRequest {
-  string model = 1;
+  ChatModel model = 1;
   repeated Message messages = 2;
   // Максимальное количество генерируемых токенов.
   optional int32 max_tokens = 3;
@@ -94,16 +129,15 @@ enum Role {
   ROLE_TOOL = 4;
 }
 
-// Ответ LLM.
-message ChatResponse {
-  string thread_id = 1;
-  string model = 2;
-  string content = 3;
-
-  FinishReason finish_reason = 4;
-
-  Usage usage = 5;
-  google.protobuf.Timestamp created_at = 6;
+// Часть потокового ответа LLM. content — дельта текста.
+message ChatStreamChunk {
+  string content = 1;
+  bool done = 2;
+  string thread_id = 3;
+  ChatModel model = 4;
+  FinishReason finish_reason = 5;
+  Usage usage = 6;
+  google.protobuf.Timestamp created_at = 7;
 }
 
 enum FinishReason {

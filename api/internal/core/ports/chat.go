@@ -56,10 +56,20 @@ type ChatCompletionResponse struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// ChatCompletionChunk — дельта потокового ответа ассистента.
+type ChatCompletionChunk struct {
+	Content string
+}
+
 type ChatClient interface {
 	CreateChat(ctx context.Context, req CreateChatRequest) (Chat, error)
 	GetChats(ctx context.Context) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID int64) ([]Message, error)
-	ChatCompletion(ctx context.Context, chatID int64, req ChatCompletionRequest) (ChatCompletionResponse, error)
+	ChatCompletion(
+		ctx context.Context,
+		chatID int64,
+		req ChatCompletionRequest,
+		onChunk func(ChatCompletionChunk) error,
+	) (ChatCompletionResponse, error)
 	DeleteChat(ctx context.Context, chatID int64) error
 }
