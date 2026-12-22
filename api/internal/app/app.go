@@ -10,6 +10,7 @@ import (
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
+	userv1 "shared/pkg/proto/user/v1"
 	"strings"
 	"time"
 
@@ -21,18 +22,21 @@ import (
 	adapters_notes "github.com/qury53/GC_learn/api/internal/adapters/notes"
 	adapters_quiz "github.com/qury53/GC_learn/api/internal/adapters/quiz"
 	adapters_sso "github.com/qury53/GC_learn/api/internal/adapters/sso"
+	adapters_user "github.com/qury53/GC_learn/api/internal/adapters/user"
 	service_chat "github.com/qury53/GC_learn/api/internal/service/chat"
 	service_document "github.com/qury53/GC_learn/api/internal/service/document"
 	service_goal "github.com/qury53/GC_learn/api/internal/service/goal"
 	service_notes "github.com/qury53/GC_learn/api/internal/service/notes"
 	service_quiz "github.com/qury53/GC_learn/api/internal/service/quiz"
 	service_sso "github.com/qury53/GC_learn/api/internal/service/sso"
+	service_user "github.com/qury53/GC_learn/api/internal/service/user"
 	transport_chat "github.com/qury53/GC_learn/api/internal/transport/chat"
 	transport_document "github.com/qury53/GC_learn/api/internal/transport/document"
 	transport_goal "github.com/qury53/GC_learn/api/internal/transport/goal"
 	transport_notes "github.com/qury53/GC_learn/api/internal/transport/notes"
 	transport_quiz "github.com/qury53/GC_learn/api/internal/transport/quiz"
 	transport_sso "github.com/qury53/GC_learn/api/internal/transport/sso"
+	transport_user "github.com/qury53/GC_learn/api/internal/transport/user"
 	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/logger"
 	"google.golang.org/grpc"
@@ -44,6 +48,7 @@ type App struct {
 	ssoConn    *grpc.ClientConn
 	agentConn  *grpc.ClientConn
 	goalConn   *grpc.ClientConn
+	userConn   *grpc.ClientConn
 }
 
 func NewApp(
@@ -52,6 +57,7 @@ func NewApp(
 	ssoConn *grpc.ClientConn,
 	agentConn *grpc.ClientConn,
 	goalConn *grpc.ClientConn,
+	userConn *grpc.ClientConn,
 ) *App {
 	httpAddr := config.HTTP_port
 
@@ -85,6 +91,11 @@ func NewApp(
 	goalService := service_goal.NewGoalService(goalAdapter, log)
 	goalHandler := transport_goal.NewGoalTransport(goalService, log)
 
+	userProtoClient := userv1.NewUserClient(userConn)
+	userAdapter := adapters_user.NewUserClient(userProtoClient, log)
+	userService := service_user.NewUserService(userAdapter, log)
+	userHandler := transport_user.NewUserTransport(userService, log)
+
 	authConfig := auth.NewConfigMust()
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 
@@ -104,6 +115,7 @@ func NewApp(
 
 		r.Group(func(r chi.Router) {
 			r.Get("/oauth/connect", ssoHandler.GetOAuthConnectUrl)
+			r.Post("/oauth/connect", ssoHandler.GetOAuthConnectUrl)
 			r.Get("/oauth/callback", ssoHandler.HandleOAuthCallback)
 		})
 	})
@@ -195,6 +207,11 @@ func NewApp(
 			r.Post("/{attempt_id}/answers", quizHandler.SubmitAnswer)
 			r.Post("/{attempt_id}/submit", quizHandler.SubmitAttempt)
 		})
+
+		r.Route("/api/v1/profile", func(r chi.Router) {
+			r.Get("/", userHandler.GetProfile)
+			r.Patch("/", userHandler.UpdateProfile)
+		})
 	})
 
 	srv := &http.Server{Addr: httpAddr, Handler: r}
@@ -205,6 +222,7 @@ func NewApp(
 		ssoConn:    ssoConn,
 		agentConn:  agentConn,
 		goalConn:   goalConn,
+		userConn:   userConn,
 	}
 }
 
@@ -235,6 +253,11 @@ func (a *App) Run(ctx context.Context) error {
 		if a.goalConn != nil {
 			if err := a.goalConn.Close(); err != nil {
 				a.logger.Error("close goal conn", slog.Any("error", err))
+			}
+		}
+		if a.userConn != nil {
+			if err := a.userConn.Close(); err != nil {
+				a.logger.Error("close user conn", slog.Any("error", err))
 			}
 		}
 

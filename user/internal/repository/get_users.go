@@ -30,6 +30,7 @@ func (r *UserRepository) GetUsers(
 		var userModel UserProfileModel
 		if err := rows.Scan(
 			&userModel.ID,
+			&userModel.Version,
 			&userModel.Username,
 			&userModel.Email,
 			&userModel.State,

@@ -48,9 +48,9 @@ func (u *UserProfile) ApplyPatch(patch UserPatch) {
 
 func (u *UserProfile) Validate() error {
 	userLen := utf8.RuneCountInString(u.Username)
-	if userLen < 1 || userLen > 100 {
+	if userLen < 3 || userLen > 32 {
 		return fmt.Errorf(
-			"username has to be between 1 and 100: %w",
+			"username has to be between 3 and 32: %w",
 			errors.ErrInvalidArgument,
 		)
 	}

@@ -6,10 +6,101 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { loginRequest, logoutRequest, refreshRequest } from '../api/auth.js';
+import {
+  loginRequest,
+  logoutRequest,
+  oauthCallbackRequest,
+  oauthConnectRequest,
+  oauthErrorMessage,
+  refreshRequest,
+} from '../api/auth.js';
+import {
+  getProfileRequest,
+  updateProfileRequest,
+} from '../api/profile.js';
+import {
+  clearPendingOAuth,
+  createPkcePair,
+  getOAuthRedirectUri,
+  isOAuthCallbackPath,
+  readPendingOAuth,
+  storePendingOAuth,
+} from '../utils/oauth.js';
 
 const AuthContext = createContext(null);
 const PROFILE_STORAGE_KEY = 'zapiski-profile';
+
+const initialOAuthCallback = (() => {
+  if (typeof window === 'undefined' || !isOAuthCallbackPath()) {
+    return null;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+
+  return {
+    providerError: params.get('error'),
+    code: params.get('code') || '',
+    state: params.get('state') || '',
+    provider: (params.get('provider') || 'google').toLowerCase(),
+  };
+})();
+
+let oauthCallbackPromise = null;
+
+function cleanOAuthCallbackUrl() {
+  try {
+    window.history.replaceState({}, '', '/');
+  } catch {
+    // The callback still completes even if the URL cannot be cleaned up.
+  }
+}
+
+function runOAuthCallback(params) {
+  if (!oauthCallbackPromise) {
+    oauthCallbackPromise = (async () => {
+      try {
+        if (params.providerError) {
+          throw new Error(
+            params.providerError === 'access_denied'
+              ? 'Вход через Google отменён.'
+              : 'Не удалось войти через Google. Попробуйте ещё раз.',
+          );
+        }
+
+        if (!params.code || !params.state) {
+          throw new Error('Не удалось завершить вход через Google. Попробуйте ещё раз.');
+        }
+
+        const pending = readPendingOAuth();
+
+        if (pending?.state && pending.state !== params.state) {
+          throw new Error('Сессия входа устарела. Попробуйте войти через Google ещё раз.');
+        }
+
+        if (pending?.provider && pending.provider !== params.provider) {
+          throw new Error('Не удалось проверить провайдера входа. Попробуйте ещё раз.');
+        }
+
+        const tokens = await oauthCallbackRequest({
+          provider: params.provider,
+          code: params.code,
+          state: params.state,
+        });
+
+        if (!tokens?.access_token) {
+          throw new Error('Не удалось завершить вход через Google. Попробуйте ещё раз.');
+        }
+
+        return tokens;
+      } finally {
+        clearPendingOAuth();
+        cleanOAuthCallbackUrl();
+      }
+    })();
+  }
+
+  return oauthCallbackPromise;
+}
 
 function readStoredProfile() {
   try {
@@ -62,13 +153,68 @@ function profileFromLogin({ username, email, userId, accessToken }) {
   };
 }
 
+function profileFromOAuth({ userId, accessToken }) {
+  const claims = decodeAccessToken(accessToken);
+
+  return {
+    userId: userId ?? claims?.user_id ?? null,
+    username: claims?.username?.trim() || 'Пользователь',
+    email: claims?.email?.trim() || '',
+    status: 'AUTH_STATUS_ACTIVE',
+    lastLoginAt: new Date().toISOString(),
+  };
+}
+
+function mergeProfile(current, remote) {
+  const base = current || {};
+
+  return {
+    ...base,
+    userId: remote?.userId ?? base.userId ?? null,
+    username: (remote?.username || base.username || '').trim(),
+    email: (remote?.email || base.email || '').trim(),
+    status: remote?.status || base.status || 'AUTH_STATUS_ACTIVE',
+    createdAt: remote?.createdAt ?? base.createdAt ?? null,
+    lastLoginAt: base.lastLoginAt || new Date().toISOString(),
+  };
+}
+
 export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(readStoredProfile);
   const [accessToken, setAccessToken] = useState('');
   const [booting, setBooting] = useState(true);
+  const [oauthError, setOauthError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
+
+    if (initialOAuthCallback) {
+      runOAuthCallback(initialOAuthCallback)
+        .then((tokens) => {
+          if (cancelled) return;
+
+          const nextProfile = profileFromOAuth({
+            userId: tokens.user_id,
+            accessToken: tokens.access_token,
+          });
+
+          storeProfile(nextProfile);
+          setProfile(nextProfile);
+          setAccessToken(tokens.access_token);
+          setOauthError('');
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          setOauthError(oauthErrorMessage(error));
+        })
+        .finally(() => {
+          if (!cancelled) setBooting(false);
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     async function restoreSession() {
       const storedProfile = readStoredProfile();
@@ -118,9 +264,72 @@ export function AuthProvider({ children }) {
     storeProfile(nextProfile);
     setProfile(nextProfile);
     setAccessToken(tokens.access_token);
+    setOauthError('');
 
     return nextProfile;
   }, []);
+
+  const startOAuth = useCallback(async (provider = 'google') => {
+    setOauthError('');
+
+    const normalizedProvider = provider.toLowerCase();
+    const { verifier, challenge } = await createPkcePair();
+    const response = await oauthConnectRequest({
+      provider: normalizedProvider,
+      redirect_uri: getOAuthRedirectUri(),
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+      code_verifier: verifier,
+    });
+
+    if (!response?.authorization_url || !response?.oauth_state) {
+      throw new Error('Не удалось получить ссылку для входа через Google.');
+    }
+
+    storePendingOAuth({
+      provider: normalizedProvider,
+      state: response.oauth_state,
+    });
+    window.location.assign(response.authorization_url);
+  }, []);
+
+  const clearOAuthError = useCallback(() => {
+    setOauthError('');
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!accessToken) return null;
+
+    const remote = await getProfileRequest(accessToken);
+    if (!remote) return null;
+
+    setProfile((current) => {
+      const nextProfile = mergeProfile(current, remote);
+      storeProfile(nextProfile);
+      return nextProfile;
+    });
+
+    return remote;
+  }, [accessToken]);
+
+  const updateProfile = useCallback(
+    async (username) => {
+      if (!accessToken) {
+        throw new Error('Сессия истекла. Войдите снова.');
+      }
+
+      const remote = await updateProfileRequest(accessToken, { username });
+
+      setProfile((current) => {
+        const nextProfile = mergeProfile(current, remote);
+        storeProfile(nextProfile);
+        return nextProfile;
+      });
+
+      return remote;
+    },
+    [accessToken],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -131,6 +340,7 @@ export function AuthProvider({ children }) {
       clearStoredProfile();
       setProfile(null);
       setAccessToken('');
+      setOauthError('');
     }
   }, []);
 
@@ -139,10 +349,26 @@ export function AuthProvider({ children }) {
       profile,
       accessToken,
       booting,
+      oauthError,
+      clearOAuthError,
       login,
       logout,
+      refreshProfile,
+      startOAuth,
+      updateProfile,
     }),
-    [accessToken, booting, login, logout, profile],
+    [
+      accessToken,
+      booting,
+      clearOAuthError,
+      login,
+      logout,
+      oauthError,
+      profile,
+      refreshProfile,
+      startOAuth,
+      updateProfile,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

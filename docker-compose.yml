@@ -209,6 +209,7 @@ services:
       GATEWAY_SSO_GRPC_ADDR: zapiski-sso:50051
       GATEWAY_AGENT_GRPC_ADDR: zapiski-agent:5678
       GATEWAY_GOAL_GRPC_ADDR: zapiski-goal:50054
+      GATEWAY_USER_GRPC_ADDR: zapiski-user:50053
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -217,6 +218,8 @@ services:
       zapiski-agent:
         condition: service_started
       zapiski-goal:
+        condition: service_started
+      zapiski-user:
         condition: service_started
 
   mailhog:

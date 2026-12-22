@@ -3,6 +3,7 @@ package user_service
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/qury53/GC_learn/platform/errors"
 	"github.com/qury53/GC_learn/user/internal/core/domain"
@@ -35,6 +36,16 @@ func (s *UserService) UpdateProfile(
 		return domain.UserProfile{}, fmt.Errorf(
 			"update profile: %w",
 			err,
+		)
+	}
+
+	cacheKey := s.cachClient.GenerateCacheKey("profile", fmt.Sprintf("%d", userID))
+	if err := s.cachClient.Set(ctx, cacheKey, user); err != nil {
+		s.log.Warn(
+			"failed to update profile cache",
+			slog.String("method", "UpdateProfile"),
+			slog.String("cacheKey", cacheKey),
+			slog.Any("error", err),
 		)
 	}
 

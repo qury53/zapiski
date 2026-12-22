@@ -18,7 +18,8 @@ func (r *UserRepository) UpdateProfile(
 	SET
 		username=$1,
 		email=$2,
-		version=version+1
+		version=version+1,
+		updated_at=now()
 	WHERE id=$3 AND version=$4
 	RETURNING ` + userColumns
 
@@ -34,6 +35,7 @@ func (r *UserRepository) UpdateProfile(
 	var model UserProfileModel
 	if err := row.Scan(
 		&model.ID,
+		&model.Version,
 		&model.Username,
 		&model.Email,
 		&model.State,

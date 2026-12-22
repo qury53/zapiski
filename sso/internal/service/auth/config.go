@@ -12,7 +12,7 @@ import (
 type Config struct {
 	JWTSecret       string        `envconfig:"JWT_SECRET" required:"true"`
 	RefreshTokenTTL time.Duration `envconfig:"REFRESH_TOKEN_TTL" default:"720h"`
-	AccessTokenTTL  time.Duration `envconfig:"ACCESS_TOKEN_TTL" default:"900s"`
+	AccessTokenTTL  time.Duration `envconfig:"ACCESS_TOKEN_TTL" default:"1h"`
 
 	//мб лишнее хз, уже есть в клиенте, но в env все равно прописал хуле
 	//GoogleClientID           string        `envconfig:"GOOGLE_CLIENT_ID" required:"true"`

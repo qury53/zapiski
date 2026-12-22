@@ -21,6 +21,7 @@ func (r *UserRepository) GetUserByID(
 	var userModel UserProfileModel
 	if err := row.Scan(
 		&userModel.ID,
+		&userModel.Version,
 		&userModel.Username,
 		&userModel.Email,
 		&userModel.State,
