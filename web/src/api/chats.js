@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { ApiError, apiRequest } from './client.js';
 
 export async function createChat(token, mode = 'full') {
   const data = await apiRequest('/chats', { method: 'POST', token, body: { mode } });
@@ -15,12 +15,109 @@ export async function listMessages(token, chatId) {
   return (data?.messages || []).map(mapMessage);
 }
 
-export async function sendChatMessage(token, chatId, content) {
+export async function sendChatMessage(token, chatId, content, model = '') {
   return apiRequest(`/chats/${chatId}/messages`, {
     method: 'POST',
     token,
-    body: { content },
+    body: model ? { content, model } : { content },
   });
+}
+
+// Отправляет сообщение и читает потоковый SSE-ответ.
+// onDelta вызывается для каждой порции текста, результат — финальное событие done.
+export async function streamChatMessage(
+  token,
+  chatId,
+  content,
+  { onDelta, signal, model = '' } = {},
+) {
+  const response = await fetch(`/api/v1/chats/${chatId}/messages`, {
+    method: 'POST',
+    credentials: 'include',
+    signal,
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(model ? { content, model } : { content }),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    let payload = null;
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = { message: text };
+      }
+    }
+    throw new ApiError(
+      payload?.message || payload?.error || `HTTP ${response.status}`,
+      response.status,
+      payload,
+    );
+  }
+
+  if (!response.body) {
+    throw new ApiError('Браузер не поддерживает потоковый ответ', response.status, null);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result = null;
+
+  const handleEvent = (rawEvent) => {
+    for (const line of rawEvent.split('\n')) {
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (!data) continue;
+
+      let event;
+      try {
+        event = JSON.parse(data);
+      } catch {
+        continue;
+      }
+
+      if (event.error) {
+        throw new ApiError(event.error, response.status, event);
+      }
+      if (event.content) {
+        onDelta?.(event.content);
+      }
+      if (event.done) {
+        result = event;
+      }
+    }
+  };
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+      let index;
+      while ((index = buffer.indexOf('\n\n')) !== -1) {
+        const rawEvent = buffer.slice(0, index);
+        buffer = buffer.slice(index + 2);
+        handleEvent(rawEvent);
+      }
+    }
+
+    buffer += decoder.decode().replace(/\r\n/g, '\n');
+    if (buffer.trim()) {
+      handleEvent(buffer);
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+
+  return result;
 }
 
 export async function deleteChat(token, chatId) {

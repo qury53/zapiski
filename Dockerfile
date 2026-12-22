@@ -13,6 +13,7 @@ COPY agent/go.mod agent/go.sum ./agent/
 COPY api/go.mod api/go.sum ./api/
 COPY user/go.mod ./user/
 COPY goal/go.mod goal/go.sum ./goal/
+COPY bot/go.mod bot/go.sum ./bot/
 
 COPY platform ./platform
 COPY shared ./shared
@@ -21,6 +22,7 @@ COPY agent ./agent
 COPY api ./api
 COPY user ./user
 COPY goal ./goal
+COPY bot ./bot
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

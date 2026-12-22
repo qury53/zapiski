@@ -3,6 +3,7 @@ package quiz
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
@@ -33,6 +34,8 @@ func (s *QuizService) GenerateQuiz(
 	ctx context.Context,
 	req ports.GenerateQuizRequest,
 ) (ports.Quiz, error) {
+	req.Model = strings.TrimSpace(req.Model)
+
 	if err := validateGenerateQuizRequest(req); err != nil {
 		return ports.Quiz{}, fmt.Errorf("generate quiz: %w", err)
 	}
@@ -162,6 +165,10 @@ func (s *QuizService) ListUserAttempts(
 }
 
 func validateGenerateQuizRequest(req ports.GenerateQuizRequest) error {
+	if len([]rune(req.Model)) > 100 {
+		return fmt.Errorf("invalid model: %w", core_errors.ErrInvalidArgument)
+	}
+
 	if req.NoteID == nil && req.DocumentID == nil {
 		return fmt.Errorf("note_id or document_id is required: %w", core_errors.ErrInvalidArgument)
 	}

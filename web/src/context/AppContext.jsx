@@ -291,11 +291,12 @@ export function AppProvider({ children }) {
   const clearChatFocus = useCallback(() => setChatFocusId(null), []);
 
   const sendMessage = useCallback(
-    async (chatId, text) => {
+    async (chatId, text, model = '') => {
       const content = text.trim();
       if (!content || !accessToken) return;
 
-      const tempId = uid('msg');
+      const tempUserId = uid('msg');
+      const tempAssistantId = uid('msg');
       const now = new Date().toISOString();
       setChats((current) =>
         current.map((item) =>
@@ -307,7 +308,14 @@ export function AppProvider({ children }) {
                 updatedAt: now,
                 messages: [
                   ...item.messages,
-                  { id: tempId, role: 'user', content, createdAt: now },
+                  { id: tempUserId, role: 'user', content, createdAt: now },
+                  {
+                    id: tempAssistantId,
+                    role: 'assistant',
+                    content: '',
+                    createdAt: now,
+                    streaming: true,
+                  },
                 ],
               }
             : item,
@@ -315,8 +323,28 @@ export function AppProvider({ children }) {
       );
 
       setTypingChatId(chatId);
+      let streamed = '';
       try {
-        await chatsApi.sendChatMessage(accessToken, chatId, content);
+        await chatsApi.streamChatMessage(accessToken, chatId, content, {
+          model,
+          onDelta: (delta) => {
+            streamed += delta;
+            setChats((current) =>
+              current.map((item) =>
+                item.id === chatId
+                  ? {
+                      ...item,
+                      messages: item.messages.map((message) =>
+                        message.id === tempAssistantId
+                          ? { ...message, content: streamed }
+                          : message,
+                      ),
+                    }
+                  : item,
+              ),
+            );
+          },
+        });
         const messages = await chatsApi.listMessages(accessToken, chatId);
         setChats((current) =>
           current.map((item) =>
@@ -334,7 +362,12 @@ export function AppProvider({ children }) {
         setChats((current) =>
           current.map((item) =>
             item.id === chatId
-              ? { ...item, messages: item.messages.filter((m) => m.id !== tempId) }
+              ? {
+                  ...item,
+                  messages: item.messages.filter(
+                    (m) => m.id !== tempUserId && m.id !== tempAssistantId,
+                  ),
+                }
               : item,
           ),
         );
@@ -536,7 +569,7 @@ export function AppProvider({ children }) {
   const clearQuizPreset = useCallback(() => setQuizPreset(null), []);
 
   const createQuiz = useCallback(
-    async ({ sourceType, sourceId, questionCount, title }) => {
+    async ({ sourceType, sourceId, questionCount, title, model }) => {
       if (!accessToken) return null;
       const source =
         sourceType === 'note'
@@ -545,6 +578,7 @@ export function AppProvider({ children }) {
       const sourceTitle = title?.trim() || source?.title || source?.filename || 'Новый квиз';
       const payload = {
         question_count: Number(questionCount) || 5,
+        ...(model?.trim() ? { model: model.trim() } : {}),
         ...(sourceType === 'note'
           ? { note_id: Number(sourceId) }
           : { document_id: Number(sourceId) }),

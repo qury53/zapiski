@@ -11,7 +11,12 @@ type ChatService interface {
 	CreateChat(ctx context.Context, req ports.CreateChatRequest) (ports.Chat, error)
 	GetChats(ctx context.Context) ([]ports.Chat, error)
 	GetMessages(ctx context.Context, chatID int64) ([]ports.Message, error)
-	ChatCompletion(ctx context.Context, chatID int64, req ports.ChatCompletionRequest) (ports.ChatCompletionResponse, error)
+	ChatCompletion(
+		ctx context.Context,
+		chatID int64,
+		req ports.ChatCompletionRequest,
+		onChunk func(ports.ChatCompletionChunk) error,
+	) (ports.ChatCompletionResponse, error)
 	DeleteChat(ctx context.Context, chatID int64) error
 }
 

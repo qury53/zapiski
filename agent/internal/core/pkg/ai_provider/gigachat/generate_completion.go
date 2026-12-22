@@ -26,6 +26,25 @@ func (p *GCProvider) GenerateCompletion(
 	return ai_provider_gc_models.ToDomainResponse(dtoResponse), nil
 }
 
+// StreamCompletion у провайдера GigaChat: потоковый режим не поддерживается,
+// отдаём готовый ответ одной порцией. Провайдер устаревший, используется SmartAPI.
+func (p *GCProvider) StreamCompletion(
+	ctx context.Context,
+	request domain.ChatRequest,
+	onDelta func(delta string) error,
+) (domain.ChatResponse, error) {
+	resp, err := p.GenerateCompletion(ctx, request)
+	if err != nil {
+		return domain.ChatResponse{}, err
+	}
+	if onDelta != nil && resp.Content != "" {
+		if err := onDelta(resp.Content); err != nil {
+			return domain.ChatResponse{}, err
+		}
+	}
+	return resp, nil
+}
+
 func (p *GCProvider) generateCompletion(
 	ctx context.Context,
 	request ai_provider_gc_models.ChatCompletionRequest,

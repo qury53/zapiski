@@ -20,6 +20,12 @@ type AgentService interface {
 		request domain.ChatRequest,
 	) (domain.ChatResponse, error)
 
+	GenerateCompletionStream(
+		ctx context.Context,
+		request domain.ChatRequest,
+		onChunk func(domain.ChatStreamChunk) error,
+	) (domain.ChatResponse, error)
+
 	GetChats(
 		ctx context.Context,
 		user_id int,

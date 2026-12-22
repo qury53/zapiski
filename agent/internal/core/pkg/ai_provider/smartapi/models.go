@@ -29,6 +29,27 @@ type ChatResponseDto struct {
 	Created int64    `json:"created"`
 }
 
+// ChatStreamResponseDto — чанк SSE-ответа в формате OpenAI.
+type ChatStreamResponseDto struct {
+	ID      string         `json:"id"`
+	Object  string         `json:"object"`
+	Model   string         `json:"model"`
+	Choices []StreamChoice `json:"choices"`
+	Usage   *Usage         `json:"usage"`
+	Created int64          `json:"created"`
+}
+
+type StreamChoice struct {
+	Delta        StreamDelta `json:"delta"`
+	FinishReason *string     `json:"finish_reason"`
+	Index        int         `json:"index"`
+}
+
+type StreamDelta struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
 type Choice struct {
 	Message      MessageDto `json:"message"`
 	FinishReason string     `json:"finish_reason"`
@@ -41,7 +62,7 @@ type Usage struct {
 	TotalTokens      int `json:"total_tokens"`
 }
 
-func domainReqToDto(req domain.ChatRequest) ChatRequestDto {
+func domainReqToDto(req domain.ChatRequest, stream bool) ChatRequestDto {
 	msgs := make([]MessageDto, len(req.Messages))
 	for i, m := range req.Messages {
 		msgs[i] = MessageDto{
@@ -51,9 +72,9 @@ func domainReqToDto(req domain.ChatRequest) ChatRequestDto {
 	}
 
 	return ChatRequestDto{
-		Dto:         req.Model, // поле с тегом `json:"model"`
+		Dto:         string(req.Model), // поле с тегом `json:"model"`
 		Messages:    msgs,
-		Stream:      false,
+		Stream:      stream,
 		MaxTokens:   req.MaxTokens,
 		Temperature: req.Temperature,
 	}
@@ -68,7 +89,7 @@ func dtoResponseToDomain(dto ChatResponseDto) (domain.ChatResponse, error) {
 
 	return domain.ChatResponse{
 		ThreadID:     dto.ID,
-		Model:        dto.Model,
+		Model:        domain.ChatModel(dto.Model),
 		Content:      choice.Message.Content,
 		FinishReason: domain.FinishReason(choice.FinishReason),
 		Usage: domain.Usage{

@@ -22,7 +22,7 @@ func (s *QuizService) GenerateQuiz(
 	source domain.QuizSource,
 	refID int64,
 	questionCount int32,
-	model string,
+	model domain.ChatModel,
 	chatMode int,
 ) (domain.Quiz, error) {
 

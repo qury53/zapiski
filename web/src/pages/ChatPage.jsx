@@ -12,8 +12,11 @@ import {
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import Markdown from '../components/Markdown.jsx';
+import ModelPicker from '../components/ModelPicker.jsx';
 import { useApp } from '../context/AppContext.jsx';
 import { cn, formatRelative, formatTime, plural } from '../utils/format.js';
+import { readChatModels, saveChatModel } from '../utils/models.js';
 
 const quickPrompts = [
   'Объясни тему простыми словами',
@@ -38,12 +41,20 @@ export default function ChatPage() {
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
+  const [chatModels, setChatModels] = useState(readChatModels);
   const messagesEndRef = useRef(null);
 
   const selectedChat = useMemo(
     () => chats.find((chat) => chat.id === selectedId) ?? chats[0] ?? null,
     [chats, selectedId],
   );
+
+  const chatModel = selectedChat ? chatModels[selectedChat.id] || '' : '';
+
+  const handleModelChange = (model) => {
+    if (!selectedChat) return;
+    setChatModels(saveChatModel(selectedChat.id, model));
+  };
 
   useEffect(() => {
     if (chats.length === 0) {
@@ -62,9 +73,11 @@ export default function ChatPage() {
     clearChatFocus();
   }, [chatFocusId, clearChatFocus]);
 
+  const lastMessageLength = selectedChat?.messages.at(-1)?.content.length ?? 0;
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [selectedChat?.id, selectedChat?.messages.length, typingChatId]);
+  }, [selectedChat?.id, selectedChat?.messages.length, typingChatId, lastMessageLength]);
 
   const filteredChats = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -79,7 +92,7 @@ export default function ChatPage() {
 
   const handleSend = (value = draft) => {
     if (!selectedChat || !value.trim() || isTyping) return;
-    sendMessage(selectedChat.id, value);
+    sendMessage(selectedChat.id, value, chatModel);
     setDraft('');
   };
 
@@ -227,8 +240,11 @@ export default function ChatPage() {
               )}
 
               {selectedChat.messages.map((message) => {
+                const isAssistant = message.role === 'assistant';
+                const isWaiting = isAssistant && message.streaming && !message.content;
                 const noteSaved =
-                  message.role === 'assistant' &&
+                  isAssistant &&
+                  !message.streaming &&
                   notes.some(
                     (note) => Number(note.sourceMessageId) === Number(message.id),
                   );
@@ -238,7 +254,7 @@ export default function ChatPage() {
                   className={cn('message', message.role === 'user' && 'user')}
                 >
                   <span className="message-avatar">
-                    {message.role === 'assistant' ? (
+                    {isAssistant ? (
                       <Sparkles size={16} />
                     ) : (
                       <User size={16} />
@@ -246,13 +262,34 @@ export default function ChatPage() {
                   </span>
                   <div className="message-body">
                     <div className="message-meta">
-                      <strong>
-                        {message.role === 'assistant' ? 'Записки AI' : 'Вы'}
-                      </strong>
-                      <time>{formatTime(message.createdAt)}</time>
+                      <strong>{isAssistant ? 'Записки AI' : 'Вы'}</strong>
+                      {isWaiting ? (
+                        <span>печатает…</span>
+                      ) : (
+                        <time>{formatTime(message.createdAt)}</time>
+                      )}
                     </div>
-                    <div className="message-bubble">{message.content}</div>
-                    {message.role === 'assistant' && (
+                    {isWaiting ? (
+                      <div className="typing" aria-label="Ассистент печатает">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          'message-bubble',
+                          isAssistant && 'markdown-bubble',
+                        )}
+                      >
+                        {isAssistant ? (
+                          <Markdown>{message.content}</Markdown>
+                        ) : (
+                          message.content
+                        )}
+                      </div>
+                    )}
+                    {isAssistant && !message.streaming && (
                       <button
                         className={cn(
                           'message-action',
@@ -278,25 +315,6 @@ export default function ChatPage() {
                 );
               })}
 
-              {isTyping && (
-                <article className="message">
-                  <span className="message-avatar">
-                    <Sparkles size={16} />
-                  </span>
-                  <div className="message-body">
-                    <div className="message-meta">
-                      <strong>Записки AI</strong>
-                      <span>печатает…</span>
-                    </div>
-                    <div className="typing" aria-label="Ассистент печатает">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-                  </div>
-                </article>
-              )}
-
               <div ref={messagesEndRef} />
             </div>
 
@@ -319,7 +337,12 @@ export default function ChatPage() {
                 </button>
               </div>
               <div className="composer-hint">
-                Enter — отправить, Shift + Enter — новая строка
+                <span>Enter — отправить, Shift + Enter — новая строка</span>
+                <ModelPicker
+                  compact
+                  value={chatModel}
+                  onChange={handleModelChange}
+                />
               </div>
             </div>
           </>

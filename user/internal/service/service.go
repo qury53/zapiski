@@ -24,6 +24,12 @@ type UserRepository interface {
 		ctx context.Context,
 		user_id int64,
 	) (domain.UserProfile, error)
+
+	UpdateProfile(
+		ctx context.Context,
+		userID int64,
+		user domain.UserProfile,
+	) (domain.UserProfile, error)
 }
 
 type CacheClient interface {

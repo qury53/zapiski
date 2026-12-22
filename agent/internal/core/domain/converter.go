@@ -1,12 +1,75 @@
 package domain
 
 import (
-	agentV1 "shared/pkg/proto/agent/v1"
+	agentv1 "shared/pkg/proto/agent/v1"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func RequestDtoToDomain(dto *agentV1.ChatRequest) ChatRequest {
+func ToProtoChatModel(m ChatModel) agentv1.ChatModel {
+	switch m {
+	case ClaudeFable5:
+		return agentv1.ChatModel_CLAUDE_FABLE_5
+	case ClaudeFable5_1:
+		return agentv1.ChatModel_CLAUDE_FABLE_5_1
+	case ClaudeFable5_2:
+		return agentv1.ChatModel_CLAUDE_FABLE_5_2
+	case ClaudeHaiku5_5:
+		return agentv1.ChatModel_CLAUDE_HAIKU_5_5
+	case ClaudeOpus4_6:
+		return agentv1.ChatModel_CLAUDE_OPUS_4_6
+	case ClaudeOpus4_8:
+		return agentv1.ChatModel_CLAUDE_OPUS_4_8
+	case ClaudeOpus5:
+		return agentv1.ChatModel_CLAUDE_OPUS_5
+	case ClaudeOpus5_5:
+		return agentv1.ChatModel_CLAUDE_OPUS_5_5
+	case ClaudeSonnet4_6:
+		return agentv1.ChatModel_CLAUDE_SONNET_4_6
+	case ClaudeSonnet5:
+		return agentv1.ChatModel_CLAUDE_SONNET_5
+	case ClaudeSonnet5_5:
+		return agentv1.ChatModel_CLAUDE_SONNET_5_5
+	case DeepseekV4Flash:
+		return agentv1.ChatModel_DEEPSEEK_V4_FLASH
+	case DeepseekV4Pro:
+		return agentv1.ChatModel_DEEPSEEK_V4_PRO
+	case DeepseekV4_1Flash:
+		return agentv1.ChatModel_DEEPSEEK_V4_1_FLASH
+	case Gemini3_1Pro:
+		return agentv1.ChatModel_GEMINI_3_1_PRO
+	case Gemini3_8Flash:
+		return agentv1.ChatModel_GEMINI_3_8_FLASH
+	case Gemini4Argon:
+		return agentv1.ChatModel_GEMINI_4_ARGON
+	case Gemini4Carbon:
+		return agentv1.ChatModel_GEMINI_4_CARBON
+	case KimiK2_6:
+		return agentv1.ChatModel_KIMI_K_2_6
+	case KimiK2_7Code:
+		return agentv1.ChatModel_KIMI_K_2_7_CODE
+	case KimiK3:
+		return agentv1.ChatModel_KIMI_K_3
+	case KimiK3_1Pro:
+		return agentv1.ChatModel_KIMI_K_3_1_PRO
+	case Gpt6Astra:
+		return agentv1.ChatModel_GPT_6_ASTRA
+	case Gpt6Luna:
+		return agentv1.ChatModel_GPT_6_LUNA
+	case Gpt6Sol:
+		return agentv1.ChatModel_GPT_6_SOL
+	case Gpt6_1Sol:
+		return agentv1.ChatModel_GPT_6_1_SOL
+	case Gpt6_2Astra:
+		return agentv1.ChatModel_GPT_6_2_ASTRA
+	case Gpt6_3Astra:
+		return agentv1.ChatModel_GPT_6_3_ASTRA
+	default:
+		return agentv1.ChatModel_MODEL_UNSPECIFIED
+	}
+}
+
+func RequestDtoToDomain(dto *agentv1.ChatRequest) ChatRequest {
 	if dto == nil {
 		return ChatRequest{}
 	}
@@ -21,7 +84,7 @@ func RequestDtoToDomain(dto *agentV1.ChatRequest) ChatRequest {
 	}
 
 	result := ChatRequest{
-		Model:    dto.GetModel(),
+		Model:    ToDomainChatModel(dto.Model),
 		Messages: messages,
 		UserID:   int(dto.GetUserId()),
 		ChatMode: ChatModeFromProto(dto.GetMode()),
@@ -47,67 +110,64 @@ func RequestDtoToDomain(dto *agentV1.ChatRequest) ChatRequest {
 
 // ChatModeFromProto маппит protobuf enum в доменный режим чата.
 // UNSPECIFIED означает «как в БД по умолчанию» — full.
-func ChatModeFromProto(mode agentV1.ChatMode) ChatMode {
+func ChatModeFromProto(mode agentv1.ChatMode) ChatMode {
 	switch mode {
-	case agentV1.ChatMode_CHAT_MODE_SUPPORT:
+	case agentv1.ChatMode_CHAT_MODE_SUPPORT:
 		return ModeSupport
-	case agentV1.ChatMode_CHAT_MODE_FULL:
+	case agentv1.ChatMode_CHAT_MODE_FULL:
 		return ModeFull
 	default:
 		return ModeFull
 	}
 }
 
-func RoleFromProto(role agentV1.Role) Role {
+func RoleFromProto(role agentv1.Role) Role {
 	switch role {
-	case agentV1.Role_ROLE_SYSTEM:
+	case agentv1.Role_ROLE_SYSTEM:
 		return RoleSystem
-	case agentV1.Role_ROLE_USER:
+	case agentv1.Role_ROLE_USER:
 		return RoleUser
-	case agentV1.Role_ROLE_ASSISTANT:
+	case agentv1.Role_ROLE_ASSISTANT:
 		return RoleAssistant
-	case agentV1.Role_ROLE_TOOL:
+	case agentv1.Role_ROLE_TOOL:
 		return RoleTool
-	case agentV1.Role_ROLE_UNSPECIFIED:
+	case agentv1.Role_ROLE_UNSPECIFIED:
 		fallthrough
 	default:
 		return ""
 	}
 }
 
-func ResponseDtoToDomain(dto *agentV1.ChatResponse) ChatResponse {
-	if dto == nil {
-		return ChatResponse{}
-	}
-
-	return ChatResponse{
-		ThreadID:     dto.GetThreadId(),
-		Model:        dto.GetModel(),
-		Content:      dto.GetContent(),
-		FinishReason: FinishReasonFromProto(dto.GetFinishReason()),
-		Usage:        UsageFromProto(dto.GetUsage()),
-		CreatedAt:    dto.GetCreatedAt().AsTime(),
+func StreamChunkDomainToDto(chunk ChatStreamChunk) *agentv1.ChatStreamChunk {
+	return &agentv1.ChatStreamChunk{
+		Content:      chunk.Content,
+		Done:         chunk.Done,
+		ThreadId:     chunk.ThreadID,
+		Model:        ToProtoChatModel(chunk.Model),
+		FinishReason: FinishReasonToProto(chunk.FinishReason),
+		Usage:        UsageToProto(chunk.Usage),
+		CreatedAt:    timestamppb.New(chunk.CreatedAt),
 	}
 }
 
-func FinishReasonFromProto(reason agentV1.FinishReason) FinishReason {
+func FinishReasonFromProto(reason agentv1.FinishReason) FinishReason {
 	switch reason {
-	case agentV1.FinishReason_FINISH_REASON_STOP:
+	case agentv1.FinishReason_FINISH_REASON_STOP:
 		return FinishReasonStop
-	case agentV1.FinishReason_FINISH_REASON_LENGTH:
+	case agentv1.FinishReason_FINISH_REASON_LENGTH:
 		return FinishReasonLength
-	case agentV1.FinishReason_FINISH_REASON_TOOL_CALLS:
+	case agentv1.FinishReason_FINISH_REASON_TOOL_CALLS:
 		return FinishReasonToolCalls
-	case agentV1.FinishReason_FINISH_REASON_CONTENT_FILTER:
+	case agentv1.FinishReason_FINISH_REASON_CONTENT_FILTER:
 		return FinishReasonContentFilter
-	case agentV1.FinishReason_FINISH_REASON_UNSPECIFIED:
+	case agentv1.FinishReason_FINISH_REASON_UNSPECIFIED:
 		fallthrough
 	default:
 		return ""
 	}
 }
 
-func UsageFromProto(dto *agentV1.Usage) Usage {
+func UsageFromProto(dto *agentv1.Usage) Usage {
 	if dto == nil {
 		return Usage{}
 	}
@@ -120,34 +180,23 @@ func UsageFromProto(dto *agentV1.Usage) Usage {
 	}
 }
 
-func ResponseDomainToDto(resp ChatResponse) *agentV1.ChatResponse {
-	return &agentV1.ChatResponse{
-		ThreadId:     resp.ThreadID,
-		Model:        resp.Model,
-		Content:      resp.Content,
-		FinishReason: FinishReasonToProto(resp.FinishReason),
-		Usage:        UsageToProto(resp.Usage),
-		CreatedAt:    timestamppb.New(resp.CreatedAt),
-	}
-}
-
-func FinishReasonToProto(reason FinishReason) agentV1.FinishReason {
+func FinishReasonToProto(reason FinishReason) agentv1.FinishReason {
 	switch reason {
 	case FinishReasonStop:
-		return agentV1.FinishReason_FINISH_REASON_STOP
+		return agentv1.FinishReason_FINISH_REASON_STOP
 	case FinishReasonLength:
-		return agentV1.FinishReason_FINISH_REASON_LENGTH
+		return agentv1.FinishReason_FINISH_REASON_LENGTH
 	case FinishReasonToolCalls:
-		return agentV1.FinishReason_FINISH_REASON_TOOL_CALLS
+		return agentv1.FinishReason_FINISH_REASON_TOOL_CALLS
 	case FinishReasonContentFilter:
-		return agentV1.FinishReason_FINISH_REASON_CONTENT_FILTER
+		return agentv1.FinishReason_FINISH_REASON_CONTENT_FILTER
 	default:
-		return agentV1.FinishReason_FINISH_REASON_UNSPECIFIED
+		return agentv1.FinishReason_FINISH_REASON_UNSPECIFIED
 	}
 }
 
-func UsageToProto(usage Usage) *agentV1.Usage {
-	return &agentV1.Usage{
+func UsageToProto(usage Usage) *agentv1.Usage {
+	return &agentv1.Usage{
 		InputTokens:  int32(usage.InputTokens),
 		OutputTokens: int32(usage.OutputTokens),
 		TotalTokens:  int32(usage.TotalTokens),

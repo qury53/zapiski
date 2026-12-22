@@ -252,3 +252,29 @@ func (_c *MockUserService_GetUsers_Call) RunAndReturn(run func(ctx context.Conte
 	_c.Call.Return(run)
 	return _c
 }
+
+// UpdateProfile provides a mock function for the type MockUserService
+func (_mock *MockUserService) UpdateProfile(ctx context.Context, userID int64, patch domain.UserPatch) (domain.UserProfile, error) {
+	ret := _mock.Called(ctx, userID, patch)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateProfile")
+	}
+
+	var r0 domain.UserProfile
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserPatch) (domain.UserProfile, error)); ok {
+		return returnFunc(ctx, userID, patch)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserPatch) domain.UserProfile); ok {
+		r0 = returnFunc(ctx, userID, patch)
+	} else {
+		r0 = ret.Get(0).(domain.UserProfile)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, domain.UserPatch) error); ok {
+		r1 = returnFunc(ctx, userID, patch)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}

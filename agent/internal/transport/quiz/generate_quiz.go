@@ -49,7 +49,7 @@ func (t *QuizTransport) GenerateQuiz(
 		source,
 		refID,
 		req.GetQuestionCount(),
-		req.GetModel(),
+		domain.ChatModel(req.GetModel()),
 		int(req.GetChatMode()),
 	)
 	if err != nil {

@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -92,7 +92,6 @@ func NewApp(
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(30 * time.Second))
 	r.Use(middleware.CleanPath)
 	r.Use(middleware.Compress(5))
 
@@ -141,7 +140,15 @@ func NewApp(
 		log.Warn("web assets not found, frontend will not be served")
 	}
 
+	// Потоковый ответ ассистента может идти дольше общего таймаута,
+	// поэтому этот маршрут регистрируется без middleware.Timeout.
 	r.Group(func(r chi.Router) {
+		r.Use(auth.RequireAuth(authValidator))
+		r.Post("/api/v1/chats/{chat_id}/messages", chatHandler.ChatCompletion)
+	})
+
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.Timeout(30 * time.Second))
 		r.Use(auth.RequireAuth(authValidator))
 
 		r.Route("/api/v1/quizzes", func(r chi.Router) {
@@ -179,7 +186,6 @@ func NewApp(
 			r.Post("/", chatHandler.CreateChat)
 			r.Get("/", chatHandler.GetChats)
 			r.Get("/{chat_id}/messages", chatHandler.GetMessages)
-			r.Post("/{chat_id}/messages", chatHandler.ChatCompletion)
 			r.Delete("/{chat_id}", chatHandler.DeleteChat)
 		})
 

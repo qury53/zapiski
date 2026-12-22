@@ -2,69 +2,80 @@ syntax = "proto3";
 
 package user.v1;
 
-option go_package = "github.com/qury/zapiski/gen/user/v1;userv1";
-
 import "google/protobuf/timestamp.proto";
 
+option go_package = "github.com/qury/zapiski/gen/user/v1;userv1";
+
 service User {
-    rpc GetUserByID(GetUserByIDRequest) returns (GetUserByIDResponse);
-    rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
-    rpc GetUserStatisctics(GetUserStatisticsRequest) returns (GetUserStatisticsResponse);
+  rpc GetUserByID(GetUserByIDRequest) returns (GetUserByIDResponse);
+  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+  rpc GetUserStatisctics(GetUserStatisticsRequest) returns (GetUserStatisticsResponse);
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+}
+
+message UpdateProfileRequest {
+  optional string username = 1;
+  optional string email = 2;
+}
+
+message UpdateProfileResponse {
+  UserProfile profile = 1;
 }
 
 message GetUserStatisticsRequest {
-    StatisticsPeriod period = 1;
+  StatisticsPeriod period = 1;
 }
 
 message GetUserStatisticsResponse {
-    UserStatistics statistics = 1;
+  UserStatistics statistics = 1;
 }
 
 enum StatisticsPeriod {
-    STATISTICS_PERIOD_UNSPECIFIED = 0;
-    STATISTICS_PERIOD_DAY = 1;
-    STATISTICS_PERIOD_WEEK = 2;
-    STATISTICS_PERIOD_MONTH = 3;
-    STATISTICS_PERIOD_YEAR = 4;
-    STATISTICS_PERIOD_TOTAL = 5;
+  STATISTICS_PERIOD_UNSPECIFIED = 0;
+  STATISTICS_PERIOD_DAY = 1;
+  STATISTICS_PERIOD_WEEK = 2;
+  STATISTICS_PERIOD_MONTH = 3;
+  STATISTICS_PERIOD_YEAR = 4;
+  STATISTICS_PERIOD_TOTAL = 5;
 }
 
 message UserStatistics {
-    int64 total_notes = 1;
-    int64 token_spent = 2;
-    int64 quizes_completed = 3;
-    string avg_right_quiz = 4;
-    google.protobuf.Timestamp avg_quiz_completion_time = 5;
+  int64 total_notes = 1;
+  int64 token_spent = 2;
+  int64 quizes_completed = 3;
+  string avg_right_quiz = 4;
+  google.protobuf.Timestamp avg_quiz_completion_time = 5;
 }
 
 message GetUserByIDRequest {
-    int64 user_id = 1;
+  int64 user_id = 1;
 }
 
 message GetUserByIDResponse {
-    UserProfile user = 1;
+  UserProfile user = 1;
 }
 
 message GetUsersRequest {
-    optional int64 limit = 1;
-    optional int64 offset = 2;
+  optional int64 limit = 1;
+  optional int64 offset = 2;
 }
 
 message GetUsersResponse {
-    repeated UserProfile users = 1;
+  repeated UserProfile users = 1;
 }
 
 enum VerificationStatus {
-  VERIFICATION_STATUS_UNSPECIFIED          = 0;
-  VERIFICATION_STATUS_ACTIVE               = 1;
+  VERIFICATION_STATUS_UNSPECIFIED = 0;
+  VERIFICATION_STATUS_ACTIVE = 1;
   VERIFICATION_STATUS_PENDING_VERIFICATION = 2;
-  VERIFICATION_STATUS_BLOCKED              = 3;
+  VERIFICATION_STATUS_BLOCKED = 3;
 }
 
 message UserProfile {
-    int64                                  id         = 1;
-    string                                 username   = 2;
-    string                                 email      = 3;
-    VerificationStatus                     state      = 4;
-    google.protobuf.Timestamp              created_at = 5;
+  int64 id = 1;
+  string username = 2;
+  string email = 3;
+  VerificationStatus state = 4;
+  google.protobuf.Timestamp created_at = 5;
 }
+

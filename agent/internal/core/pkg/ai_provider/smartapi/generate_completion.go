@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
 	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
@@ -21,11 +22,13 @@ func (p *SmartAPIProvider) GenerateCompletion(
 	ctx context.Context,
 	request domain.ChatRequest,
 ) (domain.ChatResponse, error) {
-	if request.Model == "" {
-		request.Model = p.defaultModel
+	model := strings.TrimSpace(string(request.Model))
+	if model == "" {
+		model = strings.TrimSpace(p.defaultModel)
 	}
+	request.Model = domain.ChatModel(model)
 
-	dtoReq := domainReqToDto(request)
+	dtoReq := domainReqToDto(request, false)
 
 	p.log.Debug(
 		"starting completion generation",
