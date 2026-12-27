@@ -278,3 +278,49 @@ func (_mock *MockUserService) UpdateProfile(ctx context.Context, userID int64, p
 	}
 	return r0, r1
 }
+
+// MockUserService_UpdateProfile_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateProfile'
+type MockUserService_UpdateProfile_Call struct {
+	*mock.Call
+}
+
+// UpdateProfile is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - patch domain.UserPatch
+func (_e *MockUserService_Expecter) UpdateProfile(ctx any, userID any, patch any) *MockUserService_UpdateProfile_Call {
+	return &MockUserService_UpdateProfile_Call{Call: _e.mock.On("UpdateProfile", ctx, userID, patch)}
+}
+
+func (_c *MockUserService_UpdateProfile_Call) Run(run func(ctx context.Context, userID int64, patch domain.UserPatch)) *MockUserService_UpdateProfile_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 domain.UserPatch
+		if args[2] != nil {
+			arg2 = args[2].(domain.UserPatch)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserService_UpdateProfile_Call) Return(userProfile domain.UserProfile, err error) *MockUserService_UpdateProfile_Call {
+	_c.Call.Return(userProfile, err)
+	return _c
+}
+
+func (_c *MockUserService_UpdateProfile_Call) RunAndReturn(run func(ctx context.Context, userID int64, patch domain.UserPatch) (domain.UserProfile, error)) *MockUserService_UpdateProfile_Call {
+	_c.Call.Return(run)
+	return _c
+}

@@ -9,6 +9,7 @@ import (
 	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/qury53/GC_learn/platform/tracing"
 )
 
 type UserService struct {
@@ -20,14 +21,20 @@ func NewUserService(client ports.UserClient, log *logger.Logger) *UserService {
 	return &UserService{client: client, log: log}
 }
 
-func (s *UserService) GetProfile(ctx context.Context) (ports.UserProfile, error) {
+func (s *UserService) GetProfile(ctx context.Context) (resp ports.UserProfile, err error) {
+	ctx, span := tracing.StartSpan(ctx, "user.call_get_profile")
+	defer func() { tracing.EndSpan(span, err) }()
+
 	return s.client.GetProfile(ctx)
 }
 
 func (s *UserService) UpdateProfile(
 	ctx context.Context,
 	req ports.UpdateProfileRequest,
-) (ports.UserProfile, error) {
+) (resp ports.UserProfile, err error) {
+	ctx, span := tracing.StartSpan(ctx, "user.call_update_profile")
+	defer func() { tracing.EndSpan(span, err) }()
+
 	if req.Username == nil {
 		return ports.UserProfile{}, fmt.Errorf("username is required: %w", core_errors.ErrInvalidArgument)
 	}
@@ -42,6 +49,5 @@ func (s *UserService) UpdateProfile(
 	}
 
 	req.Username = &username
-
 	return s.client.UpdateProfile(ctx, req)
 }

@@ -7,12 +7,13 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
+
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
 	userv1 "shared/pkg/proto/user/v1"
-	"strings"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -39,6 +40,7 @@ import (
 	transport_user "github.com/qury53/GC_learn/api/internal/transport/user"
 	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/riandyrn/otelchi"
 	"google.golang.org/grpc"
 )
 
@@ -100,12 +102,17 @@ func NewApp(
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 
 	r := chi.NewRouter()
+	r.Use(otelchi.Middleware("api",
+		otelchi.WithChiRoutes(r),
+		otelchi.WithFilter(func(req *http.Request) bool {
+			return strings.HasPrefix(req.URL.Path, "/api/")
+		}),
+	))
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.CleanPath)
 	r.Use(middleware.Compress(5))
-
 	r.Route("/api/v1/auth", func(r chi.Router) {
 		r.Post("/register", ssoHandler.Register)
 		r.Post("/login", ssoHandler.Login)
@@ -198,6 +205,7 @@ func NewApp(
 			r.Post("/", chatHandler.CreateChat)
 			r.Get("/", chatHandler.GetChats)
 			r.Get("/{chat_id}/messages", chatHandler.GetMessages)
+			r.Get("/{chat_id}/documents", chatHandler.GetChatDocuments)
 			r.Delete("/{chat_id}", chatHandler.DeleteChat)
 		})
 

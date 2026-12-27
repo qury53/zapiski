@@ -10,6 +10,7 @@ import (
 	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/qury53/GC_learn/platform/tracing"
 )
 
 type GoalService struct {
@@ -25,6 +26,9 @@ func (s *GoalService) CreateGoal(
 	ctx context.Context,
 	req ports.CreateGoalRequest,
 ) (ports.Goal, error) {
+	ctx, span := tracing.StartSpan(ctx, "goal.create_goal")
+	defer span.End()
+
 	if req.ParentID != nil && *req.ParentID <= 0 {
 		return ports.Goal{}, fmt.Errorf("parent_id must be positive: %w", core_errors.ErrInvalidArgument)
 	}
@@ -56,6 +60,9 @@ func (s *GoalService) CreateGoal(
 }
 
 func (s *GoalService) GetGoal(ctx context.Context, id int64) (ports.Goal, error) {
+	ctx, span := tracing.StartSpan(ctx, "goal.get_goal")
+	defer span.End()
+
 	if id <= 0 {
 		return ports.Goal{}, fmt.Errorf("invalid goal id: %w", core_errors.ErrInvalidArgument)
 	}
@@ -77,6 +84,9 @@ func (s *GoalService) UpdateGoal(
 	id int64,
 	req ports.UpdateGoalRequest,
 ) (ports.Goal, error) {
+	ctx, span := tracing.StartSpan(ctx, "goal.update_goal")
+	defer span.End()
+
 	if id <= 0 {
 		return ports.Goal{}, fmt.Errorf("invalid goal id: %w", core_errors.ErrInvalidArgument)
 	}
@@ -123,6 +133,9 @@ func (s *GoalService) UpdateGoal(
 }
 
 func (s *GoalService) DeleteGoal(ctx context.Context, id int64) error {
+	ctx, span := tracing.StartSpan(ctx, "goal.delete_goal")
+	defer span.End()
+
 	if id <= 0 {
 		return fmt.Errorf("invalid goal id: %w", core_errors.ErrInvalidArgument)
 	}
@@ -138,6 +151,9 @@ func (s *GoalService) SetTelegramChatID(
 	ctx context.Context,
 	req ports.SetTelegramChatRequest,
 ) (*int64, error) {
+	ctx, span := tracing.StartSpan(ctx, "goal.set_telegram_chat_id")
+	defer span.End()
+
 	if req.TelegramChatID != nil && *req.TelegramChatID <= 0 {
 		return nil, fmt.Errorf("telegram_chat_id must be positive: %w", core_errors.ErrInvalidArgument)
 	}

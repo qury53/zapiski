@@ -41,6 +41,16 @@ func (s *ChatService) GetMessages(ctx context.Context, chatID int64) ([]ports.Me
 	return s.client.GetMessages(ctx, chatID)
 }
 
+func (s *ChatService) GetChatDocuments(
+	ctx context.Context,
+	chatID int64,
+) ([]ports.Document, error) {
+	if chatID <= 0 {
+		return nil, fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
+	}
+	return s.client.GetChatDocuments(ctx, chatID)
+}
+
 func (s *ChatService) ChatCompletion(
 	ctx context.Context,
 	chatID int64,
@@ -50,7 +60,21 @@ func (s *ChatService) ChatCompletion(
 	if chatID <= 0 {
 		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid chat id: %w", core_errors.ErrInvalidArgument)
 	}
-	if strings.TrimSpace(req.Content) == "" || len([]rune(req.Content)) > 20000 {
+
+	if len(req.DocumentIDs) > 5 {
+		return ports.ChatCompletionResponse{}, fmt.Errorf("too many documents, max 5: %w", core_errors.ErrInvalidArgument)
+	}
+	for _, id := range req.DocumentIDs {
+		if id <= 0 {
+			return ports.ChatCompletionResponse{}, fmt.Errorf("invalid document id: %w", core_errors.ErrInvalidArgument)
+		}
+	}
+
+	req.Content = strings.TrimSpace(req.Content)
+	if req.Content == "" && len(req.DocumentIDs) > 0 {
+		req.Content = "Проанализируй прикреплённый документ."
+	}
+	if req.Content == "" || len([]rune(req.Content)) > 20000 {
 		return ports.ChatCompletionResponse{}, fmt.Errorf("invalid message content: %w", core_errors.ErrInvalidArgument)
 	}
 	req.Model = strings.TrimSpace(req.Model)

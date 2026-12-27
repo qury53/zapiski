@@ -8,6 +8,7 @@ import (
 	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/qury53/GC_learn/platform/tracing"
 )
 
 type NoteService struct {
@@ -20,6 +21,9 @@ func NewNoteService(client ports.NoteClient, log *logger.Logger) *NoteService {
 }
 
 func (s *NoteService) CreateNote(ctx context.Context, req ports.CreateNoteRequest) (ports.Note, error) {
+	ctx, span := tracing.StartSpan(ctx, "notes.create_note")
+	defer span.End()
+
 	if err := validateContent(req.Title, req.Content); err != nil {
 		return ports.Note{}, err
 	}
@@ -30,6 +34,9 @@ func (s *NoteService) CreateNote(ctx context.Context, req ports.CreateNoteReques
 }
 
 func (s *NoteService) SaveNoteFromMessage(ctx context.Context, req ports.SaveNoteFromMessageRequest) (ports.Note, error) {
+	ctx, span := tracing.StartSpan(ctx, "notes.save_note_from_message")
+	defer span.End()
+
 	if req.MessageID <= 0 {
 		return ports.Note{}, fmt.Errorf("message_id must be positive: %w", core_errors.ErrInvalidArgument)
 	}
@@ -37,6 +44,9 @@ func (s *NoteService) SaveNoteFromMessage(ctx context.Context, req ports.SaveNot
 }
 
 func (s *NoteService) GetNote(ctx context.Context, id int64) (ports.Note, error) {
+	ctx, span := tracing.StartSpan(ctx, "note.get_note")
+	defer span.End()
+
 	if id <= 0 {
 		return ports.Note{}, fmt.Errorf("invalid note id: %w", core_errors.ErrInvalidArgument)
 	}
@@ -44,6 +54,9 @@ func (s *NoteService) GetNote(ctx context.Context, id int64) (ports.Note, error)
 }
 
 func (s *NoteService) ListNotes(ctx context.Context, req ports.ListNotesRequest) (ports.ListNotesResponse, error) {
+	ctx, span := tracing.StartSpan(ctx, "note.list_notes")
+	defer span.End()
+
 	if req.Limit != nil && (*req.Limit <= 0 || *req.Limit > 200) {
 		return ports.ListNotesResponse{}, fmt.Errorf("limit must be between 1 and 200: %w", core_errors.ErrInvalidArgument)
 	}
@@ -63,6 +76,9 @@ func (s *NoteService) ListNotes(ctx context.Context, req ports.ListNotesRequest)
 }
 
 func (s *NoteService) UpdateNote(ctx context.Context, id int64, req ports.UpdateNoteRequest) (ports.Note, error) {
+	ctx, span := tracing.StartSpan(ctx, "note.update_note")
+	defer span.End()
+
 	if id <= 0 {
 		return ports.Note{}, fmt.Errorf("invalid note id: %w", core_errors.ErrInvalidArgument)
 	}
@@ -76,6 +92,9 @@ func (s *NoteService) UpdateNote(ctx context.Context, id int64, req ports.Update
 }
 
 func (s *NoteService) DeleteNote(ctx context.Context, id int64, version *int64) error {
+	ctx, span := tracing.StartSpan(ctx, "note.delete_note")
+	defer span.End()
+
 	if id <= 0 {
 		return fmt.Errorf("invalid note id: %w", core_errors.ErrInvalidArgument)
 	}

@@ -68,6 +68,28 @@ func (c *ChatClient) GetMessages(ctx context.Context, chatID int64) ([]ports.Mes
 	return messages, nil
 }
 
+func (c *ChatClient) GetChatDocuments(
+	ctx context.Context,
+	chatID int64,
+) ([]ports.Document, error) {
+	response, err := c.client.GetChatDocuments(ctx, &agentv1.GetChatDocumentsRequest{
+		ChatId: chatID,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("get chat documents: %w", err)
+	}
+
+	documents := make([]ports.Document, 0, len(response.GetDocuments()))
+	for _, item := range response.GetDocuments() {
+		if item == nil {
+			continue
+		}
+		documents = append(documents, fromProtoDocument(item))
+	}
+
+	return documents, nil
+}
+
 func (c *ChatClient) ChatCompletion(
 	ctx context.Context,
 	chatID int64,
@@ -90,6 +112,7 @@ func (c *ChatClient) ChatCompletion(
 		MaxTokens:   req.MaxTokens,
 		Temperature: req.Temperature,
 		ChatId:      &chatID,
+		DocumentIds: req.DocumentIDs,
 	})
 	if err != nil {
 		return ports.ChatCompletionResponse{}, fmt.Errorf("chat completion: %w", err)

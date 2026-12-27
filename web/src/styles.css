@@ -1532,6 +1532,67 @@ p {
   border-top: 1px solid var(--border);
 }
 
+.composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.attachment-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-chip svg {
+  flex: none;
+  color: var(--purple);
+}
+
+.attachment-chip.pending {
+  border-color: rgba(79, 140, 255, 0.3);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.attachment-chip.uploading {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.attachment-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.attachment-chip button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .composer {
   display: flex;
   align-items: flex-end;
@@ -1541,6 +1602,17 @@ p {
   border-radius: 16px;
   background: var(--surface-2);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.composer-attach-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.composer-attach-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .composer:focus-within {

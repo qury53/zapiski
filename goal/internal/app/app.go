@@ -29,6 +29,7 @@ import (
 	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
 	platform_telegram "github.com/qury53/GC_learn/platform/telegram"
+	"github.com/qury53/GC_learn/platform/tracing"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -115,6 +116,7 @@ func New(
 	}
 
 	s := grpc.NewServer(
+		tracing.GRPCServerOption(),
 		grpc.ChainUnaryInterceptor(
 			interceptor.RecoveryInterceptor(log),
 			interceptor.TimeoutUnaryInterceptor(30*time.Second),

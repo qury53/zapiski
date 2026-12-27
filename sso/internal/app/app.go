@@ -20,6 +20,7 @@ import (
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
 	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
+	"github.com/qury53/GC_learn/platform/tracing"
 	"github.com/qury53/GC_learn/sso/internal/core/domain"
 	core_encrypt "github.com/qury53/GC_learn/sso/internal/core/encrypt"
 	core_oauth "github.com/qury53/GC_learn/sso/internal/core/oauth"
@@ -142,14 +143,16 @@ func New(
 	}
 
 	authTransport := auth_transport.NewAuthTransport(log, authService, authService)
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		interceptor.RecoveryInterceptor(log),
-		interceptor.TimeoutUnaryInterceptor(15*time.Second),
-		clientip.UnaryServerInterceptor(),
-		ratelimit.UnaryServerInterceptor(rateLimit, ratePolicies),
-		srvMetrics.UnaryServerInterceptor(),
-		interceptor.LoggingUnaryInterceptor(log, serviceName),
-	))
+	grpcServer := grpc.NewServer(
+		tracing.GRPCServerOption(),
+		grpc.ChainUnaryInterceptor(
+			interceptor.RecoveryInterceptor(log),
+			interceptor.TimeoutUnaryInterceptor(15*time.Second),
+			clientip.UnaryServerInterceptor(),
+			ratelimit.UnaryServerInterceptor(rateLimit, ratePolicies),
+			srvMetrics.UnaryServerInterceptor(),
+			interceptor.LoggingUnaryInterceptor(log, serviceName),
+		))
 
 	ssov1.RegisterAuthServiceServer(grpcServer, authTransport)
 	srvMetrics.InitializeMetrics(grpcServer)

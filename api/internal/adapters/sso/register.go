@@ -2,8 +2,9 @@ package adapters_sso
 
 import (
 	"context"
-	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
+
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 )
 
 func (c *GRPCClient) Register(ctx context.Context, req domain.RegisterRequest) (domain.RegisterResponse, error) {

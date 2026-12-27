@@ -187,6 +187,78 @@ func (_c *MockUserRepository_GetUsers_Call) RunAndReturn(run func(ctx context.Co
 	return _c
 }
 
+// UpdateProfile provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) UpdateProfile(ctx context.Context, userID int64, user domain.UserProfile) (domain.UserProfile, error) {
+	ret := _mock.Called(ctx, userID, user)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateProfile")
+	}
+
+	var r0 domain.UserProfile
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserProfile) (domain.UserProfile, error)); ok {
+		return returnFunc(ctx, userID, user)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserProfile) domain.UserProfile); ok {
+		r0 = returnFunc(ctx, userID, user)
+	} else {
+		r0 = ret.Get(0).(domain.UserProfile)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, domain.UserProfile) error); ok {
+		r1 = returnFunc(ctx, userID, user)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_UpdateProfile_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateProfile'
+type MockUserRepository_UpdateProfile_Call struct {
+	*mock.Call
+}
+
+// UpdateProfile is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - user domain.UserProfile
+func (_e *MockUserRepository_Expecter) UpdateProfile(ctx any, userID any, user any) *MockUserRepository_UpdateProfile_Call {
+	return &MockUserRepository_UpdateProfile_Call{Call: _e.mock.On("UpdateProfile", ctx, userID, user)}
+}
+
+func (_c *MockUserRepository_UpdateProfile_Call) Run(run func(ctx context.Context, userID int64, user domain.UserProfile)) *MockUserRepository_UpdateProfile_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 domain.UserProfile
+		if args[2] != nil {
+			arg2 = args[2].(domain.UserProfile)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_UpdateProfile_Call) Return(userProfile domain.UserProfile, err error) *MockUserRepository_UpdateProfile_Call {
+	_c.Call.Return(userProfile, err)
+	return _c
+}
+
+func (_c *MockUserRepository_UpdateProfile_Call) RunAndReturn(run func(ctx context.Context, userID int64, user domain.UserProfile) (domain.UserProfile, error)) *MockUserRepository_UpdateProfile_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockCacheClient creates a new instance of MockCacheClient. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockCacheClient(t interface {
@@ -473,30 +545,4 @@ func (_c *MockCacheClient_Set_Call) Return(err error) *MockCacheClient_Set_Call 
 func (_c *MockCacheClient_Set_Call) RunAndReturn(run func(ctx context.Context, key string, value any) error) *MockCacheClient_Set_Call {
 	_c.Call.Return(run)
 	return _c
-}
-
-// UpdateProfile provides a mock function for the type MockUserRepository
-func (_mock *MockUserRepository) UpdateProfile(ctx context.Context, userID int64, user domain.UserProfile) (domain.UserProfile, error) {
-	ret := _mock.Called(ctx, userID, user)
-
-	if len(ret) == 0 {
-		panic("no return value specified for UpdateProfile")
-	}
-
-	var r0 domain.UserProfile
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserProfile) (domain.UserProfile, error)); ok {
-		return returnFunc(ctx, userID, user)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, domain.UserProfile) domain.UserProfile); ok {
-		r0 = returnFunc(ctx, userID, user)
-	} else {
-		r0 = ret.Get(0).(domain.UserProfile)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, domain.UserProfile) error); ok {
-		r1 = returnFunc(ctx, userID, user)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
 }

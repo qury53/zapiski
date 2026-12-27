@@ -158,6 +158,43 @@ func fromProtoChat(chat *agentv1.Chat) ports.Chat {
 	}
 }
 
+func fromProtoDocument(document *agentv1.Document) ports.Document {
+	if document == nil {
+		return ports.Document{}
+	}
+
+	var createdAt time.Time
+	if document.GetCreatedAt() != nil {
+		createdAt = document.GetCreatedAt().AsTime()
+	}
+
+	var updatedAt time.Time
+	if document.GetUpdatedAt() != nil {
+		updatedAt = document.GetUpdatedAt().AsTime()
+	}
+
+	status := ports.DocumentStatusUnspecified
+	switch document.GetStatus() {
+	case agentv1.DocumentStatus_DOCUMENT_STATUS_PENDING:
+		status = ports.DocumentStatusPending
+	case agentv1.DocumentStatus_DOCUMENT_STATUS_READY:
+		status = ports.DocumentStatusReady
+	case agentv1.DocumentStatus_DOCUMENT_STATUS_FAILED:
+		status = ports.DocumentStatusFailed
+	}
+
+	return ports.Document{
+		ID:        document.GetId(),
+		Filename:  document.GetFilename(),
+		MimeType:  document.GetMimeType(),
+		SizeBytes: document.GetSizeBytes(),
+		Status:    status,
+		Error:     document.Error,
+		CreatedAt: createdAt,
+		UpdatedAt: updatedAt,
+	}
+}
+
 func fromProtoMessage(message *agentv1.Message) ports.Message {
 	if message == nil {
 		return ports.Message{}

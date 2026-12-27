@@ -132,7 +132,6 @@ func (r *QuizRepository) GetAttemptForGrading(
 
 		optionRows.Close()
 
-
 		selectedRows, err := r.pool.Query(ctx, `
 			SELECT option_id
 			FROM zapiski.attempt_selected_options

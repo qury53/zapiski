@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package agent.v1;
 
+import "agent/v1/documents.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -13,6 +14,15 @@ service AgentService {
   rpc GetChats(GetChatsRequest) returns (GetChatsResponse);
   rpc DeleteChat(DeleteChatRequest) returns (google.protobuf.Empty);
   rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetChatDocuments(GetChatDocumentsRequest) returns (GetChatDocumentsResponse);
+}
+
+message GetChatDocumentsRequest {
+  int64 chat_id = 1;
+}
+
+message GetChatDocumentsResponse {
+  repeated Document documents = 1;
 }
 
 message DeleteChatRequest {
@@ -111,6 +121,8 @@ message ChatRequest {
   optional int64 chat_id = 5;
   int64 user_id = 6;
   ChatMode mode = 7;
+  // Документы, которые нужно прикрепить к чату перед генерацией ответа.
+  repeated int64 document_ids = 8;
 }
 
 message Message {

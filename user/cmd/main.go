@@ -8,10 +8,12 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/qury53/GC_learn/platform/tracing"
 	"github.com/qury53/GC_learn/user/internal/app"
 )
 
@@ -25,6 +27,24 @@ func main() {
 
 	loggerConfig := logger.NewConfigMust()
 	logger := logger.New(loggerConfig, "user")
+
+	tracingConfig := tracing.NewConfig("user")
+	shutdownTracing, err := tracing.InitTracer(ctx, tracingConfig)
+	if err != nil {
+		logger.Warn(
+			"tracing",
+			slog.String("service_name", tracingConfig.ServiceName),
+			slog.Any("error", err),
+		)
+	} else {
+		defer func() {
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := shutdownTracing(shutdownCtx); err != nil {
+				logger.Warn("failed to shutdown tracing gracefully", slog.Any("error", err))
+			}
+		}()
+	}
 
 	appConfig := app.NewConfigMust()
 	app, err := app.New(ctx, appConfig, logger)

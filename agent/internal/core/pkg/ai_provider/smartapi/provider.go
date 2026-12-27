@@ -17,7 +17,7 @@ type SmartAPIProvider struct {
 
 func NewSmartAPIProvider(config *Config, log *logger.Logger) *SmartAPIProvider {
 	return &SmartAPIProvider{
-		client:       &http.Client{Timeout: 90 * time.Second},
+		client: &http.Client{Timeout: 90 * time.Second},
 		// У стрима нет общего таймаута: ответ может идти дольше 90 секунд,
 		// ограничение задаёт контекст запроса.
 		streamClient: &http.Client{},

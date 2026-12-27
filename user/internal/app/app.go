@@ -21,6 +21,7 @@ import (
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
 	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
+	"github.com/qury53/GC_learn/platform/tracing"
 	user_repository "github.com/qury53/GC_learn/user/internal/repository"
 	user_service "github.com/qury53/GC_learn/user/internal/service"
 	user_transport "github.com/qury53/GC_learn/user/internal/transport"
@@ -108,15 +109,17 @@ func New(
 		"/user.v1.User/GetUsers":    {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 	}
 
-	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(
-		interceptor.RecoveryInterceptor(log),
-		interceptor.TimeoutUnaryInterceptor(15*time.Second),
-		clientip.UnaryServerInterceptor(),
-		auth.UnaryServerInterceptor(authValidator, authPolicy),
-		ratelimit.UnaryServerInterceptor(rateLimiter, ratePolicies),
-		srvMetrics.UnaryServerInterceptor(),
-		interceptor.LoggingUnaryInterceptor(log, serviceName),
-	))
+	grpcServer := grpc.NewServer(
+		tracing.GRPCServerOption(),
+		grpc.ChainUnaryInterceptor(
+			interceptor.RecoveryInterceptor(log),
+			interceptor.TimeoutUnaryInterceptor(15*time.Second),
+			clientip.UnaryServerInterceptor(),
+			auth.UnaryServerInterceptor(authValidator, authPolicy),
+			ratelimit.UnaryServerInterceptor(rateLimiter, ratePolicies),
+			srvMetrics.UnaryServerInterceptor(),
+			interceptor.LoggingUnaryInterceptor(log, serviceName),
+		))
 
 	userRepo := user_repository.NewUserRepository(pool)
 	userService := user_service.NewUserService(log, userRepo, redisClient)

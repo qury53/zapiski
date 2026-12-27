@@ -84,10 +84,11 @@ func RequestDtoToDomain(dto *agentv1.ChatRequest) ChatRequest {
 	}
 
 	result := ChatRequest{
-		Model:    ToDomainChatModel(dto.Model),
-		Messages: messages,
-		UserID:   int(dto.GetUserId()),
-		ChatMode: ChatModeFromProto(dto.GetMode()),
+		Model:       ToDomainChatModel(dto.Model),
+		Messages:    messages,
+		DocumentIDs: append([]int64(nil), dto.GetDocumentIds()...),
+		UserID:      int(dto.GetUserId()),
+		ChatMode:    ChatModeFromProto(dto.GetMode()),
 	}
 
 	if dto.GetChatId() > 0 {
