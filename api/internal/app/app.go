@@ -181,6 +181,7 @@ func NewApp(
 			r.Get("/", goalHandler.ListGoals)
 			r.Get("/telegram", goalHandler.GetTelegramChatID)
 			r.Put("/telegram", goalHandler.SetTelegramChatID)
+			r.Post("/telegram/verification", goalHandler.RequestTelegramVerification)
 			r.Get("/{goal_id}", goalHandler.GetGoal)
 			r.Patch("/{goal_id}", goalHandler.UpdateGoal)
 			r.Delete("/{goal_id}", goalHandler.DeleteGoal)
@@ -222,7 +223,14 @@ func NewApp(
 		})
 	})
 
-	srv := &http.Server{Addr: httpAddr, Handler: r}
+	srv := &http.Server{
+		Addr:              httpAddr,
+		Handler:           r,
+		ReadHeaderTimeout: time.Second * 10,
+		ReadTimeout:       time.Second * 30,
+		WriteTimeout:      time.Second * 30,
+		IdleTimeout:       time.Minute,
+	}
 
 	return &App{
 		httpServer: srv,

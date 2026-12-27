@@ -1872,6 +1872,55 @@ p {
   max-width: 320px;
 }
 
+.goal-channel-linked {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.goal-channel-linked strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-channel-code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.goal-channel-code-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.goal-channel-code-main span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.goal-channel-code-main strong {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-channel-code p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
 .goal-card {
   min-height: 230px;
 }

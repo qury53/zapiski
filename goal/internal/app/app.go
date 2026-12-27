@@ -106,13 +106,14 @@ func New(
 	authPolicy := auth.NewPolicy()
 
 	ratePolicies := map[string]ratelimit.Policy{
-		"/goal.v1.GoalService/CreateGoal":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/GetGoal":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/GetGoals":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/PatchGoal":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/DeleteGoal":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/GetTelegramChatID": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
-		"/goal.v1.GoalService/SetTelegramChatID": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/CreateGoal":                  {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/GetGoal":                     {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/GetGoals":                    {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/PatchGoal":                   {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/DeleteGoal":                  {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/GetTelegramChatID":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/SetTelegramChatID":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/goal.v1.GoalService/RequestTelegramVerification": {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 	}
 
 	s := grpc.NewServer(

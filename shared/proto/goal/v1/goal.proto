@@ -14,6 +14,16 @@ service GoalService {
   rpc DeleteGoal(DeleteGoalRequest) returns (DeleteGoalResponse);
   rpc GetTelegramChatID(GetTelegramChatIDRequest) returns (GetTelegramChatIDResponse);
   rpc SetTelegramChatID(SetTelegramChatIDRequest) returns (SetTelegramChatIDResponse);
+  rpc RequestTelegramVerification(RequestTelegramVerificationRequest) returns (RequestTelegramVerificationResponse);
+}
+
+message RequestTelegramVerificationRequest {
+  int64 telegram_id = 1;
+}
+
+message RequestTelegramVerificationResponse {
+  string code = 1;
+  google.protobuf.Timestamp expires_at = 2;
 }
 
 message GetTelegramChatIDRequest {}

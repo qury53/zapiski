@@ -32,4 +32,9 @@ type GoalService interface {
 	DeleteGoal(ctx context.Context, id int64, userID int64) error
 	GetTelegramChatID(ctx context.Context, userID int64) (*int64, error)
 	SetTelegramChatID(ctx context.Context, userID int64, chatID *int64) (*int64, error)
+	RequestTelegramVerification(
+		ctx context.Context,
+		userID int64,
+		telegramID int64,
+	) (domain.TelegramVerification, error)
 }

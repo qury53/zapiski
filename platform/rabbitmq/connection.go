@@ -86,3 +86,79 @@ func DeclareTopology(
 
 	return nil
 }
+
+func DeclareTopologyWithDLQ(
+	conn *amqp091.Connection,
+	exchange string,
+	queue string,
+	routingKey string,
+) error {
+	ch, err := conn.Channel()
+	if err != nil {
+		return fmt.Errorf("open rabbitmq channel: %w", err)
+	}
+	defer func() { _ = ch.Close() }()
+
+	dlx := exchange + ".dlx"
+	dlq := queue + ".dlq"
+
+	//сначала объявляем dlq и dlx
+	if err := ch.ExchangeDeclare(
+		dlx,
+		"fanout",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	); err != nil {
+		return fmt.Errorf("declare dlx %q: %w", dlx, err)
+	}
+
+	if _, err := ch.QueueDeclare(
+		dlq,
+		true,
+		false,
+		false,
+		false,
+		nil,
+	); err != nil {
+		return fmt.Errorf("declare dlq %q: %w", dlq, err)
+	}
+
+	if err := ch.QueueBind(dlq, "", dlx, false, nil); err != nil {
+		return fmt.Errorf("bind dlq %q to %q: %w", dlq, dlx, err)
+	}
+
+	//а потом дефолтные exchange и queue
+	if err := ch.ExchangeDeclare(
+		exchange,
+		"topic",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	); err != nil {
+		return fmt.Errorf("declare exchange %q: %w", exchange, err)
+	}
+
+	if _, err := ch.QueueDeclare(
+		queue,
+		true,
+		false,
+		false,
+		false,
+		amqp091.Table{
+			"x-dead-letter-exchange": dlx,
+		},
+	); err != nil {
+		return fmt.Errorf("declare queue %q: %w", queue, err)
+	}
+
+	if err := ch.QueueBind(queue, routingKey, exchange, false, nil); err != nil {
+		return fmt.Errorf("bind queue %q: %w", queue, err)
+	}
+
+	return nil
+}

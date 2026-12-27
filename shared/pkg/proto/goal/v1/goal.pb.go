@@ -22,6 +22,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type RequestTelegramVerificationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TelegramId    int64                  `protobuf:"varint,1,opt,name=telegram_id,json=telegramId,proto3" json:"telegram_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestTelegramVerificationRequest) Reset() {
+	*x = RequestTelegramVerificationRequest{}
+	mi := &file_goal_v1_goal_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestTelegramVerificationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestTelegramVerificationRequest) ProtoMessage() {}
+
+func (x *RequestTelegramVerificationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_goal_v1_goal_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestTelegramVerificationRequest.ProtoReflect.Descriptor instead.
+func (*RequestTelegramVerificationRequest) Descriptor() ([]byte, []int) {
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RequestTelegramVerificationRequest) GetTelegramId() int64 {
+	if x != nil {
+		return x.TelegramId
+	}
+	return 0
+}
+
+type RequestTelegramVerificationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestTelegramVerificationResponse) Reset() {
+	*x = RequestTelegramVerificationResponse{}
+	mi := &file_goal_v1_goal_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestTelegramVerificationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestTelegramVerificationResponse) ProtoMessage() {}
+
+func (x *RequestTelegramVerificationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_goal_v1_goal_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestTelegramVerificationResponse.ProtoReflect.Descriptor instead.
+func (*RequestTelegramVerificationResponse) Descriptor() ([]byte, []int) {
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RequestTelegramVerificationResponse) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *RequestTelegramVerificationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 type GetTelegramChatIDRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -30,7 +126,7 @@ type GetTelegramChatIDRequest struct {
 
 func (x *GetTelegramChatIDRequest) Reset() {
 	*x = GetTelegramChatIDRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[0]
+	mi := &file_goal_v1_goal_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +138,7 @@ func (x *GetTelegramChatIDRequest) String() string {
 func (*GetTelegramChatIDRequest) ProtoMessage() {}
 
 func (x *GetTelegramChatIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[0]
+	mi := &file_goal_v1_goal_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +151,7 @@ func (x *GetTelegramChatIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTelegramChatIDRequest.ProtoReflect.Descriptor instead.
 func (*GetTelegramChatIDRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{0}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{2}
 }
 
 type GetTelegramChatIDResponse struct {
@@ -67,7 +163,7 @@ type GetTelegramChatIDResponse struct {
 
 func (x *GetTelegramChatIDResponse) Reset() {
 	*x = GetTelegramChatIDResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[1]
+	mi := &file_goal_v1_goal_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79,7 +175,7 @@ func (x *GetTelegramChatIDResponse) String() string {
 func (*GetTelegramChatIDResponse) ProtoMessage() {}
 
 func (x *GetTelegramChatIDResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[1]
+	mi := &file_goal_v1_goal_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -92,7 +188,7 @@ func (x *GetTelegramChatIDResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTelegramChatIDResponse.ProtoReflect.Descriptor instead.
 func (*GetTelegramChatIDResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{1}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetTelegramChatIDResponse) GetTelegramChatId() int64 {
@@ -111,7 +207,7 @@ type SetTelegramChatIDRequest struct {
 
 func (x *SetTelegramChatIDRequest) Reset() {
 	*x = SetTelegramChatIDRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[2]
+	mi := &file_goal_v1_goal_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -123,7 +219,7 @@ func (x *SetTelegramChatIDRequest) String() string {
 func (*SetTelegramChatIDRequest) ProtoMessage() {}
 
 func (x *SetTelegramChatIDRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[2]
+	mi := &file_goal_v1_goal_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -136,7 +232,7 @@ func (x *SetTelegramChatIDRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTelegramChatIDRequest.ProtoReflect.Descriptor instead.
 func (*SetTelegramChatIDRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{2}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SetTelegramChatIDRequest) GetTelegramChatId() int64 {
@@ -155,7 +251,7 @@ type SetTelegramChatIDResponse struct {
 
 func (x *SetTelegramChatIDResponse) Reset() {
 	*x = SetTelegramChatIDResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[3]
+	mi := &file_goal_v1_goal_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -167,7 +263,7 @@ func (x *SetTelegramChatIDResponse) String() string {
 func (*SetTelegramChatIDResponse) ProtoMessage() {}
 
 func (x *SetTelegramChatIDResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[3]
+	mi := &file_goal_v1_goal_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -180,7 +276,7 @@ func (x *SetTelegramChatIDResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTelegramChatIDResponse.ProtoReflect.Descriptor instead.
 func (*SetTelegramChatIDResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{3}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SetTelegramChatIDResponse) GetTelegramChatId() int64 {
@@ -198,7 +294,7 @@ type DeleteGoalResponse struct {
 
 func (x *DeleteGoalResponse) Reset() {
 	*x = DeleteGoalResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[4]
+	mi := &file_goal_v1_goal_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -210,7 +306,7 @@ func (x *DeleteGoalResponse) String() string {
 func (*DeleteGoalResponse) ProtoMessage() {}
 
 func (x *DeleteGoalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[4]
+	mi := &file_goal_v1_goal_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -223,7 +319,7 @@ func (x *DeleteGoalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGoalResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGoalResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{4}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{6}
 }
 
 type DeleteGoalRequest struct {
@@ -235,7 +331,7 @@ type DeleteGoalRequest struct {
 
 func (x *DeleteGoalRequest) Reset() {
 	*x = DeleteGoalRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[5]
+	mi := &file_goal_v1_goal_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -247,7 +343,7 @@ func (x *DeleteGoalRequest) String() string {
 func (*DeleteGoalRequest) ProtoMessage() {}
 
 func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[5]
+	mi := &file_goal_v1_goal_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -260,7 +356,7 @@ func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGoalRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoalRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{5}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteGoalRequest) GetId() int64 {
@@ -284,7 +380,7 @@ type PatchGoalRequest struct {
 
 func (x *PatchGoalRequest) Reset() {
 	*x = PatchGoalRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[6]
+	mi := &file_goal_v1_goal_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -296,7 +392,7 @@ func (x *PatchGoalRequest) String() string {
 func (*PatchGoalRequest) ProtoMessage() {}
 
 func (x *PatchGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[6]
+	mi := &file_goal_v1_goal_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -309,7 +405,7 @@ func (x *PatchGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchGoalRequest.ProtoReflect.Descriptor instead.
 func (*PatchGoalRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{6}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PatchGoalRequest) GetTitle() string {
@@ -363,7 +459,7 @@ type PatchGoalResponse struct {
 
 func (x *PatchGoalResponse) Reset() {
 	*x = PatchGoalResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[7]
+	mi := &file_goal_v1_goal_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -375,7 +471,7 @@ func (x *PatchGoalResponse) String() string {
 func (*PatchGoalResponse) ProtoMessage() {}
 
 func (x *PatchGoalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[7]
+	mi := &file_goal_v1_goal_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -388,7 +484,7 @@ func (x *PatchGoalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchGoalResponse.ProtoReflect.Descriptor instead.
 func (*PatchGoalResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{7}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PatchGoalResponse) GetGoal() *Goal {
@@ -406,7 +502,7 @@ type GetGoalsRequest struct {
 
 func (x *GetGoalsRequest) Reset() {
 	*x = GetGoalsRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[8]
+	mi := &file_goal_v1_goal_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +514,7 @@ func (x *GetGoalsRequest) String() string {
 func (*GetGoalsRequest) ProtoMessage() {}
 
 func (x *GetGoalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[8]
+	mi := &file_goal_v1_goal_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +527,7 @@ func (x *GetGoalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalsRequest.ProtoReflect.Descriptor instead.
 func (*GetGoalsRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{8}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{10}
 }
 
 type GetGoalsResponse struct {
@@ -443,7 +539,7 @@ type GetGoalsResponse struct {
 
 func (x *GetGoalsResponse) Reset() {
 	*x = GetGoalsResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[9]
+	mi := &file_goal_v1_goal_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -455,7 +551,7 @@ func (x *GetGoalsResponse) String() string {
 func (*GetGoalsResponse) ProtoMessage() {}
 
 func (x *GetGoalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[9]
+	mi := &file_goal_v1_goal_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -468,7 +564,7 @@ func (x *GetGoalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalsResponse.ProtoReflect.Descriptor instead.
 func (*GetGoalsResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{9}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetGoalsResponse) GetGoals() []*Goal {
@@ -487,7 +583,7 @@ type GetGoalRequest struct {
 
 func (x *GetGoalRequest) Reset() {
 	*x = GetGoalRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[10]
+	mi := &file_goal_v1_goal_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -499,7 +595,7 @@ func (x *GetGoalRequest) String() string {
 func (*GetGoalRequest) ProtoMessage() {}
 
 func (x *GetGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[10]
+	mi := &file_goal_v1_goal_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -512,7 +608,7 @@ func (x *GetGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalRequest.ProtoReflect.Descriptor instead.
 func (*GetGoalRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{10}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetGoalRequest) GetId() int64 {
@@ -531,7 +627,7 @@ type GetGoalResponse struct {
 
 func (x *GetGoalResponse) Reset() {
 	*x = GetGoalResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[11]
+	mi := &file_goal_v1_goal_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -543,7 +639,7 @@ func (x *GetGoalResponse) String() string {
 func (*GetGoalResponse) ProtoMessage() {}
 
 func (x *GetGoalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[11]
+	mi := &file_goal_v1_goal_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -556,7 +652,7 @@ func (x *GetGoalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalResponse.ProtoReflect.Descriptor instead.
 func (*GetGoalResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{11}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetGoalResponse) GetGoal() *Goal {
@@ -580,7 +676,7 @@ type CreateGoalRequest struct {
 
 func (x *CreateGoalRequest) Reset() {
 	*x = CreateGoalRequest{}
-	mi := &file_goal_v1_goal_proto_msgTypes[12]
+	mi := &file_goal_v1_goal_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +688,7 @@ func (x *CreateGoalRequest) String() string {
 func (*CreateGoalRequest) ProtoMessage() {}
 
 func (x *CreateGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[12]
+	mi := &file_goal_v1_goal_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +701,7 @@ func (x *CreateGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGoalRequest.ProtoReflect.Descriptor instead.
 func (*CreateGoalRequest) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{12}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateGoalRequest) GetParentId() int64 {
@@ -659,7 +755,7 @@ type CreateGoalResponse struct {
 
 func (x *CreateGoalResponse) Reset() {
 	*x = CreateGoalResponse{}
-	mi := &file_goal_v1_goal_proto_msgTypes[13]
+	mi := &file_goal_v1_goal_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -671,7 +767,7 @@ func (x *CreateGoalResponse) String() string {
 func (*CreateGoalResponse) ProtoMessage() {}
 
 func (x *CreateGoalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[13]
+	mi := &file_goal_v1_goal_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -684,7 +780,7 @@ func (x *CreateGoalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGoalResponse.ProtoReflect.Descriptor instead.
 func (*CreateGoalResponse) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{13}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateGoalResponse) GetGoal() *Goal {
@@ -713,7 +809,7 @@ type Goal struct {
 
 func (x *Goal) Reset() {
 	*x = Goal{}
-	mi := &file_goal_v1_goal_proto_msgTypes[14]
+	mi := &file_goal_v1_goal_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -725,7 +821,7 @@ func (x *Goal) String() string {
 func (*Goal) ProtoMessage() {}
 
 func (x *Goal) ProtoReflect() protoreflect.Message {
-	mi := &file_goal_v1_goal_proto_msgTypes[14]
+	mi := &file_goal_v1_goal_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -738,7 +834,7 @@ func (x *Goal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Goal.ProtoReflect.Descriptor instead.
 func (*Goal) Descriptor() ([]byte, []int) {
-	return file_goal_v1_goal_proto_rawDescGZIP(), []int{14}
+	return file_goal_v1_goal_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Goal) GetId() int64 {
@@ -822,7 +918,14 @@ var File_goal_v1_goal_proto protoreflect.FileDescriptor
 
 const file_goal_v1_goal_proto_rawDesc = "" +
 	"\n" +
-	"\x12goal/v1/goal.proto\x12\agoal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x1a\n" +
+	"\x12goal/v1/goal.proto\x12\agoal.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"E\n" +
+	"\"RequestTelegramVerificationRequest\x12\x1f\n" +
+	"\vtelegram_id\x18\x01 \x01(\x03R\n" +
+	"telegramId\"t\n" +
+	"#RequestTelegramVerificationResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x1a\n" +
 	"\x18GetTelegramChatIDRequest\"_\n" +
 	"\x19GetTelegramChatIDResponse\x12-\n" +
 	"\x10telegram_chat_id\x18\x01 \x01(\x03H\x00R\x0etelegramChatId\x88\x01\x01B\x13\n" +
@@ -895,7 +998,7 @@ const file_goal_v1_goal_proto_rawDesc = "" +
 	"\v_deleted_atB\v\n" +
 	"\t_reminderB\f\n" +
 	"\n" +
-	"_remind_at2\x96\x04\n" +
+	"_remind_at2\x90\x05\n" +
 	"\vGoalService\x12E\n" +
 	"\n" +
 	"CreateGoal\x12\x1a.goal.v1.CreateGoalRequest\x1a\x1b.goal.v1.CreateGoalResponse\x12<\n" +
@@ -905,7 +1008,8 @@ const file_goal_v1_goal_proto_rawDesc = "" +
 	"\n" +
 	"DeleteGoal\x12\x1a.goal.v1.DeleteGoalRequest\x1a\x1b.goal.v1.DeleteGoalResponse\x12Z\n" +
 	"\x11GetTelegramChatID\x12!.goal.v1.GetTelegramChatIDRequest\x1a\".goal.v1.GetTelegramChatIDResponse\x12Z\n" +
-	"\x11SetTelegramChatID\x12!.goal.v1.SetTelegramChatIDRequest\x1a\".goal.v1.SetTelegramChatIDResponseB\x91\x01\n" +
+	"\x11SetTelegramChatID\x12!.goal.v1.SetTelegramChatIDRequest\x1a\".goal.v1.SetTelegramChatIDResponse\x12x\n" +
+	"\x1bRequestTelegramVerification\x12+.goal.v1.RequestTelegramVerificationRequest\x1a,.goal.v1.RequestTelegramVerificationResponseB\x91\x01\n" +
 	"\vcom.goal.v1B\tGoalProtoP\x01Z:github.com/qury53/GC_learn/shared/pkg/proto/goal/v1;goalv1\xa2\x02\x03GXX\xaa\x02\aGoal.V1\xca\x02\aGoal\\V1\xe2\x02\x13Goal\\V1\\GPBMetadata\xea\x02\bGoal::V1b\x06proto3"
 
 var (
@@ -920,55 +1024,60 @@ func file_goal_v1_goal_proto_rawDescGZIP() []byte {
 	return file_goal_v1_goal_proto_rawDescData
 }
 
-var file_goal_v1_goal_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_goal_v1_goal_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_goal_v1_goal_proto_goTypes = []any{
-	(*GetTelegramChatIDRequest)(nil),  // 0: goal.v1.GetTelegramChatIDRequest
-	(*GetTelegramChatIDResponse)(nil), // 1: goal.v1.GetTelegramChatIDResponse
-	(*SetTelegramChatIDRequest)(nil),  // 2: goal.v1.SetTelegramChatIDRequest
-	(*SetTelegramChatIDResponse)(nil), // 3: goal.v1.SetTelegramChatIDResponse
-	(*DeleteGoalResponse)(nil),        // 4: goal.v1.DeleteGoalResponse
-	(*DeleteGoalRequest)(nil),         // 5: goal.v1.DeleteGoalRequest
-	(*PatchGoalRequest)(nil),          // 6: goal.v1.PatchGoalRequest
-	(*PatchGoalResponse)(nil),         // 7: goal.v1.PatchGoalResponse
-	(*GetGoalsRequest)(nil),           // 8: goal.v1.GetGoalsRequest
-	(*GetGoalsResponse)(nil),          // 9: goal.v1.GetGoalsResponse
-	(*GetGoalRequest)(nil),            // 10: goal.v1.GetGoalRequest
-	(*GetGoalResponse)(nil),           // 11: goal.v1.GetGoalResponse
-	(*CreateGoalRequest)(nil),         // 12: goal.v1.CreateGoalRequest
-	(*CreateGoalResponse)(nil),        // 13: goal.v1.CreateGoalResponse
-	(*Goal)(nil),                      // 14: goal.v1.Goal
-	(*timestamppb.Timestamp)(nil),     // 15: google.protobuf.Timestamp
+	(*RequestTelegramVerificationRequest)(nil),  // 0: goal.v1.RequestTelegramVerificationRequest
+	(*RequestTelegramVerificationResponse)(nil), // 1: goal.v1.RequestTelegramVerificationResponse
+	(*GetTelegramChatIDRequest)(nil),            // 2: goal.v1.GetTelegramChatIDRequest
+	(*GetTelegramChatIDResponse)(nil),           // 3: goal.v1.GetTelegramChatIDResponse
+	(*SetTelegramChatIDRequest)(nil),            // 4: goal.v1.SetTelegramChatIDRequest
+	(*SetTelegramChatIDResponse)(nil),           // 5: goal.v1.SetTelegramChatIDResponse
+	(*DeleteGoalResponse)(nil),                  // 6: goal.v1.DeleteGoalResponse
+	(*DeleteGoalRequest)(nil),                   // 7: goal.v1.DeleteGoalRequest
+	(*PatchGoalRequest)(nil),                    // 8: goal.v1.PatchGoalRequest
+	(*PatchGoalResponse)(nil),                   // 9: goal.v1.PatchGoalResponse
+	(*GetGoalsRequest)(nil),                     // 10: goal.v1.GetGoalsRequest
+	(*GetGoalsResponse)(nil),                    // 11: goal.v1.GetGoalsResponse
+	(*GetGoalRequest)(nil),                      // 12: goal.v1.GetGoalRequest
+	(*GetGoalResponse)(nil),                     // 13: goal.v1.GetGoalResponse
+	(*CreateGoalRequest)(nil),                   // 14: goal.v1.CreateGoalRequest
+	(*CreateGoalResponse)(nil),                  // 15: goal.v1.CreateGoalResponse
+	(*Goal)(nil),                                // 16: goal.v1.Goal
+	(*timestamppb.Timestamp)(nil),               // 17: google.protobuf.Timestamp
 }
 var file_goal_v1_goal_proto_depIdxs = []int32{
-	15, // 0: goal.v1.PatchGoalRequest.remind_at:type_name -> google.protobuf.Timestamp
-	14, // 1: goal.v1.PatchGoalResponse.goal:type_name -> goal.v1.Goal
-	14, // 2: goal.v1.GetGoalsResponse.goals:type_name -> goal.v1.Goal
-	14, // 3: goal.v1.GetGoalResponse.goal:type_name -> goal.v1.Goal
-	15, // 4: goal.v1.CreateGoalRequest.remind_at:type_name -> google.protobuf.Timestamp
-	14, // 5: goal.v1.CreateGoalResponse.goal:type_name -> goal.v1.Goal
-	15, // 6: goal.v1.Goal.created_at:type_name -> google.protobuf.Timestamp
-	15, // 7: goal.v1.Goal.updated_at:type_name -> google.protobuf.Timestamp
-	15, // 8: goal.v1.Goal.deleted_at:type_name -> google.protobuf.Timestamp
-	15, // 9: goal.v1.Goal.remind_at:type_name -> google.protobuf.Timestamp
-	12, // 10: goal.v1.GoalService.CreateGoal:input_type -> goal.v1.CreateGoalRequest
-	10, // 11: goal.v1.GoalService.GetGoal:input_type -> goal.v1.GetGoalRequest
-	8,  // 12: goal.v1.GoalService.GetGoals:input_type -> goal.v1.GetGoalsRequest
-	6,  // 13: goal.v1.GoalService.PatchGoal:input_type -> goal.v1.PatchGoalRequest
-	5,  // 14: goal.v1.GoalService.DeleteGoal:input_type -> goal.v1.DeleteGoalRequest
-	0,  // 15: goal.v1.GoalService.GetTelegramChatID:input_type -> goal.v1.GetTelegramChatIDRequest
-	2,  // 16: goal.v1.GoalService.SetTelegramChatID:input_type -> goal.v1.SetTelegramChatIDRequest
-	13, // 17: goal.v1.GoalService.CreateGoal:output_type -> goal.v1.CreateGoalResponse
-	11, // 18: goal.v1.GoalService.GetGoal:output_type -> goal.v1.GetGoalResponse
-	9,  // 19: goal.v1.GoalService.GetGoals:output_type -> goal.v1.GetGoalsResponse
-	7,  // 20: goal.v1.GoalService.PatchGoal:output_type -> goal.v1.PatchGoalResponse
-	4,  // 21: goal.v1.GoalService.DeleteGoal:output_type -> goal.v1.DeleteGoalResponse
-	1,  // 22: goal.v1.GoalService.GetTelegramChatID:output_type -> goal.v1.GetTelegramChatIDResponse
-	3,  // 23: goal.v1.GoalService.SetTelegramChatID:output_type -> goal.v1.SetTelegramChatIDResponse
-	17, // [17:24] is the sub-list for method output_type
-	10, // [10:17] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	17, // 0: goal.v1.RequestTelegramVerificationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	17, // 1: goal.v1.PatchGoalRequest.remind_at:type_name -> google.protobuf.Timestamp
+	16, // 2: goal.v1.PatchGoalResponse.goal:type_name -> goal.v1.Goal
+	16, // 3: goal.v1.GetGoalsResponse.goals:type_name -> goal.v1.Goal
+	16, // 4: goal.v1.GetGoalResponse.goal:type_name -> goal.v1.Goal
+	17, // 5: goal.v1.CreateGoalRequest.remind_at:type_name -> google.protobuf.Timestamp
+	16, // 6: goal.v1.CreateGoalResponse.goal:type_name -> goal.v1.Goal
+	17, // 7: goal.v1.Goal.created_at:type_name -> google.protobuf.Timestamp
+	17, // 8: goal.v1.Goal.updated_at:type_name -> google.protobuf.Timestamp
+	17, // 9: goal.v1.Goal.deleted_at:type_name -> google.protobuf.Timestamp
+	17, // 10: goal.v1.Goal.remind_at:type_name -> google.protobuf.Timestamp
+	14, // 11: goal.v1.GoalService.CreateGoal:input_type -> goal.v1.CreateGoalRequest
+	12, // 12: goal.v1.GoalService.GetGoal:input_type -> goal.v1.GetGoalRequest
+	10, // 13: goal.v1.GoalService.GetGoals:input_type -> goal.v1.GetGoalsRequest
+	8,  // 14: goal.v1.GoalService.PatchGoal:input_type -> goal.v1.PatchGoalRequest
+	7,  // 15: goal.v1.GoalService.DeleteGoal:input_type -> goal.v1.DeleteGoalRequest
+	2,  // 16: goal.v1.GoalService.GetTelegramChatID:input_type -> goal.v1.GetTelegramChatIDRequest
+	4,  // 17: goal.v1.GoalService.SetTelegramChatID:input_type -> goal.v1.SetTelegramChatIDRequest
+	0,  // 18: goal.v1.GoalService.RequestTelegramVerification:input_type -> goal.v1.RequestTelegramVerificationRequest
+	15, // 19: goal.v1.GoalService.CreateGoal:output_type -> goal.v1.CreateGoalResponse
+	13, // 20: goal.v1.GoalService.GetGoal:output_type -> goal.v1.GetGoalResponse
+	11, // 21: goal.v1.GoalService.GetGoals:output_type -> goal.v1.GetGoalsResponse
+	9,  // 22: goal.v1.GoalService.PatchGoal:output_type -> goal.v1.PatchGoalResponse
+	6,  // 23: goal.v1.GoalService.DeleteGoal:output_type -> goal.v1.DeleteGoalResponse
+	3,  // 24: goal.v1.GoalService.GetTelegramChatID:output_type -> goal.v1.GetTelegramChatIDResponse
+	5,  // 25: goal.v1.GoalService.SetTelegramChatID:output_type -> goal.v1.SetTelegramChatIDResponse
+	1,  // 26: goal.v1.GoalService.RequestTelegramVerification:output_type -> goal.v1.RequestTelegramVerificationResponse
+	19, // [19:27] is the sub-list for method output_type
+	11, // [11:19] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_goal_v1_goal_proto_init() }
@@ -976,19 +1085,19 @@ func file_goal_v1_goal_proto_init() {
 	if File_goal_v1_goal_proto != nil {
 		return
 	}
-	file_goal_v1_goal_proto_msgTypes[1].OneofWrappers = []any{}
-	file_goal_v1_goal_proto_msgTypes[2].OneofWrappers = []any{}
 	file_goal_v1_goal_proto_msgTypes[3].OneofWrappers = []any{}
-	file_goal_v1_goal_proto_msgTypes[6].OneofWrappers = []any{}
-	file_goal_v1_goal_proto_msgTypes[12].OneofWrappers = []any{}
+	file_goal_v1_goal_proto_msgTypes[4].OneofWrappers = []any{}
+	file_goal_v1_goal_proto_msgTypes[5].OneofWrappers = []any{}
+	file_goal_v1_goal_proto_msgTypes[8].OneofWrappers = []any{}
 	file_goal_v1_goal_proto_msgTypes[14].OneofWrappers = []any{}
+	file_goal_v1_goal_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_goal_v1_goal_proto_rawDesc), len(file_goal_v1_goal_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

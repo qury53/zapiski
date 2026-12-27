@@ -577,6 +577,34 @@ export function AppProvider({ children }) {
     [accessToken, fail, notify],
   );
 
+  const requestTelegramVerification = useCallback(
+    async (telegramId) => {
+      if (!accessToken) return null;
+      try {
+        const verification = await goalsApi.requestTelegramVerification(
+          accessToken,
+          telegramId,
+        );
+        return verification;
+      } catch (error) {
+        fail(error, 'Не удалось получить код подтверждения Telegram');
+        return null;
+      }
+    },
+    [accessToken, fail],
+  );
+
+  const refreshTelegramChatId = useCallback(async () => {
+    if (!accessToken) return null;
+    try {
+      const saved = await goalsApi.getTelegramChatId(accessToken);
+      setTelegramChatId(saved);
+      return saved;
+    } catch {
+      return null;
+    }
+  }, [accessToken]);
+
   const startQuizFromNote = useCallback((note) => {
     setQuizPreset({ sourceType: 'note', sourceId: note.id, title: note.title });
     setTab('quizzes');
@@ -882,6 +910,8 @@ export function AppProvider({ children }) {
       updateGoal,
       deleteGoal,
       saveTelegramChatId,
+      requestTelegramVerification,
+      refreshTelegramChatId,
       startQuizFromNote,
       startQuizFromDocument,
       clearQuizPreset,
@@ -915,6 +945,8 @@ export function AppProvider({ children }) {
       notify,
       quizPreset,
       quizzes,
+      refreshTelegramChatId,
+      requestTelegramVerification,
       saveMessageAsNote,
       saveTelegramChatId,
       sendMessage,

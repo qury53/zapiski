@@ -462,6 +462,78 @@ func (_c *MockGoalService_PatchGoal_Call) RunAndReturn(run func(ctx context.Cont
 	return _c
 }
 
+// RequestTelegramVerification provides a mock function for the type MockGoalService
+func (_mock *MockGoalService) RequestTelegramVerification(ctx context.Context, userID int64, telegramID int64) (domain.TelegramVerification, error) {
+	ret := _mock.Called(ctx, userID, telegramID)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RequestTelegramVerification")
+	}
+
+	var r0 domain.TelegramVerification
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64) (domain.TelegramVerification, error)); ok {
+		return returnFunc(ctx, userID, telegramID)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64) domain.TelegramVerification); ok {
+		r0 = returnFunc(ctx, userID, telegramID)
+	} else {
+		r0 = ret.Get(0).(domain.TelegramVerification)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, int64) error); ok {
+		r1 = returnFunc(ctx, userID, telegramID)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockGoalService_RequestTelegramVerification_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RequestTelegramVerification'
+type MockGoalService_RequestTelegramVerification_Call struct {
+	*mock.Call
+}
+
+// RequestTelegramVerification is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - telegramID int64
+func (_e *MockGoalService_Expecter) RequestTelegramVerification(ctx any, userID any, telegramID any) *MockGoalService_RequestTelegramVerification_Call {
+	return &MockGoalService_RequestTelegramVerification_Call{Call: _e.mock.On("RequestTelegramVerification", ctx, userID, telegramID)}
+}
+
+func (_c *MockGoalService_RequestTelegramVerification_Call) Run(run func(ctx context.Context, userID int64, telegramID int64)) *MockGoalService_RequestTelegramVerification_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 int64
+		if args[2] != nil {
+			arg2 = args[2].(int64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGoalService_RequestTelegramVerification_Call) Return(telegramVerification domain.TelegramVerification, err error) *MockGoalService_RequestTelegramVerification_Call {
+	_c.Call.Return(telegramVerification, err)
+	return _c
+}
+
+func (_c *MockGoalService_RequestTelegramVerification_Call) RunAndReturn(run func(ctx context.Context, userID int64, telegramID int64) (domain.TelegramVerification, error)) *MockGoalService_RequestTelegramVerification_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // SetTelegramChatID provides a mock function for the type MockGoalService
 func (_mock *MockGoalService) SetTelegramChatID(ctx context.Context, userID int64, chatID *int64) (*int64, error) {
 	ret := _mock.Called(ctx, userID, chatID)

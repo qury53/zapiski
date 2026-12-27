@@ -126,3 +126,24 @@ func (t *GoalTransport) SetTelegramChatID(w http.ResponseWriter, r *http.Request
 
 	responseWriter.JSONResponse(ports.TelegramChat{TelegramChatID: chatID}, http.StatusOK)
 }
+
+func (t *GoalTransport) RequestTelegramVerification(w http.ResponseWriter, r *http.Request) {
+	responseWriter := core_http_response.NewHTTPResponseHandler(t.log, w)
+
+	var req ports.TelegramVerificationRequest
+	if err := decodeBody(r, &req); err != nil {
+		responseWriter.ErrorResponse(err, "invalid telegram verification request")
+		return
+	}
+
+	verification, err := t.service.RequestTelegramVerification(
+		core_cookie.WithForwardedMetadata(r),
+		req,
+	)
+	if err != nil {
+		responseWriter.ErrorResponse(err, "failed to request telegram verification")
+		return
+	}
+
+	responseWriter.JSONResponse(verification, http.StatusOK)
+}

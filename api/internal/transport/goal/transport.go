@@ -15,6 +15,10 @@ type GoalService interface {
 	DeleteGoal(ctx context.Context, id int64) error
 	GetTelegramChatID(ctx context.Context) (*int64, error)
 	SetTelegramChatID(ctx context.Context, req ports.SetTelegramChatRequest) (*int64, error)
+	RequestTelegramVerification(
+		ctx context.Context,
+		req ports.TelegramVerificationRequest,
+	) (ports.TelegramVerification, error)
 }
 
 type GoalTransport struct {

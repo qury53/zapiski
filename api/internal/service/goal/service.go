@@ -161,6 +161,23 @@ func (s *GoalService) SetTelegramChatID(
 	return s.client.SetTelegramChatID(ctx, req.TelegramChatID)
 }
 
+func (s *GoalService) RequestTelegramVerification(
+	ctx context.Context,
+	req ports.TelegramVerificationRequest,
+) (ports.TelegramVerification, error) {
+	ctx, span := tracing.StartSpan(ctx, "goal.request_telegram_verification")
+	defer span.End()
+
+	if req.TelegramID <= 0 {
+		return ports.TelegramVerification{}, fmt.Errorf(
+			"telegram_id must be positive: %w",
+			core_errors.ErrInvalidArgument,
+		)
+	}
+
+	return s.client.RequestTelegramVerification(ctx, req.TelegramID)
+}
+
 func normalizeTitle(raw string) (string, error) {
 	title := strings.TrimSpace(raw)
 	length := utf8.RuneCountInString(title)

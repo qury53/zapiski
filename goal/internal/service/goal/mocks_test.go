@@ -6,6 +6,7 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"github.com/qury53/GC_learn/goal/internal/domain"
 	mock "github.com/stretchr/testify/mock"
@@ -109,6 +110,90 @@ func (_c *MockGoalRepository_CreateGoal_Call) Return(goal1 domain.Goal, err erro
 }
 
 func (_c *MockGoalRepository_CreateGoal_Call) RunAndReturn(run func(ctx context.Context, goal domain.Goal) (domain.Goal, error)) *MockGoalRepository_CreateGoal_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateTelegramVerification provides a mock function for the type MockGoalRepository
+func (_mock *MockGoalRepository) CreateTelegramVerification(ctx context.Context, userID int64, telegramID int64, code string, expiresAt time.Time) (domain.TelegramVerification, error) {
+	ret := _mock.Called(ctx, userID, telegramID, code, expiresAt)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateTelegramVerification")
+	}
+
+	var r0 domain.TelegramVerification
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64, string, time.Time) (domain.TelegramVerification, error)); ok {
+		return returnFunc(ctx, userID, telegramID, code, expiresAt)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64, string, time.Time) domain.TelegramVerification); ok {
+		r0 = returnFunc(ctx, userID, telegramID, code, expiresAt)
+	} else {
+		r0 = ret.Get(0).(domain.TelegramVerification)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, int64, string, time.Time) error); ok {
+		r1 = returnFunc(ctx, userID, telegramID, code, expiresAt)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockGoalRepository_CreateTelegramVerification_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateTelegramVerification'
+type MockGoalRepository_CreateTelegramVerification_Call struct {
+	*mock.Call
+}
+
+// CreateTelegramVerification is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - telegramID int64
+//   - code string
+//   - expiresAt time.Time
+func (_e *MockGoalRepository_Expecter) CreateTelegramVerification(ctx any, userID any, telegramID any, code any, expiresAt any) *MockGoalRepository_CreateTelegramVerification_Call {
+	return &MockGoalRepository_CreateTelegramVerification_Call{Call: _e.mock.On("CreateTelegramVerification", ctx, userID, telegramID, code, expiresAt)}
+}
+
+func (_c *MockGoalRepository_CreateTelegramVerification_Call) Run(run func(ctx context.Context, userID int64, telegramID int64, code string, expiresAt time.Time)) *MockGoalRepository_CreateTelegramVerification_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 int64
+		if args[2] != nil {
+			arg2 = args[2].(int64)
+		}
+		var arg3 string
+		if args[3] != nil {
+			arg3 = args[3].(string)
+		}
+		var arg4 time.Time
+		if args[4] != nil {
+			arg4 = args[4].(time.Time)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+			arg4,
+		)
+	})
+	return _c
+}
+
+func (_c *MockGoalRepository_CreateTelegramVerification_Call) Return(telegramVerification domain.TelegramVerification, err error) *MockGoalRepository_CreateTelegramVerification_Call {
+	_c.Call.Return(telegramVerification, err)
+	return _c
+}
+
+func (_c *MockGoalRepository_CreateTelegramVerification_Call) RunAndReturn(run func(ctx context.Context, userID int64, telegramID int64, code string, expiresAt time.Time) (domain.TelegramVerification, error)) *MockGoalRepository_CreateTelegramVerification_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -665,11 +750,11 @@ func (_e *MockCacheClient_Expecter) GenerateCacheKey(args ...any) *MockCacheClie
 }
 
 func (_c *MockCacheClient_GenerateCacheKey_Call) Run(run func(args ...string)) *MockCacheClient_GenerateCacheKey_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []string
 		var variadicArgs []string
-		if len(args) > 0 {
-			variadicArgs = args[0].([]string)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]string)
 		}
 		arg0 = variadicArgs
 		run(

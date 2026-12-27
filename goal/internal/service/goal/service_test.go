@@ -3,6 +3,7 @@ package service_test
 import (
 	"context"
 	"errors"
+	"regexp"
 	"strconv"
 	"testing"
 	"time"
@@ -1147,6 +1148,102 @@ func TestSetTelegramChatID(t *testing.T) {
 			}
 
 			assert.Equal(t, test.wantChatID, got)
+		})
+	}
+}
+
+func TestRequestTelegramVerification(t *testing.T) {
+	errDB := errors.New("some internal db error")
+	codePattern := regexp.MustCompile(`^\d{6}$`)
+	future := time.Now().Add(5 * time.Minute).UTC()
+
+	tests := []struct {
+		name       string
+		userID     int64
+		telegramID int64
+		setup      func(repo *goal_service.MockGoalRepository)
+		want       domain.TelegramVerification
+		wantErr    error
+	}{
+		{
+			name:       "некорректный userID",
+			userID:     0,
+			telegramID: 123456,
+			setup:      func(_ *goal_service.MockGoalRepository) {},
+			wantErr:    platform_errors.ErrInvalidArgument,
+		},
+		{
+			name:       "некорректный telegramID",
+			userID:     1,
+			telegramID: 0,
+			setup:      func(_ *goal_service.MockGoalRepository) {},
+			wantErr:    platform_errors.ErrInvalidArgument,
+		},
+		{
+			name:       "ошибка репозитория",
+			userID:     1,
+			telegramID: 123456,
+			setup: func(repo *goal_service.MockGoalRepository) {
+				repo.EXPECT().
+					CreateTelegramVerification(
+						mock.Anything,
+						int64(1),
+						int64(123456),
+						mock.MatchedBy(codePattern.MatchString),
+						mock.Anything,
+					).
+					Return(domain.TelegramVerification{}, errDB).
+					Once()
+			},
+			wantErr: errDB,
+		},
+		{
+			name:       "успешная генерация кода",
+			userID:     1,
+			telegramID: 123456,
+			setup: func(repo *goal_service.MockGoalRepository) {
+				repo.EXPECT().
+					CreateTelegramVerification(
+						mock.Anything,
+						int64(1),
+						int64(123456),
+						mock.MatchedBy(codePattern.MatchString),
+						mock.MatchedBy(func(expiresAt time.Time) bool {
+							return expiresAt.After(time.Now()) &&
+								expiresAt.Before(time.Now().Add(11*time.Minute))
+						}),
+					).
+					Return(domain.TelegramVerification{
+						Code:      "123456",
+						ExpiresAt: future,
+					}, nil).
+					Once()
+			},
+			want: domain.TelegramVerification{
+				Code:      "123456",
+				ExpiresAt: future,
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			svc, repo, _ := newTestService(t)
+			test.setup(repo)
+
+			got, err := svc.RequestTelegramVerification(
+				context.Background(),
+				test.userID,
+				test.telegramID,
+			)
+			if test.wantErr != nil {
+				require.Error(t, err)
+				require.ErrorIs(t, err, test.wantErr)
+			} else {
+				require.NoError(t, err)
+			}
+
+			assert.Equal(t, test.want, got)
 		})
 	}
 }
