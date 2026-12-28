@@ -202,6 +202,24 @@ services:
       zapiski-rabbitmq:
         condition: service_healthy
 
+  zapiski-bot:
+    build:
+      context: .
+      dockerfile: bot/cmd/Dockerfile
+    image: zapiski-bot:local
+    container_name: zapiski-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: zapiski-postgres
+      POSTGRES_PORT: 5432
+    depends_on:
+      zapiski-postgres:
+        condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
+
   zapiski-api:
     build:
       context: .
