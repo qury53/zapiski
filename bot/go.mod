@@ -7,6 +7,8 @@ require (
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/joho/godotenv v1.5.1
 	github.com/qury53/GC_learn/platform v0.0.0-00010101000000-000000000000
+	github.com/rabbitmq/amqp091-go v1.17.0
+	shared v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -27,4 +29,7 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 )
 
-replace github.com/qury53/GC_learn/platform => ../platform
+replace (
+	github.com/qury53/GC_learn/platform => ../platform
+	shared => ../shared
+)

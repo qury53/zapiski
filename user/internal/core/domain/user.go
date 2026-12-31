@@ -19,12 +19,13 @@ const (
 )
 
 type UserProfile struct {
-	ID        int64
-	Version   int64
-	Username  string
-	Email     string
-	State     VerificationStatus
-	CreatedAt time.Time
+	ID           int64
+	Version      int64
+	Username     string
+	Email        string
+	State        VerificationStatus
+	CreatedAt    time.Time
+	Subscription *time.Time
 }
 
 type UserPatch struct {

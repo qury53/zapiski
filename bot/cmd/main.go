@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -15,8 +16,10 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/qury53/GC_learn/bot/internal/handler"
 	"github.com/qury53/GC_learn/bot/internal/repository"
+	bot_rabbitmq "github.com/qury53/GC_learn/bot/internal/transport/rabbitmq"
 	"github.com/qury53/GC_learn/platform/logger"
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
+	platform_rabbitmq "github.com/qury53/GC_learn/platform/rabbitmq"
 	platform_telegram "github.com/qury53/GC_learn/platform/telegram"
 )
 
@@ -71,7 +74,66 @@ func main() {
 	}
 	defer pool.Close()
 
-	botHandler := handler.NewHandler(repository.NewTelegramRepository(pool), logger)
+	telegramRepo := repository.NewTelegramRepository(pool)
+
+	var paymentPublisher handler.PaymentPublisher = handler.NoopPaymentPublisher{}
+
+	rabbitConfig, err := platform_rabbitmq.NewConfig()
+	if err != nil {
+		logger.Error("failed to load rabbitmq config", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	if rabbitConfig.URL == "" {
+		logger.Warn(
+			"rabbitmq disabled: RABBITMQ_URL is empty, goal reminders and payment events are off",
+		)
+	} else if conn, err := platform_rabbitmq.NewConnection(ctx, rabbitConfig); err != nil {
+		logger.Warn(
+			"rabbitmq disabled: failed to connect",
+			slog.Any("error", err),
+		)
+	} else if err = bot_rabbitmq.DeclareTopology(conn); err != nil {
+		_ = conn.Close()
+		logger.Warn(
+			"rabbitmq disabled: failed to declare topology",
+			slog.Any("error", err),
+		)
+	} else if rawPublisher, err := platform_rabbitmq.NewPublisher(conn); err != nil {
+		_ = conn.Close()
+		logger.Warn(
+			"rabbitmq disabled: failed to create publisher",
+			slog.Any("error", err),
+		)
+	} else {
+		paymentPublisher = bot_rabbitmq.NewPublisher(rawPublisher)
+
+		reminderConsumer := bot_rabbitmq.NewConsumer(
+			conn,
+			platform_telegram.NewClient(config),
+			logger,
+		)
+
+		consumerDone := make(chan struct{})
+		go func() {
+			defer close(consumerDone)
+
+			if err := reminderConsumer.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				logger.Error(
+					"goal reminder consumer stopped",
+					slog.Any("error", err),
+				)
+			}
+		}()
+
+		defer func() {
+			<-consumerDone
+			_ = rawPublisher.Close()
+			_ = conn.Close()
+		}()
+	}
+
+	botHandler := handler.NewHandler(telegramRepo, paymentPublisher, logger)
 
 	opts := []bot.Option{
 		bot.WithDefaultHandler(botHandler.BaseHandler),
@@ -100,6 +162,11 @@ func main() {
 		"btn_news",
 		bot.MatchTypeExact,
 		botHandler.NewsCallback,
+	)
+	b.RegisterHandlerRegexp(
+		bot.HandlerTypeCallbackQueryData,
+		regexp.MustCompile(`^news:(today|week|month|all)$`),
+		botHandler.NewsPeriodCallback,
 	)
 	b.RegisterHandler(
 		bot.HandlerTypeCallbackQueryData,

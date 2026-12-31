@@ -5,33 +5,52 @@ import (
 	"errors"
 	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
+	"github.com/qury53/GC_learn/bot/internal/core/domain"
 	"github.com/qury53/GC_learn/bot/internal/repository"
 	"github.com/qury53/GC_learn/platform/logger"
 )
 
-type CodeVerifier interface {
+type TelegramRepository interface {
 	ConfirmTelegramCode(
 		ctx context.Context,
 		telegramID int64,
 		chatID int64,
 		code string,
 	) error
+	GetUserIDByTelegramID(ctx context.Context, telegramID int64) (int64, error)
+	GetNews(ctx context.Context, from *time.Time, to *time.Time) ([]domain.News, error)
 }
 
 type Handler struct {
-	verifier CodeVerifier
-	log      *logger.Logger
+	repo      TelegramRepository
+	publisher PaymentPublisher
+	log       *logger.Logger
 }
 
-func NewHandler(verifier CodeVerifier, log *logger.Logger) *Handler {
-	return &Handler{verifier: verifier, log: log}
+func NewHandler(
+	repo TelegramRepository,
+	publisher PaymentPublisher,
+	log *logger.Logger,
+) *Handler {
+	return &Handler{repo: repo, publisher: publisher, log: log}
 }
 
 func (h *Handler) BaseHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
+	if update.PreCheckoutQuery != nil {
+		h.PreCheckoutHandler(ctx, b, update)
+		return
+	}
+
 	if update.Message == nil {
+		return
+	}
+
+	if update.Message.SuccessfulPayment != nil {
+		h.SuccessfulPaymentHandler(ctx, b, update)
 		return
 	}
 
@@ -58,17 +77,6 @@ func (h *Handler) MenuHandler(ctx context.Context, b *bot.Bot, update *models.Up
 		ChatID:      update.Message.Chat.ID,
 		Text:        "Выберите нужное действие:",
 		ReplyMarkup: kb,
-	})
-}
-
-func (h *Handler) NewsCallback(ctx context.Context, b *bot.Bot, update *models.Update) {
-	b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
-		CallbackQueryID: update.CallbackQuery.ID,
-	})
-
-	b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.CallbackQuery.Message.Message.Chat.ID,
-		Text:   "Последние новости проекта...",
 	})
 }
 
@@ -101,7 +109,7 @@ func (h *Handler) VerifyCodeHandler(ctx context.Context, b *bot.Bot, update *mod
 
 	code := strings.TrimSpace(message.Text)
 
-	err := h.verifier.ConfirmTelegramCode(
+	err := h.repo.ConfirmTelegramCode(
 		ctx,
 		message.From.ID,
 		message.Chat.ID,
@@ -133,17 +141,5 @@ func (h *Handler) VerifyCodeHandler(ctx context.Context, b *bot.Bot, update *mod
 	b.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: message.Chat.ID,
 		Text:   text,
-	})
-}
-
-func (h *Handler) SubscribeCallback(ctx context.Context, b *bot.Bot, update *models.Update) {
-	b.AnswerCallbackQuery(ctx, &bot.AnswerCallbackQueryParams{
-		CallbackQueryID: update.CallbackQuery.ID,
-	})
-
-	chatID := update.CallbackQuery.Message.Message.Chat.ID
-	b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: chatID,
-		Text:   "Переходим к оплате подписки...",
 	})
 }

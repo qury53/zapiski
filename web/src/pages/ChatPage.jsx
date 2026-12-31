@@ -10,6 +10,7 @@ import {
   Search,
   Send,
   Sparkles,
+  Trash2,
   User,
   X,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ export default function ChatPage() {
   const {
     chats,
     createChat,
+    deleteChat,
     typingChatId,
     sendMessage,
     saveMessageAsNote,
@@ -177,6 +179,12 @@ export default function ChatPage() {
     }
   };
 
+  const handleDeleteChat = async (chat) => {
+    if (typingChatId === chat.id) return;
+    if (!window.confirm(`Удалить чат «${chat.title}»?`)) return;
+    await deleteChat(chat.id);
+  };
+
   return (
     <div className={cn('chat-layout', mobileThreadOpen && 'thread-open')}>
       <aside className="chat-list-panel card">
@@ -211,27 +219,43 @@ export default function ChatPage() {
           {filteredChats.map((chat) => {
             const lastMessage = chat.messages.at(-1);
             return (
-              <button
-                key={chat.id}
-                className={cn('chat-item', chat.id === selectedChat?.id && 'active')}
-                onClick={() => {
-                  setSelectedId(chat.id);
-                  setMobileThreadOpen(true);
-                }}
-              >
-                <span className="chat-avatar">
-                  <MessageSquare size={17} />
-                </span>
-                <span className="chat-item-main">
-                  <span className="chat-item-top">
-                    <span>{chat.title}</span>
-                    <time>{formatRelative(chat.updatedAt)}</time>
+              <div className="chat-item-wrap" key={chat.id}>
+                <button
+                  type="button"
+                  className={cn('chat-item', chat.id === selectedChat?.id && 'active')}
+                  onClick={() => {
+                    setSelectedId(chat.id);
+                    setMobileThreadOpen(true);
+                  }}
+                >
+                  <span className="chat-avatar">
+                    <MessageSquare size={17} />
                   </span>
-                  <span className="chat-item-preview">
-                    {lastMessage?.content || 'Начните новый диалог'}
+                  <span className="chat-item-main">
+                    <span className="chat-item-top">
+                      <span>{chat.title}</span>
+                      <time>{formatRelative(chat.updatedAt)}</time>
+                    </span>
+                    <span className="chat-item-preview">
+                      {lastMessage?.content || 'Начните новый диалог'}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-sm icon-btn-danger chat-delete"
+                  onClick={() => handleDeleteChat(chat)}
+                  disabled={typingChatId === chat.id}
+                  title={
+                    typingChatId === chat.id
+                      ? 'Нельзя удалить чат, пока ассистент отвечает'
+                      : 'Удалить чат'
+                  }
+                  aria-label={`Удалить чат «${chat.title}»`}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
             );
           })}
 
@@ -385,20 +409,8 @@ export default function ChatPage() {
             </div>
 
             <div className="composer-wrap">
-              {(attachedDocuments.length > 0 ||
-                pendingDocuments.length > 0 ||
-                uploadingDocument) && (
+              {(pendingDocuments.length > 0 || uploadingDocument) && (
                 <div className="composer-attachments">
-                  {attachedDocuments.map((document) => (
-                    <span
-                      className="attachment-chip"
-                      key={`attached-${document.id}`}
-                      title={`${document.filename} · ${formatBytes(document.sizeBytes)}`}
-                    >
-                      <FileText size={14} />
-                      <span>{document.filename}</span>
-                    </span>
-                  ))}
                   {pendingDocuments.map((document) => (
                     <span
                       className="attachment-chip pending"

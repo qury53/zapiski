@@ -40,6 +40,7 @@ func (r *UserRepository) UpdateProfile(
 		&model.Email,
 		&model.State,
 		&model.CreatedAt,
+		&model.Subscription,
 	); err != nil {
 		return domain.UserProfile{}, fmt.Errorf("update failed: %w", err)
 	}

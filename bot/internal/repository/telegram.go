@@ -15,6 +15,7 @@ var (
 	ErrInvalidCode           = errors.New("invalid telegram verification code")
 	ErrCodeExpired           = errors.New("telegram verification code expired")
 	ErrTelegramAlreadyLinked = errors.New("telegram account already linked")
+	ErrTelegramNotLinked     = errors.New("telegram account is not linked")
 )
 
 type TelegramRepository struct {
@@ -23,6 +24,33 @@ type TelegramRepository struct {
 
 func NewTelegramRepository(pool *pgx_pool.Pool) *TelegramRepository {
 	return &TelegramRepository{pool: pool}
+}
+
+// GetUserIDByTelegramID находит пользователя по привязанному Telegram ID.
+func (r *TelegramRepository) GetUserIDByTelegramID(
+	ctx context.Context,
+	telegramID int64,
+) (int64, error) {
+	var userID int64
+
+	err := r.pool.QueryRow(
+		ctx,
+		`
+			SELECT id
+			FROM zapiski.users
+			WHERE telegram_chat_id = $1;
+		`,
+		telegramID,
+	).Scan(&userID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return 0, ErrTelegramNotLinked
+		}
+
+		return 0, fmt.Errorf("find user by telegram id: %w", err)
+	}
+
+	return userID, nil
 }
 
 // ConfirmTelegramCode подтверждает код из личного кабинета и привязывает

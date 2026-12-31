@@ -187,6 +187,78 @@ func (_c *MockUserRepository_GetUsers_Call) RunAndReturn(run func(ctx context.Co
 	return _c
 }
 
+// SetSubscription provides a mock function for the type MockUserRepository
+func (_mock *MockUserRepository) SetSubscription(ctx context.Context, userID int64, days int64) (domain.UserProfile, error) {
+	ret := _mock.Called(ctx, userID, days)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SetSubscription")
+	}
+
+	var r0 domain.UserProfile
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64) (domain.UserProfile, error)); ok {
+		return returnFunc(ctx, userID, days)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, int64) domain.UserProfile); ok {
+		r0 = returnFunc(ctx, userID, days)
+	} else {
+		r0 = ret.Get(0).(domain.UserProfile)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, int64, int64) error); ok {
+		r1 = returnFunc(ctx, userID, days)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUserRepository_SetSubscription_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetSubscription'
+type MockUserRepository_SetSubscription_Call struct {
+	*mock.Call
+}
+
+// SetSubscription is a helper method to define mock.On call
+//   - ctx context.Context
+//   - userID int64
+//   - days int64
+func (_e *MockUserRepository_Expecter) SetSubscription(ctx any, userID any, days any) *MockUserRepository_SetSubscription_Call {
+	return &MockUserRepository_SetSubscription_Call{Call: _e.mock.On("SetSubscription", ctx, userID, days)}
+}
+
+func (_c *MockUserRepository_SetSubscription_Call) Run(run func(ctx context.Context, userID int64, days int64)) *MockUserRepository_SetSubscription_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 int64
+		if args[1] != nil {
+			arg1 = args[1].(int64)
+		}
+		var arg2 int64
+		if args[2] != nil {
+			arg2 = args[2].(int64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUserRepository_SetSubscription_Call) Return(userProfile domain.UserProfile, err error) *MockUserRepository_SetSubscription_Call {
+	_c.Call.Return(userProfile, err)
+	return _c
+}
+
+func (_c *MockUserRepository_SetSubscription_Call) RunAndReturn(run func(ctx context.Context, userID int64, days int64) (domain.UserProfile, error)) *MockUserRepository_SetSubscription_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateProfile provides a mock function for the type MockUserRepository
 func (_mock *MockUserRepository) UpdateProfile(ctx context.Context, userID int64, user domain.UserProfile) (domain.UserProfile, error) {
 	ret := _mock.Called(ctx, userID, user)
@@ -388,11 +460,11 @@ func (_e *MockCacheClient_Expecter) GenerateCacheKey(args ...any) *MockCacheClie
 }
 
 func (_c *MockCacheClient_GenerateCacheKey_Call) Run(run func(args ...string)) *MockCacheClient_GenerateCacheKey_Call {
-	_c.Call.Run(func(args mock.Arguments) {
+	_c.Call.Run(func(args1 mock.Arguments) {
 		var arg0 []string
 		var variadicArgs []string
-		if len(args) > 0 {
-			variadicArgs = args[0].([]string)
+		if len(args1) > 0 {
+			variadicArgs = args1[0].([]string)
 		}
 		arg0 = variadicArgs
 		run(

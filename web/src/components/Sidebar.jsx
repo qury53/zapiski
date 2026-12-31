@@ -1,6 +1,7 @@
 import {
   BarChart3,
   ChevronRight,
+  FileText,
   Flame,
   ListChecks,
   MessageSquare,
@@ -18,6 +19,7 @@ const navItems = [
   { id: 'chat', label: 'Чат', icon: MessageSquare },
   { id: 'goals', label: 'Цели', icon: Target },
   { id: 'notes', label: 'Конспекты', icon: NotebookPen },
+  { id: 'documents', label: 'Документы', icon: FileText },
   { id: 'quizzes', label: 'Квизы', icon: ListChecks },
   { id: 'stats', label: 'Статистика', icon: BarChart3 },
   { id: 'leaderboard', label: 'Лидерборд', icon: Trophy },

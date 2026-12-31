@@ -296,6 +296,23 @@ export function AppProvider({ children }) {
     [accessToken, fail],
   );
 
+  const deleteChat = useCallback(
+    async (chatId) => {
+      if (!accessToken) return false;
+      try {
+        await chatsApi.deleteChat(accessToken, chatId);
+        setChats((current) => current.filter((chat) => chat.id !== chatId));
+        setTypingChatId((current) => (current === chatId ? null : current));
+        notify('Чат удалён', 'info');
+        return true;
+      } catch (error) {
+        fail(error, 'Не удалось удалить чат');
+        return false;
+      }
+    },
+    [accessToken, fail, notify],
+  );
+
   const clearChatFocus = useCallback(() => setChatFocusId(null), []);
 
   const sendMessage = useCallback(
@@ -900,6 +917,7 @@ export function AppProvider({ children }) {
       dismissToast,
       notify,
       createChat,
+      deleteChat,
       clearChatFocus,
       sendMessage,
       saveMessageAsNote,
@@ -933,6 +951,7 @@ export function AppProvider({ children }) {
       createNote,
       createQuiz,
       currentUser,
+      deleteChat,
       deleteDocument,
       deleteNote,
       deleteQuiz,

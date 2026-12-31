@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,14 +11,13 @@ import {
   RotateCcw,
   Sparkles,
   Trash2,
-  UploadCloud,
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
 import CreateQuizModal from '../components/CreateQuizModal.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import QuizRunner from '../components/QuizRunner.jsx';
 import { useApp } from '../context/AppContext.jsx';
-import { cn, formatBytes, formatRelative, plural } from '../utils/format.js';
+import { cn, formatRelative, plural } from '../utils/format.js';
 
 const difficultyLabels = {
   easy: 'Лёгкий',
@@ -46,9 +45,6 @@ export default function QuizzesPage() {
     quizPreset,
     clearQuizPreset,
     deleteQuiz,
-    startQuizFromDocument,
-    uploadDocument,
-    deleteDocument,
     stats,
   } = useApp();
 
@@ -56,7 +52,6 @@ export default function QuizzesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [preset, setPreset] = useState(null);
   const [runnerQuiz, setRunnerQuiz] = useState(null);
-  const fileRef = useRef(null);
 
   useEffect(() => {
     if (!quizPreset) return;
@@ -81,11 +76,6 @@ export default function QuizzesPage() {
       title: quiz.title,
     });
     setCreateOpen(true);
-  };
-
-  const handleFiles = (files) => {
-    const file = files?.[0];
-    if (file) uploadDocument(file);
   };
 
   return (
@@ -214,105 +204,13 @@ export default function QuizzesPage() {
         </div>
 
         <aside className="quiz-aside">
-          <section className="card document-panel">
-            <div className="panel-head">
-              <div>
-                <span className="section-label">Материалы</span>
-                <h3>Документы</h3>
-              </div>
-              <button
-                className="icon-btn icon-btn-sm"
-                onClick={() => fileRef.current?.click()}
-                title="Загрузить документ"
-                aria-label="Загрузить документ"
-              >
-                <UploadCloud size={16} />
-              </button>
-            </div>
-
-            <div
-              className="dropzone"
-              onClick={() => fileRef.current?.click()}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                handleFiles(event.dataTransfer.files);
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  fileRef.current?.click();
-                }
-              }}
-            >
-              <UploadCloud size={20} />
-              <strong>Загрузить PDF или текст</strong>
-              <span>Перетащите файл сюда или нажмите</span>
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".pdf,.txt,.doc,.docx,application/pdf,text/plain"
-              hidden
-              onChange={(event) => {
-                handleFiles(event.target.files);
-                event.target.value = '';
-              }}
-            />
-
-            <div className="document-list">
-              {documents.map((document) => (
-                <div className="document-item" key={document.id}>
-                  <span className="document-icon">
-                    <FileText size={16} />
-                  </span>
-                  <div className="document-main">
-                    <strong title={document.filename}>{document.filename}</strong>
-                    <span>
-                      {formatBytes(document.sizeBytes)} ·{' '}
-                      {formatRelative(document.createdAt)}
-                    </span>
-                  </div>
-                  {document.status === 'ready' ? (
-                    <button
-                      className="icon-btn icon-btn-sm"
-                      onClick={() => startQuizFromDocument(document)}
-                      title="Создать квиз"
-                      aria-label="Создать квиз по документу"
-                    >
-                      <ListChecks size={15} />
-                    </button>
-                  ) : (
-                    <Badge
-                      variant={document.status === 'pending' ? 'yellow' : 'red'}
-                    >
-                      {document.status === 'pending' ? '…' : '!'}
-                    </Badge>
-                  )}
-                  <button
-                    className="icon-btn icon-btn-sm icon-btn-danger"
-                    onClick={() => deleteDocument(document.id)}
-                    title="Удалить документ"
-                    aria-label="Удалить документ"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
-              {documents.length === 0 && (
-                <div className="document-empty">Пока нет загруженных файлов</div>
-              )}
-            </div>
-          </section>
-
           <section className="card tip-card">
             <span className="tip-icon">
               <Sparkles size={18} />
             </span>
             <h3>Как это работает</h3>
             <ol>
-              <li>Выберите конспект или загрузите документ.</li>
+              <li>Выберите конспект или документ из раздела «Документы».</li>
               <li>Настройте сложность и типы вопросов.</li>
               <li>Пройдите квиз и разберите ошибки.</li>
             </ol>

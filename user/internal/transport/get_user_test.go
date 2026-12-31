@@ -22,6 +22,7 @@ import (
 
 func TestGetUser(t *testing.T) {
 	t1 := time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC)
+	subscription := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 	ctxWithUser := func(id int64) context.Context {
 		return auth.WithClaims(context.Background(), &auth.Claims{UserID: id, TokenType: "test"})
 	}
@@ -44,21 +45,23 @@ func TestGetUser(t *testing.T) {
 			setupMock: func(service *user_transport.MockUserService) {
 				service.EXPECT().GetUserByID(mock.Anything, int64(1)).Return(
 					domain.UserProfile{
-						ID:        int64(1),
-						Username:  "qury_test1",
-						Email:     "qurytest1@gmail.com",
-						State:     domain.StatusActive,
-						CreatedAt: t1,
+						ID:           int64(1),
+						Username:     "qury_test1",
+						Email:        "qurytest1@gmail.com",
+						State:        domain.StatusActive,
+						CreatedAt:    t1,
+						Subscription: &subscription,
 					}, nil,
 				).Once()
 			},
 			wantResp: &userv1.GetUserByIDResponse{
 				User: &userv1.UserProfile{
-					Id:        int64(1),
-					Username:  "qury_test1",
-					Email:     "qurytest1@gmail.com",
-					State:     userv1.VerificationStatus_VERIFICATION_STATUS_ACTIVE,
-					CreatedAt: timestamppb.New(t1),
+					Id:           int64(1),
+					Username:     "qury_test1",
+					Email:        "qurytest1@gmail.com",
+					State:        userv1.VerificationStatus_VERIFICATION_STATUS_ACTIVE,
+					CreatedAt:    timestamppb.New(t1),
+					Subscription: timestamppb.New(subscription),
 				},
 			},
 

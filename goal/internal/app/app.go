@@ -28,7 +28,6 @@ import (
 	platform_rabbitmq "github.com/qury53/GC_learn/platform/rabbitmq"
 	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
-	platform_telegram "github.com/qury53/GC_learn/platform/telegram"
 	"github.com/qury53/GC_learn/platform/tracing"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -163,14 +162,9 @@ func (a *App) setupReminders(
 		return fmt.Errorf("rabbitmq config: %w", err)
 	}
 
-	telegramConfig, err := platform_telegram.NewConfig()
-	if err != nil {
-		return fmt.Errorf("telegram config: %w", err)
-	}
-
-	if rabbitConfig.URL == "" || telegramConfig.BotToken == "" {
+	if rabbitConfig.URL == "" {
 		log.Warn(
-			"goal reminders disabled: RABBITMQ_URL or TELEGRAM_BOT_TOKEN is empty",
+			"goal reminders disabled: RABBITMQ_URL is empty",
 		)
 
 		return nil
@@ -223,10 +217,7 @@ func (a *App) setupReminders(
 		reminderPublisher,
 	)
 
-	telegramClient := platform_telegram.NewClient(telegramConfig)
-	reminderConsumer := goal_rabbitmq.NewConsumer(conn, telegramClient, log)
-
-	a.background = append(a.background, reminderScheduler.Run, reminderConsumer.Run)
+	a.background = append(a.background, reminderScheduler.Run)
 
 	return nil
 }

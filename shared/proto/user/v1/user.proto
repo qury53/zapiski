@@ -77,5 +77,5 @@ message UserProfile {
   string email = 3;
   VerificationStatus state = 4;
   google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp subscription = 6;
 }
-

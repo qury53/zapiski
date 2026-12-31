@@ -158,6 +158,7 @@ services:
       USER_METRICS_PORT: 9093
       OTEL_SERVICE_NAME: user
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
     ports:
       - "127.0.0.1:50053:50053"
     expose:
@@ -168,6 +169,8 @@ services:
       zapiski-postgres-migrate:
         condition: service_completed_successfully
       zapiski-redis:
+        condition: service_healthy
+      zapiski-rabbitmq:
         condition: service_healthy
 
   zapiski-goal:
@@ -214,11 +217,14 @@ services:
     environment:
       POSTGRES_HOST: zapiski-postgres
       POSTGRES_PORT: 5432
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
     depends_on:
       zapiski-postgres:
         condition: service_healthy
       zapiski-postgres-migrate:
         condition: service_completed_successfully
+      zapiski-rabbitmq:
+        condition: service_healthy
 
   zapiski-api:
     build:

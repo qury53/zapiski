@@ -12,26 +12,29 @@ const userColumns = `
 	username,
 	email,
 	state,
-	created_at
+	created_at,
+	subscription
 `
 
 type UserProfileModel struct {
-	ID        int64     `db:"id"`
-	Version   int64     `db:"version"`
-	Username  string    `db:"username"`
-	Email     string    `db:"email"`
-	State     string    `db:"state"`
-	CreatedAt time.Time `db:"created_at"`
+	ID           int64      `db:"id"`
+	Version      int64      `db:"version"`
+	Username     string     `db:"username"`
+	Email        string     `db:"email"`
+	State        string     `db:"state"`
+	CreatedAt    time.Time  `db:"created_at"`
+	Subscription *time.Time `db:"subscription"`
 }
 
 func modelToDomain(model UserProfileModel) domain.UserProfile {
 	return domain.UserProfile{
-		ID:        model.ID,
-		Version:   model.Version,
-		Username:  model.Username,
-		Email:     model.Email,
-		State:     mapDBVerificationStatusToDomain(model.State),
-		CreatedAt: model.CreatedAt,
+		ID:           model.ID,
+		Version:      model.Version,
+		Username:     model.Username,
+		Email:        model.Email,
+		State:        mapDBVerificationStatusToDomain(model.State),
+		CreatedAt:    model.CreatedAt,
+		Subscription: model.Subscription,
 	}
 }
 

@@ -23,6 +23,7 @@ const (
 	User_GetUsers_FullMethodName           = "/user.v1.User/GetUsers"
 	User_GetUserStatisctics_FullMethodName = "/user.v1.User/GetUserStatisctics"
 	User_UpdateProfile_FullMethodName      = "/user.v1.User/UpdateProfile"
+	User_SetSubscription_FullMethodName    = "/user.v1.User/SetSubscription"
 )
 
 // UserClient is the client API for User service.
@@ -33,6 +34,7 @@ type UserClient interface {
 	GetUsers(ctx context.Context, in *GetUsersRequest, opts ...grpc.CallOption) (*GetUsersResponse, error)
 	GetUserStatisctics(ctx context.Context, in *GetUserStatisticsRequest, opts ...grpc.CallOption) (*GetUserStatisticsResponse, error)
 	UpdateProfile(ctx context.Context, in *UpdateProfileRequest, opts ...grpc.CallOption) (*UpdateProfileResponse, error)
+	SetSubscription(ctx context.Context, in *SetSubscriptionRequest, opts ...grpc.CallOption) (*SetSubscriptionResponse, error)
 }
 
 type userClient struct {
@@ -83,6 +85,16 @@ func (c *userClient) UpdateProfile(ctx context.Context, in *UpdateProfileRequest
 	return out, nil
 }
 
+func (c *userClient) SetSubscription(ctx context.Context, in *SetSubscriptionRequest, opts ...grpc.CallOption) (*SetSubscriptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetSubscriptionResponse)
+	err := c.cc.Invoke(ctx, User_SetSubscription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServer is the server API for User service.
 // All implementations should embed UnimplementedUserServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type UserServer interface {
 	GetUsers(context.Context, *GetUsersRequest) (*GetUsersResponse, error)
 	GetUserStatisctics(context.Context, *GetUserStatisticsRequest) (*GetUserStatisticsResponse, error)
 	UpdateProfile(context.Context, *UpdateProfileRequest) (*UpdateProfileResponse, error)
+	SetSubscription(context.Context, *SetSubscriptionRequest) (*SetSubscriptionResponse, error)
 }
 
 // UnimplementedUserServer should be embedded to have
@@ -111,6 +124,9 @@ func (UnimplementedUserServer) GetUserStatisctics(context.Context, *GetUserStati
 }
 func (UnimplementedUserServer) UpdateProfile(context.Context, *UpdateProfileRequest) (*UpdateProfileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateProfile not implemented")
+}
+func (UnimplementedUserServer) SetSubscription(context.Context, *SetSubscriptionRequest) (*SetSubscriptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetSubscription not implemented")
 }
 func (UnimplementedUserServer) testEmbeddedByValue() {}
 
@@ -204,6 +220,24 @@ func _User_UpdateProfile_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _User_SetSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetSubscriptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).SetSubscription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_SetSubscription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).SetSubscription(ctx, req.(*SetSubscriptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // User_ServiceDesc is the grpc.ServiceDesc for User service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -226,6 +260,10 @@ var User_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateProfile",
 			Handler:    _User_UpdateProfile_Handler,
+		},
+		{
+			MethodName: "SetSubscription",
+			Handler:    _User_SetSubscription_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

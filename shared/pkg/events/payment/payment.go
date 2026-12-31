@@ -6,6 +6,7 @@ const (
 	Exchange   = "payments.events"
 	RoutingKey = "payment.succeeded"
 	Queue      = "agent.payments"
+	UserQueue  = "user.payments"
 	DLX        = "payments.dlx"
 	DLQ        = "agent.payments.dlq"
 )

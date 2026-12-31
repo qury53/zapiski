@@ -20,11 +20,12 @@ func UserProfileDomainToProto(u *domain.UserProfile) *userv1.UserProfile {
 		return nil
 	}
 	return &userv1.UserProfile{
-		Id:        u.ID,
-		Username:  u.Username,
-		Email:     u.Email,
-		State:     verificationStatusDomainToProto(u.State),
-		CreatedAt: timeDomainToProto(u.CreatedAt),
+		Id:           u.ID,
+		Username:     u.Username,
+		Email:        u.Email,
+		State:        verificationStatusDomainToProto(u.State),
+		CreatedAt:    timeDomainToProto(u.CreatedAt),
+		Subscription: timePtrDomainToProto(u.Subscription),
 	}
 }
 
@@ -63,6 +64,15 @@ func timeDomainToProto(t time.Time) *timestamppb.Timestamp {
 		return nil
 	}
 	return timestamppb.New(t)
+}
+
+// timePtrDomainToProto безопасно конвертирует *time.Time в *timestamppb.Timestamp.
+// nil и нулевое время возвращаются как nil.
+func timePtrDomainToProto(t *time.Time) *timestamppb.Timestamp {
+	if t == nil || t.IsZero() {
+		return nil
+	}
+	return timestamppb.New(*t)
 }
 
 // StatisticsToProto конвертирует доменную структуру Statistics в proto-сообщение UserStatistics.

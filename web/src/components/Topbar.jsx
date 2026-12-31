@@ -1,6 +1,5 @@
 import { Bell, Flame, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
 
 const pageMeta = {
   chat: {
@@ -17,6 +16,11 @@ const pageMeta = {
     eyebrow: 'База знаний',
     title: 'Конспекты',
     subtitle: 'Структурируйте материал и превращайте его в квизы',
+  },
+  documents: {
+    eyebrow: 'Материалы',
+    title: 'Документы',
+    subtitle: 'Загружайте PDF и текстовые файлы для чата и квизов',
   },
   quizzes: {
     eyebrow: 'Практика',
@@ -41,11 +45,8 @@ const pageMeta = {
 };
 
 export default function Topbar() {
-  const { tab, setTab, theme, toggleTheme, currentUser } = useApp();
-  const { profile } = useAuth();
+  const { tab, theme, toggleTheme, currentUser } = useApp();
   const meta = pageMeta[tab] ?? pageMeta.chat;
-  const displayName = profile?.username || currentUser.fullName;
-  const avatar = displayName.slice(0, 1).toUpperCase();
 
   return (
     <header className="topbar">
@@ -70,24 +71,6 @@ export default function Topbar() {
         </button>
         <button className="icon-btn notification-btn" aria-label="Уведомления">
           <Bell size={18} />
-        </button>
-        <button
-          type="button"
-          className="user-chip"
-          onClick={() => setTab('profile')}
-          title="Открыть профиль"
-          aria-label="Открыть профиль"
-        >
-          <span
-            className="avatar avatar-sm"
-            style={{ background: currentUser.color }}
-          >
-            {avatar}
-          </span>
-          <span className="user-chip-text">
-            <strong>{displayName}</strong>
-            <small>Уровень {currentUser.level}</small>
-          </span>
         </button>
       </div>
     </header>

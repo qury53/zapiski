@@ -26,6 +26,7 @@ func (r *UserRepository) GetUserByID(
 		&userModel.Email,
 		&userModel.State,
 		&userModel.CreatedAt,
+		&userModel.Subscription,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return domain.UserProfile{}, fmt.Errorf("GetUserByID repository: %w", core_errors.ErrNotFound)
