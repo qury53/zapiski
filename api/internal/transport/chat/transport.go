@@ -11,6 +11,7 @@ type ChatService interface {
 	CreateChat(ctx context.Context, req ports.CreateChatRequest) (ports.Chat, error)
 	GetChats(ctx context.Context) ([]ports.Chat, error)
 	GetMessages(ctx context.Context, chatID int64) ([]ports.Message, error)
+	GetChatDocuments(ctx context.Context, chatID int64) ([]ports.Document, error)
 	ChatCompletion(
 		ctx context.Context,
 		chatID int64,

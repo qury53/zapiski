@@ -8,9 +8,10 @@ import (
 	"mime"
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
 	"strconv"
 	"strings"
+
+	"github.com/go-chi/chi/v5"
 
 	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	core_cookie "github.com/qury53/GC_learn/api/internal/core/http/cookie"

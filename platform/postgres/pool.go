@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -30,6 +31,8 @@ func NewPool(
 	if err != nil {
 		return nil, fmt.Errorf("parse pgx pool config: %w", err)
 	}
+
+	pgxConf.ConnConfig.Tracer = otelpgx.NewTracer()
 
 	pool, err := pgxpool.NewWithConfig(ctx, pgxConf)
 	if err != nil {

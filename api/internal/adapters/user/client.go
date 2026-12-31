@@ -52,12 +52,19 @@ func fromProtoProfile(profile *userv1.UserProfile) ports.UserProfile {
 		createdAt = profile.GetCreatedAt().AsTime()
 	}
 
+	var subscription *time.Time
+	if profile.GetSubscription() != nil {
+		value := profile.GetSubscription().AsTime()
+		subscription = &value
+	}
+
 	return ports.UserProfile{
-		UserID:    profile.GetId(),
-		Username:  profile.GetUsername(),
-		Email:     profile.GetEmail(),
-		Status:    fromProtoStatus(profile.GetState()),
-		CreatedAt: createdAt,
+		UserID:       profile.GetId(),
+		Username:     profile.GetUsername(),
+		Email:        profile.GetEmail(),
+		Status:       fromProtoStatus(profile.GetState()),
+		CreatedAt:    createdAt,
+		Subscription: subscription,
 	}
 }
 

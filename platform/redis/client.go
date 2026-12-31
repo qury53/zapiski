@@ -3,8 +3,10 @@ package redis
 import (
 	"context"
 	"fmt"
+	"log"
 	"time"
 
+	"github.com/redis/go-redis/extra/redisotel/v9"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -28,6 +30,10 @@ func NewClient(ctx context.Context, config *Config) (*Client, error) {
 	}
 
 	client := redis.NewClient(&opts)
+
+	if err := redisotel.InstrumentTracing(client); err != nil {
+		log.Printf("failed to trace redis")
+	}
 
 	if err := client.Ping(ctx).Err(); err != nil {
 		return nil, fmt.Errorf(

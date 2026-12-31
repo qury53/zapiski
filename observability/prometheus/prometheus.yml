@@ -9,11 +9,19 @@ scrape_configs:
   - job_name: 'alloy'
     static_configs:
       - targets: ['alloy:12345']  # Alloy отдаёт свои метрики на этом порту
-  
+
+  - job_name: 'otel-collector'
+    static_configs:
+      - targets: ['otel-collector:8888']  # self-metrics коллектора
+
+  - job_name: 'tempo'
+    static_configs:
+      - targets: ['tempo:3200']  # /metrics самого Tempo
+
   - job_name: 'sso'
     static_configs:
       - targets: ['zapiski-sso:9091']
-    
+
   - job_name: 'agent'
     static_configs:
       - targets: ['zapiski-agent:9092']

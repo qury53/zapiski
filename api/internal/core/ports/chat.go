@@ -48,6 +48,7 @@ type ChatCompletionRequest struct {
 	Model       string   `json:"model,omitempty"`
 	MaxTokens   *int32   `json:"max_tokens,omitempty"`
 	Temperature *float64 `json:"temperature,omitempty"`
+	DocumentIDs []int64  `json:"document_ids,omitempty"`
 }
 
 type ChatCompletionResponse struct {
@@ -65,6 +66,7 @@ type ChatClient interface {
 	CreateChat(ctx context.Context, req CreateChatRequest) (Chat, error)
 	GetChats(ctx context.Context) ([]Chat, error)
 	GetMessages(ctx context.Context, chatID int64) ([]Message, error)
+	GetChatDocuments(ctx context.Context, chatID int64) ([]Document, error)
 	ChatCompletion(
 		ctx context.Context,
 		chatID int64,

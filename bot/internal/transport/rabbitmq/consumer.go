@@ -50,7 +50,7 @@ func (c *Consumer) Run(ctx context.Context) error {
 	}
 
 	queue, err := ch.QueueDeclare(
-		Queue,
+		GoalQueue,
 		true,
 		false,
 		false,

@@ -48,6 +48,15 @@ type SetTelegramChatRequest struct {
 	TelegramChatID *int64 `json:"telegram_chat_id"`
 }
 
+type TelegramVerificationRequest struct {
+	TelegramID int64 `json:"telegram_id"`
+}
+
+type TelegramVerification struct {
+	Code      string    `json:"code"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
 type GoalClient interface {
 	CreateGoal(ctx context.Context, req CreateGoalRequest) (Goal, error)
 	GetGoal(ctx context.Context, id int64) (Goal, error)
@@ -56,4 +65,8 @@ type GoalClient interface {
 	DeleteGoal(ctx context.Context, id int64) error
 	GetTelegramChatID(ctx context.Context) (*int64, error)
 	SetTelegramChatID(ctx context.Context, chatID *int64) (*int64, error)
+	RequestTelegramVerification(
+		ctx context.Context,
+		telegramID int64,
+	) (TelegramVerification, error)
 }

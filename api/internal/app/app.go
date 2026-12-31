@@ -7,15 +7,18 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
+
 	agentv1 "shared/pkg/proto/agent/v1"
 	goalv1 "shared/pkg/proto/goal/v1"
 	ssov1 "shared/pkg/proto/sso/v1"
 	userv1 "shared/pkg/proto/user/v1"
-	"strings"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+	adapters_breaker "github.com/qury53/GC_learn/api/internal/adapters/breaker"
 	adapters_chat "github.com/qury53/GC_learn/api/internal/adapters/chat"
 	adapters_document "github.com/qury53/GC_learn/api/internal/adapters/document"
 	adapters_goal "github.com/qury53/GC_learn/api/internal/adapters/goal"
@@ -39,6 +42,7 @@ import (
 	transport_user "github.com/qury53/GC_learn/api/internal/transport/user"
 	"github.com/qury53/GC_learn/platform/auth"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/riandyrn/otelchi"
 	"google.golang.org/grpc"
 )
 
@@ -61,37 +65,42 @@ func NewApp(
 ) *App {
 	httpAddr := config.HTTP_port
 
-	ssoProtoClient := ssov1.NewAuthServiceClient(ssoConn)
+	ssoClientConn := adapters_breaker.NewConn(ssoConn, "sso", log)
+	agentClientConn := adapters_breaker.NewConn(agentConn, "agent", log)
+	goalClientConn := adapters_breaker.NewConn(goalConn, "goal", log)
+	userClientConn := adapters_breaker.NewConn(userConn, "user", log)
+
+	ssoProtoClient := ssov1.NewAuthServiceClient(ssoClientConn)
 	ssoAdapter := adapters_sso.NewGRPCClient(ssoProtoClient, log)
 	ssoService := service_sso.NewAuthService(ssoAdapter, log)
 	ssoHandler := transport_sso.NewAuthHandler(ssoService, log)
 
-	quizProtoClient := agentv1.NewQuizServiceClient(agentConn)
+	quizProtoClient := agentv1.NewQuizServiceClient(agentClientConn)
 	quizAdapter := adapters_quiz.NewQuizClient(quizProtoClient, log)
 	quizService := service_quiz.NewQuizService(quizAdapter, log)
 	quizHandler := transport_quiz.NewQuizTransport(quizService, log)
 
-	notesProtoClient := agentv1.NewNoteServiceClient(agentConn)
+	notesProtoClient := agentv1.NewNoteServiceClient(agentClientConn)
 	notesAdapter := adapters_notes.NewNoteClient(notesProtoClient, log)
 	notesService := service_notes.NewNoteService(notesAdapter, log)
 	notesHandler := transport_notes.NewNoteTransport(notesService, log)
 
-	documentProtoClient := agentv1.NewDocumentServiceClient(agentConn)
+	documentProtoClient := agentv1.NewDocumentServiceClient(agentClientConn)
 	documentAdapter := adapters_document.NewDocumentClient(documentProtoClient, log)
 	documentService := service_document.NewDocumentService(documentAdapter, log)
 	documentHandler := transport_document.NewDocumentTransport(documentService, log)
 
-	chatProtoClient := agentv1.NewAgentServiceClient(agentConn)
+	chatProtoClient := agentv1.NewAgentServiceClient(agentClientConn)
 	chatAdapter := adapters_chat.NewChatClient(chatProtoClient, log)
 	chatService := service_chat.NewChatService(chatAdapter, log)
 	chatHandler := transport_chat.NewChatTransport(chatService, log)
 
-	goalProtoClient := goalv1.NewGoalServiceClient(goalConn)
+	goalProtoClient := goalv1.NewGoalServiceClient(goalClientConn)
 	goalAdapter := adapters_goal.NewGoalClient(goalProtoClient, log)
 	goalService := service_goal.NewGoalService(goalAdapter, log)
 	goalHandler := transport_goal.NewGoalTransport(goalService, log)
 
-	userProtoClient := userv1.NewUserClient(userConn)
+	userProtoClient := userv1.NewUserClient(userClientConn)
 	userAdapter := adapters_user.NewUserClient(userProtoClient, log)
 	userService := service_user.NewUserService(userAdapter, log)
 	userHandler := transport_user.NewUserTransport(userService, log)
@@ -100,12 +109,18 @@ func NewApp(
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 
 	r := chi.NewRouter()
+	r.Use()
+	r.Use(otelchi.Middleware("api",
+		otelchi.WithChiRoutes(r),
+		otelchi.WithFilter(func(req *http.Request) bool {
+			return strings.HasPrefix(req.URL.Path, "/api/")
+		}),
+	))
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.CleanPath)
 	r.Use(middleware.Compress(5))
-
 	r.Route("/api/v1/auth", func(r chi.Router) {
 		r.Post("/register", ssoHandler.Register)
 		r.Post("/login", ssoHandler.Login)
@@ -174,6 +189,7 @@ func NewApp(
 			r.Get("/", goalHandler.ListGoals)
 			r.Get("/telegram", goalHandler.GetTelegramChatID)
 			r.Put("/telegram", goalHandler.SetTelegramChatID)
+			r.Post("/telegram/verification", goalHandler.RequestTelegramVerification)
 			r.Get("/{goal_id}", goalHandler.GetGoal)
 			r.Patch("/{goal_id}", goalHandler.UpdateGoal)
 			r.Delete("/{goal_id}", goalHandler.DeleteGoal)
@@ -198,6 +214,7 @@ func NewApp(
 			r.Post("/", chatHandler.CreateChat)
 			r.Get("/", chatHandler.GetChats)
 			r.Get("/{chat_id}/messages", chatHandler.GetMessages)
+			r.Get("/{chat_id}/documents", chatHandler.GetChatDocuments)
 			r.Delete("/{chat_id}", chatHandler.DeleteChat)
 		})
 
@@ -214,7 +231,14 @@ func NewApp(
 		})
 	})
 
-	srv := &http.Server{Addr: httpAddr, Handler: r}
+	srv := &http.Server{
+		Addr:              httpAddr,
+		Handler:           r,
+		ReadHeaderTimeout: time.Second * 10,
+		ReadTimeout:       time.Second * 30,
+		WriteTimeout:      time.Second * 30,
+		IdleTimeout:       time.Minute,
+	}
 
 	return &App{
 		httpServer: srv,

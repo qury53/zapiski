@@ -3,20 +3,26 @@ import {
   ArrowLeft,
   BookmarkPlus,
   Check,
+  FileText,
   MessageSquare,
+  Paperclip,
   Plus,
   Search,
   Send,
   Sparkles,
+  Trash2,
   User,
+  X,
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Markdown from '../components/Markdown.jsx';
 import ModelPicker from '../components/ModelPicker.jsx';
 import { useApp } from '../context/AppContext.jsx';
-import { cn, formatRelative, formatTime, plural } from '../utils/format.js';
+import { cn, formatBytes, formatRelative, formatTime, plural } from '../utils/format.js';
 import { readChatModels, saveChatModel } from '../utils/models.js';
+
+const MAX_CHAT_DOCUMENTS = 5;
 
 const quickPrompts = [
   'Объясни тему простыми словами',
@@ -29,20 +35,26 @@ export default function ChatPage() {
   const {
     chats,
     createChat,
+    deleteChat,
     typingChatId,
     sendMessage,
     saveMessageAsNote,
     chatFocusId,
     clearChatFocus,
     notes,
+    uploadDocument,
+    notify,
   } = useApp();
 
   const [selectedId, setSelectedId] = useState(chats[0]?.id ?? null);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
+  const [pendingDocuments, setPendingDocuments] = useState([]);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [chatModels, setChatModels] = useState(readChatModels);
   const messagesEndRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const selectedChat = useMemo(
     () => chats.find((chat) => chat.id === selectedId) ?? chats[0] ?? null,
@@ -50,6 +62,12 @@ export default function ChatPage() {
   );
 
   const chatModel = selectedChat ? chatModels[selectedChat.id] || '' : '';
+  const attachedDocuments = selectedChat?.documents || [];
+  const attachmentCount = attachedDocuments.length + pendingDocuments.length;
+
+  useEffect(() => {
+    setPendingDocuments([]);
+  }, [selectedId]);
 
   const handleModelChange = (model) => {
     if (!selectedChat) return;
@@ -91,9 +109,18 @@ export default function ChatPage() {
   const isTyping = typingChatId === selectedChat?.id;
 
   const handleSend = (value = draft) => {
-    if (!selectedChat || !value.trim() || isTyping) return;
-    sendMessage(selectedChat.id, value, chatModel);
+    if (!selectedChat || isTyping || uploadingDocument) return;
+    const text = value.trim();
+    if (!text && pendingDocuments.length === 0) return;
+    const documentIds = pendingDocuments.map((document) => document.id);
+    sendMessage(
+      selectedChat.id,
+      text || 'Проанализируй прикреплённый документ.',
+      chatModel,
+      documentIds,
+    );
     setDraft('');
+    setPendingDocuments([]);
   };
 
   const handleKeyDown = (event) => {
@@ -103,12 +130,59 @@ export default function ChatPage() {
     }
   };
 
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || uploadingDocument) return;
+
+    const isPdf =
+      file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isPdf) {
+      notify('Можно прикреплять только PDF-файлы', 'error');
+      return;
+    }
+
+    if (attachmentCount >= MAX_CHAT_DOCUMENTS) {
+      notify(
+        `К чату можно прикрепить не больше ${MAX_CHAT_DOCUMENTS} документов`,
+        'error',
+      );
+      return;
+    }
+
+    setUploadingDocument(true);
+    try {
+      const document = await uploadDocument(file);
+      if (document) {
+        setPendingDocuments((current) =>
+          current.some((item) => item.id === document.id)
+            ? current
+            : [...current, document],
+        );
+      }
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
+
+  const removePendingDocument = (id) => {
+    setPendingDocuments((current) =>
+      current.filter((document) => document.id !== id),
+    );
+  };
+
   const handleNewChat = async () => {
     const id = await createChat('full');
     if (id) {
       setSelectedId(id);
       setMobileThreadOpen(true);
     }
+  };
+
+  const handleDeleteChat = async (chat) => {
+    if (typingChatId === chat.id) return;
+    if (!window.confirm(`Удалить чат «${chat.title}»?`)) return;
+    await deleteChat(chat.id);
   };
 
   return (
@@ -145,27 +219,43 @@ export default function ChatPage() {
           {filteredChats.map((chat) => {
             const lastMessage = chat.messages.at(-1);
             return (
-              <button
-                key={chat.id}
-                className={cn('chat-item', chat.id === selectedChat?.id && 'active')}
-                onClick={() => {
-                  setSelectedId(chat.id);
-                  setMobileThreadOpen(true);
-                }}
-              >
-                <span className="chat-avatar">
-                  <MessageSquare size={17} />
-                </span>
-                <span className="chat-item-main">
-                  <span className="chat-item-top">
-                    <span>{chat.title}</span>
-                    <time>{formatRelative(chat.updatedAt)}</time>
+              <div className="chat-item-wrap" key={chat.id}>
+                <button
+                  type="button"
+                  className={cn('chat-item', chat.id === selectedChat?.id && 'active')}
+                  onClick={() => {
+                    setSelectedId(chat.id);
+                    setMobileThreadOpen(true);
+                  }}
+                >
+                  <span className="chat-avatar">
+                    <MessageSquare size={17} />
                   </span>
-                  <span className="chat-item-preview">
-                    {lastMessage?.content || 'Начните новый диалог'}
+                  <span className="chat-item-main">
+                    <span className="chat-item-top">
+                      <span>{chat.title}</span>
+                      <time>{formatRelative(chat.updatedAt)}</time>
+                    </span>
+                    <span className="chat-item-preview">
+                      {lastMessage?.content || 'Начните новый диалог'}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-sm icon-btn-danger chat-delete"
+                  onClick={() => handleDeleteChat(chat)}
+                  disabled={typingChatId === chat.id}
+                  title={
+                    typingChatId === chat.id
+                      ? 'Нельзя удалить чат, пока ассистент отвечает'
+                      : 'Удалить чат'
+                  }
+                  aria-label={`Удалить чат «${chat.title}»`}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
             );
           })}
 
@@ -319,18 +409,79 @@ export default function ChatPage() {
             </div>
 
             <div className="composer-wrap">
+              {(pendingDocuments.length > 0 || uploadingDocument) && (
+                <div className="composer-attachments">
+                  {pendingDocuments.map((document) => (
+                    <span
+                      className="attachment-chip pending"
+                      key={`pending-${document.id}`}
+                      title={`${document.filename} · ${formatBytes(document.sizeBytes)}`}
+                    >
+                      <FileText size={14} />
+                      <span>{document.filename}</span>
+                      <button
+                        type="button"
+                        onClick={() => removePendingDocument(document.id)}
+                        aria-label={`Убрать ${document.filename}`}
+                        title="Убрать из вложения"
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                  {uploadingDocument && (
+                    <span className="attachment-chip uploading">
+                      <FileText size={14} />
+                      <span>Обрабатываем PDF…</span>
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="composer">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  hidden
+                  onChange={handleFileChange}
+                />
+                <button
+                  type="button"
+                  className="icon-btn composer-attach-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={
+                    uploadingDocument ||
+                    isTyping ||
+                    attachmentCount >= MAX_CHAT_DOCUMENTS
+                  }
+                  aria-label="Прикрепить PDF"
+                  title={
+                    attachmentCount >= MAX_CHAT_DOCUMENTS
+                      ? `Можно прикрепить не больше ${MAX_CHAT_DOCUMENTS} PDF`
+                      : 'Прикрепить PDF'
+                  }
+                >
+                  <Paperclip size={18} />
+                </button>
                 <textarea
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Спросите что-нибудь о теме…"
+                  placeholder={
+                    pendingDocuments.length > 0
+                      ? 'Добавьте вопрос к документу…'
+                      : 'Спросите что-нибудь о теме…'
+                  }
                   rows={1}
                 />
                 <button
                   className="send-btn"
                   onClick={() => handleSend()}
-                  disabled={!draft.trim() || isTyping}
+                  disabled={
+                    (!draft.trim() && pendingDocuments.length === 0) ||
+                    isTyping ||
+                    uploadingDocument
+                  }
                   aria-label="Отправить сообщение"
                 >
                   <Send size={18} />

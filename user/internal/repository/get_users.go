@@ -35,6 +35,7 @@ func (r *UserRepository) GetUsers(
 			&userModel.Email,
 			&userModel.State,
 			&userModel.CreatedAt,
+			&userModel.Subscription,
 		); err != nil {
 			return nil, fmt.Errorf(
 				"GetUsers repository: scan error: %w",

@@ -11,6 +11,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
+import TelegramRemindersCard from '../components/TelegramRemindersCard.jsx';
 import { apiErrorMessage } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApp } from '../context/AppContext.jsx';
@@ -287,6 +288,8 @@ export default function ProfilePage() {
           </div>
         </section>
       </div>
+
+      <TelegramRemindersCard />
 
       <section className="card profile-section">
         <div className="panel-head">

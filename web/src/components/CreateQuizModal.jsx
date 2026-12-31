@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   FileText,
   NotebookPen,
   Sparkles,
-  UploadCloud,
 } from 'lucide-react';
 import Badge from './Badge.jsx';
 import Modal from './Modal.jsx';
@@ -26,7 +25,7 @@ const typeOptions = [
 ];
 
 export default function CreateQuizModal({ open, onClose, preset }) {
-  const { notes, documents, createQuiz, uploadDocument } = useApp();
+  const { notes, documents, createQuiz } = useApp();
   const [sourceType, setSourceType] = useState('note');
   const [sourceId, setSourceId] = useState('');
   const [model, setModel] = useState('');
@@ -40,7 +39,6 @@ export default function CreateQuizModal({ open, onClose, preset }) {
   const [additions, setAdditions] = useState('');
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
-  const fileRef = useRef(null);
 
   const readyDocuments = useMemo(
     () => documents.filter((document) => document.status === 'ready'),
@@ -80,16 +78,6 @@ export default function CreateQuizModal({ open, onClose, preset }) {
         ? current.filter((item) => item !== type)
         : [...current, type],
     );
-  };
-
-  const handleUpload = async (event) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const uploaded = await uploadDocument(file);
-      setSourceType('document');
-      if (uploaded) setSourceId(uploaded.id);
-    }
-    event.target.value = '';
   };
 
   const handleSubmit = async (event) => {
@@ -184,7 +172,9 @@ export default function CreateQuizModal({ open, onClose, preset }) {
             {documents.length === 0 && (
               <div className="inline-empty">
                 <FileText size={20} />
-                <span>Загрузите PDF или текстовый документ.</span>
+                <span>
+                  Загрузите PDF или текстовый документ в разделе «Документы».
+                </span>
               </div>
             )}
             {documents.map((document) => (
@@ -224,21 +214,6 @@ export default function CreateQuizModal({ open, onClose, preset }) {
                 )}
               </button>
             ))}
-            <button
-              type="button"
-              className="upload-inline"
-              onClick={() => fileRef.current?.click()}
-            >
-              <UploadCloud size={18} />
-              Загрузить документ
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".pdf,.txt,.doc,.docx,application/pdf,text/plain"
-              hidden
-              onChange={handleUpload}
-            />
           </div>
         )}
 

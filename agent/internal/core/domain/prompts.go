@@ -127,6 +127,7 @@ type ChatRequest struct {
 	Temperature *float64
 	Model       ChatModel
 	Messages    []Message
+	DocumentIDs []int64
 	ChatMode    ChatMode
 	UserID      int
 }

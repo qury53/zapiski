@@ -52,6 +52,12 @@ type AgentService interface {
 		userID int64,
 		id int64,
 	) error
+
+	GetChatDocuments(
+		ctx context.Context,
+		chatID int64,
+		userID int64,
+	) ([]domain.Document, error)
 }
 
 func NewAgentTransport(

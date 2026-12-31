@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Bell,
   CheckCircle2,
@@ -6,7 +6,6 @@ import {
   Pencil,
   Plus,
   Search,
-  Send,
   Target,
   Trash2,
 } from 'lucide-react';
@@ -98,8 +97,6 @@ export default function GoalsPage() {
           Новая цель
         </button>
       </div>
-
-      <TelegramRemindersCard />
 
       <div className="mini-stat-grid four">
         <div className="mini-stat card">
@@ -218,90 +215,6 @@ export default function GoalsPage() {
         />
       )}
     </div>
-  );
-}
-
-function TelegramRemindersCard() {
-  const { telegramChatId, saveTelegramChatId, notify } = useApp();
-  const [value, setValue] = useState(
-    telegramChatId ? String(telegramChatId) : '',
-  );
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setValue(telegramChatId ? String(telegramChatId) : '');
-  }, [telegramChatId]);
-
-  const linked = telegramChatId !== null && telegramChatId !== undefined;
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const raw = value.trim();
-    let chatId = null;
-
-    if (raw) {
-      chatId = Number(raw);
-      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(chatId) || chatId <= 0) {
-        notify('Telegram chat ID должен быть положительным числом', 'warning');
-        return;
-      }
-    }
-
-    setBusy(true);
-    await saveTelegramChatId(chatId);
-    setBusy(false);
-  };
-
-  const handleDisconnect = async () => {
-    setBusy(true);
-    await saveTelegramChatId(null);
-    setBusy(false);
-  };
-
-  return (
-    <section className="card goal-channel">
-      <div className="goal-channel-head">
-        <span className="mini-stat-icon tone-accent">
-          <Send size={18} />
-        </span>
-        <div className="goal-channel-copy">
-          <div className="goal-channel-title">
-            <h3>Telegram для напоминаний</h3>
-            <Badge variant={linked ? 'green' : 'yellow'} dot>
-              {linked ? 'Подключён' : 'Не подключён'}
-            </Badge>
-          </div>
-          <p>
-            Укажите числовой chat ID из Telegram (например, получите его через
-            бота @userinfobot). Без него напоминания не смогут отправиться.
-          </p>
-        </div>
-      </div>
-
-      <form className="goal-channel-form" onSubmit={handleSubmit}>
-        <input
-          className="input"
-          inputMode="numeric"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="Например, 123456789"
-          aria-label="Telegram chat ID"
-        />
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? 'Сохраняем…' : linked ? 'Обновить' : 'Подключить'}
-        </button>
-        {linked && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={handleDisconnect}
-            disabled={busy}
-          >
-            Отключить
-          </button>
-        )}
-      </form>
-    </section>
   );
 }
 
@@ -534,7 +447,7 @@ function GoalEditorModal({ editor, onClose }) {
                   <Bell size={16} />
                   <span>
                     Telegram chat ID пока не указан — без него напоминание не
-                    отправится. Его можно добавить на странице целей.
+                    отправится. Его можно подключить в профиле.
                   </span>
                 </div>
               )}

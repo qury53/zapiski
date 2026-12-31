@@ -98,6 +98,8 @@ services:
       REDIS_ADDR: zapiski-redis:6379
       SSO_GRPC_PORT: 50051
       SSO_METRICS_PORT: 9091
+      OTEL_SERVICE_NAME: sso
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     expose:
       - "9091"
     ports:
@@ -125,6 +127,8 @@ services:
       REDIS_ADDR: zapiski-redis:6379
       AGENT_GRPC_PORT: 5678
       AGENT_METRICS_PORT: 9092
+      OTEL_SERVICE_NAME: agent
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     ports:
       - "127.0.0.1:5678:5678"
     expose:
@@ -152,6 +156,9 @@ services:
       REDIS_ADDR: zapiski-redis:6379
       USER_GRPC_PORT: 50053
       USER_METRICS_PORT: 9093
+      OTEL_SERVICE_NAME: user
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
     ports:
       - "127.0.0.1:50053:50053"
     expose:
@@ -162,6 +169,8 @@ services:
       zapiski-postgres-migrate:
         condition: service_completed_successfully
       zapiski-redis:
+        condition: service_healthy
+      zapiski-rabbitmq:
         condition: service_healthy
 
   zapiski-goal:
@@ -179,6 +188,8 @@ services:
       REDIS_ADDR: zapiski-redis:6379
       GOAL_GRPC_PORT: 50054
       GOAL_METRICS_PORT: 9095
+      OTEL_SERVICE_NAME: goal
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
     ports:
       - "127.0.0.1:50054:50054"
@@ -191,6 +202,27 @@ services:
         condition: service_completed_successfully
       zapiski-redis:
         condition: service_healthy
+      zapiski-rabbitmq:
+        condition: service_healthy
+
+  zapiski-bot:
+    build:
+      context: .
+      dockerfile: bot/cmd/Dockerfile
+    image: zapiski-bot:local
+    container_name: zapiski-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: zapiski-postgres
+      POSTGRES_PORT: 5432
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-zapiski}:${RABBITMQ_DEFAULT_PASS:-rabbitpass}@zapiski-rabbitmq:5672/
+    depends_on:
+      zapiski-postgres:
+        condition: service_healthy
+      zapiski-postgres-migrate:
+        condition: service_completed_successfully
       zapiski-rabbitmq:
         condition: service_healthy
 
@@ -210,6 +242,8 @@ services:
       GATEWAY_AGENT_GRPC_ADDR: zapiski-agent:5678
       GATEWAY_GOAL_GRPC_ADDR: zapiski-goal:50054
       GATEWAY_USER_GRPC_ADDR: zapiski-user:50053
+      OTEL_SERVICE_NAME: api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

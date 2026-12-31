@@ -20,11 +20,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_ChatCompletion_FullMethodName = "/agent.v1.AgentService/ChatCompletion"
-	AgentService_CreateChat_FullMethodName     = "/agent.v1.AgentService/CreateChat"
-	AgentService_GetChats_FullMethodName       = "/agent.v1.AgentService/GetChats"
-	AgentService_DeleteChat_FullMethodName     = "/agent.v1.AgentService/DeleteChat"
-	AgentService_GetMessages_FullMethodName    = "/agent.v1.AgentService/GetMessages"
+	AgentService_ChatCompletion_FullMethodName   = "/agent.v1.AgentService/ChatCompletion"
+	AgentService_CreateChat_FullMethodName       = "/agent.v1.AgentService/CreateChat"
+	AgentService_GetChats_FullMethodName         = "/agent.v1.AgentService/GetChats"
+	AgentService_DeleteChat_FullMethodName       = "/agent.v1.AgentService/DeleteChat"
+	AgentService_GetMessages_FullMethodName      = "/agent.v1.AgentService/GetMessages"
+	AgentService_GetChatDocuments_FullMethodName = "/agent.v1.AgentService/GetChatDocuments"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -36,6 +37,7 @@ type AgentServiceClient interface {
 	GetChats(ctx context.Context, in *GetChatsRequest, opts ...grpc.CallOption) (*GetChatsResponse, error)
 	DeleteChat(ctx context.Context, in *DeleteChatRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetMessages(ctx context.Context, in *GetMessagesRequest, opts ...grpc.CallOption) (*GetMessagesResponse, error)
+	GetChatDocuments(ctx context.Context, in *GetChatDocumentsRequest, opts ...grpc.CallOption) (*GetChatDocumentsResponse, error)
 }
 
 type agentServiceClient struct {
@@ -105,6 +107,16 @@ func (c *agentServiceClient) GetMessages(ctx context.Context, in *GetMessagesReq
 	return out, nil
 }
 
+func (c *agentServiceClient) GetChatDocuments(ctx context.Context, in *GetChatDocumentsRequest, opts ...grpc.CallOption) (*GetChatDocumentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetChatDocumentsResponse)
+	err := c.cc.Invoke(ctx, AgentService_GetChatDocuments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AgentServiceServer is the server API for AgentService service.
 // All implementations should embed UnimplementedAgentServiceServer
 // for forward compatibility.
@@ -114,6 +126,7 @@ type AgentServiceServer interface {
 	GetChats(context.Context, *GetChatsRequest) (*GetChatsResponse, error)
 	DeleteChat(context.Context, *DeleteChatRequest) (*emptypb.Empty, error)
 	GetMessages(context.Context, *GetMessagesRequest) (*GetMessagesResponse, error)
+	GetChatDocuments(context.Context, *GetChatDocumentsRequest) (*GetChatDocumentsResponse, error)
 }
 
 // UnimplementedAgentServiceServer should be embedded to have
@@ -137,6 +150,9 @@ func (UnimplementedAgentServiceServer) DeleteChat(context.Context, *DeleteChatRe
 }
 func (UnimplementedAgentServiceServer) GetMessages(context.Context, *GetMessagesRequest) (*GetMessagesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMessages not implemented")
+}
+func (UnimplementedAgentServiceServer) GetChatDocuments(context.Context, *GetChatDocumentsRequest) (*GetChatDocumentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetChatDocuments not implemented")
 }
 func (UnimplementedAgentServiceServer) testEmbeddedByValue() {}
 
@@ -241,6 +257,24 @@ func _AgentService_GetMessages_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentService_GetChatDocuments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetChatDocumentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).GetChatDocuments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_GetChatDocuments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).GetChatDocuments(ctx, req.(*GetChatDocumentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentService_ServiceDesc is the grpc.ServiceDesc for AgentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -263,6 +297,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetMessages",
 			Handler:    _AgentService_GetMessages_Handler,
+		},
+		{
+			MethodName: "GetChatDocuments",
+			Handler:    _AgentService_GetChatDocuments_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

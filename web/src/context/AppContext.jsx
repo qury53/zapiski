@@ -217,12 +217,20 @@ export function AppProvider({ children }) {
     const list = await chatsApi.listChats(token);
     const withMessages = await Promise.all(
       list.map(async (chat) => {
-        try {
-          const messages = await chatsApi.listMessages(token, chat.id);
-          return { ...chat, messages, title: titleFromMessages(messages) };
-        } catch {
-          return chat;
-        }
+        const [messagesResult, documentsResult] = await Promise.allSettled([
+          chatsApi.listMessages(token, chat.id),
+          chatsApi.listChatDocuments(token, chat.id),
+        ]);
+        const messages =
+          messagesResult.status === 'fulfilled' ? messagesResult.value : chat.messages || [];
+        const chatDocuments =
+          documentsResult.status === 'fulfilled' ? documentsResult.value : chat.documents || [];
+        return {
+          ...chat,
+          messages,
+          documents: chatDocuments,
+          title: messages.length ? titleFromMessages(messages) : chat.title,
+        };
       }),
     );
     return withMessages;
@@ -288,38 +296,61 @@ export function AppProvider({ children }) {
     [accessToken, fail],
   );
 
+  const deleteChat = useCallback(
+    async (chatId) => {
+      if (!accessToken) return false;
+      try {
+        await chatsApi.deleteChat(accessToken, chatId);
+        setChats((current) => current.filter((chat) => chat.id !== chatId));
+        setTypingChatId((current) => (current === chatId ? null : current));
+        notify('Чат удалён', 'info');
+        return true;
+      } catch (error) {
+        fail(error, 'Не удалось удалить чат');
+        return false;
+      }
+    },
+    [accessToken, fail, notify],
+  );
+
   const clearChatFocus = useCallback(() => setChatFocusId(null), []);
 
   const sendMessage = useCallback(
-    async (chatId, text, model = '') => {
-      const content = text.trim();
-      if (!content || !accessToken) return;
+    async (chatId, text, model = '', documentIds = []) => {
+      const trimmed = text.trim();
+      if ((!trimmed && documentIds.length === 0) || !accessToken) return;
+      const content = trimmed || 'Проанализируй прикреплённый документ.';
 
       const tempUserId = uid('msg');
       const tempAssistantId = uid('msg');
       const now = new Date().toISOString();
       setChats((current) =>
-        current.map((item) =>
-          item.id === chatId
-            ? {
-                ...item,
-                title:
-                  item.title === 'Новый чат' ? makeTitle(content, 32) : item.title,
-                updatedAt: now,
-                messages: [
-                  ...item.messages,
-                  { id: tempUserId, role: 'user', content, createdAt: now },
-                  {
-                    id: tempAssistantId,
-                    role: 'assistant',
-                    content: '',
-                    createdAt: now,
-                    streaming: true,
-                  },
-                ],
-              }
-            : item,
-        ),
+        current.map((item) => {
+          if (item.id !== chatId) return item;
+          const attachedIds = new Set((item.documents || []).map((doc) => doc.id));
+          const optimisticDocs = documentIds
+            .filter((id) => !attachedIds.has(id))
+            .map((id) => documents.find((doc) => doc.id === id))
+            .filter(Boolean);
+          return {
+            ...item,
+            title:
+              item.title === 'Новый чат' ? makeTitle(content, 32) : item.title,
+            updatedAt: now,
+            documents: [...(item.documents || []), ...optimisticDocs],
+            messages: [
+              ...item.messages,
+              { id: tempUserId, role: 'user', content, createdAt: now },
+              {
+                id: tempAssistantId,
+                role: 'assistant',
+                content: '',
+                createdAt: now,
+                streaming: true,
+              },
+            ],
+          };
+        }),
       );
 
       setTypingChatId(chatId);
@@ -327,6 +358,7 @@ export function AppProvider({ children }) {
       try {
         await chatsApi.streamChatMessage(accessToken, chatId, content, {
           model,
+          documentIds,
           onDelta: (delta) => {
             streamed += delta;
             setChats((current) =>
@@ -345,7 +377,12 @@ export function AppProvider({ children }) {
             );
           },
         });
-        const messages = await chatsApi.listMessages(accessToken, chatId);
+        const [messages, chatDocuments] = await Promise.all([
+          chatsApi.listMessages(accessToken, chatId),
+          chatsApi.listChatDocuments(accessToken, chatId).catch(
+            () => documents.filter((doc) => documentIds.includes(doc.id)),
+          ),
+        ]);
         setChats((current) =>
           current.map((item) =>
             item.id === chatId
@@ -354,6 +391,7 @@ export function AppProvider({ children }) {
                   title: titleFromMessages(messages),
                   updatedAt: messages.at(-1)?.createdAt || new Date().toISOString(),
                   messages,
+                  documents: chatDocuments,
                 }
               : item,
           ),
@@ -376,7 +414,7 @@ export function AppProvider({ children }) {
         setTypingChatId((current) => (current === chatId ? null : current));
       }
     },
-    [accessToken, fail],
+    [accessToken, documents, fail],
   );
 
   const saveMessageAsNote = useCallback(
@@ -556,6 +594,34 @@ export function AppProvider({ children }) {
     [accessToken, fail, notify],
   );
 
+  const requestTelegramVerification = useCallback(
+    async (telegramId) => {
+      if (!accessToken) return null;
+      try {
+        const verification = await goalsApi.requestTelegramVerification(
+          accessToken,
+          telegramId,
+        );
+        return verification;
+      } catch (error) {
+        fail(error, 'Не удалось получить код подтверждения Telegram');
+        return null;
+      }
+    },
+    [accessToken, fail],
+  );
+
+  const refreshTelegramChatId = useCallback(async () => {
+    if (!accessToken) return null;
+    try {
+      const saved = await goalsApi.getTelegramChatId(accessToken);
+      setTelegramChatId(saved);
+      return saved;
+    } catch {
+      return null;
+    }
+  }, [accessToken]);
+
   const startQuizFromNote = useCallback((note) => {
     setQuizPreset({ sourceType: 'note', sourceId: note.id, title: note.title });
     setTab('quizzes');
@@ -640,7 +706,7 @@ export function AppProvider({ children }) {
         const ids = readJson(DOC_IDS_KEY, []);
         if (!ids.includes(document.id)) writeJson(DOC_IDS_KEY, [document.id, ...ids]);
         setDocuments((current) => [document, ...current.filter((item) => item.id !== document.id)]);
-        notify('Документ обработан — можно создавать квиз');
+        notify('Документ обработан');
         return document;
       } catch (error) {
         fail(error, 'Не удалось загрузить документ');
@@ -851,6 +917,7 @@ export function AppProvider({ children }) {
       dismissToast,
       notify,
       createChat,
+      deleteChat,
       clearChatFocus,
       sendMessage,
       saveMessageAsNote,
@@ -861,6 +928,8 @@ export function AppProvider({ children }) {
       updateGoal,
       deleteGoal,
       saveTelegramChatId,
+      requestTelegramVerification,
+      refreshTelegramChatId,
       startQuizFromNote,
       startQuizFromDocument,
       clearQuizPreset,
@@ -882,6 +951,7 @@ export function AppProvider({ children }) {
       createNote,
       createQuiz,
       currentUser,
+      deleteChat,
       deleteDocument,
       deleteNote,
       deleteQuiz,
@@ -894,6 +964,8 @@ export function AppProvider({ children }) {
       notify,
       quizPreset,
       quizzes,
+      refreshTelegramChatId,
+      requestTelegramVerification,
       saveMessageAsNote,
       saveTelegramChatId,
       sendMessage,

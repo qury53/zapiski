@@ -71,6 +71,23 @@ func (t *ChatTransport) GetMessages(w http.ResponseWriter, r *http.Request) {
 	responseWriter.JSONResponse(map[string]any{"messages": messages}, http.StatusOK)
 }
 
+func (t *ChatTransport) GetChatDocuments(w http.ResponseWriter, r *http.Request) {
+	responseWriter := core_http_response.NewHTTPResponseHandler(t.log, w)
+	chatID, err := pathID(r)
+	if err != nil {
+		responseWriter.ErrorResponse(err, "invalid chat id")
+		return
+	}
+
+	documents, err := t.service.GetChatDocuments(core_cookie.WithForwardedMetadata(r), chatID)
+	if err != nil {
+		responseWriter.ErrorResponse(err, "failed to get chat documents")
+		return
+	}
+
+	responseWriter.JSONResponse(map[string]any{"documents": documents}, http.StatusOK)
+}
+
 func writeSSE(w io.Writer, payload any) error {
 	data, err := json.Marshal(payload)
 	if err != nil {

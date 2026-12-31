@@ -46,6 +46,18 @@ export async function setTelegramChatId(token, chatId) {
   return data?.telegram_chat_id ?? null;
 }
 
+export async function requestTelegramVerification(token, telegramId) {
+  const data = await apiRequest('/goals/telegram/verification', {
+    method: 'POST',
+    token,
+    body: { telegram_id: telegramId },
+  });
+  return {
+    code: data?.code || '',
+    expiresAt: data?.expires_at ?? null,
+  };
+}
+
 export function mapGoal(goal) {
   return {
     id: goal.id,

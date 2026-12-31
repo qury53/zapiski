@@ -2,9 +2,10 @@ package adapters_sso
 
 import (
 	"fmt"
-	"github.com/qury53/GC_learn/api/internal/core/domain"
 	ssov1 "shared/pkg/proto/sso/v1"
 	"strings"
+
+	"github.com/qury53/GC_learn/api/internal/core/domain"
 
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"google.golang.org/grpc/metadata"

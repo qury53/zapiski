@@ -3,6 +3,7 @@ package goal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	goalv1 "shared/pkg/proto/goal/v1"
 
@@ -119,6 +120,34 @@ func (c *GoalClient) SetTelegramChatID(ctx context.Context, chatID *int64) (*int
 	}
 
 	return cloneInt64Ptr(response.TelegramChatId), nil
+}
+
+func (c *GoalClient) RequestTelegramVerification(
+	ctx context.Context,
+	telegramID int64,
+) (ports.TelegramVerification, error) {
+	response, err := c.client.RequestTelegramVerification(
+		ctx,
+		&goalv1.RequestTelegramVerificationRequest{
+			TelegramId: telegramID,
+		},
+	)
+	if err != nil {
+		return ports.TelegramVerification{}, fmt.Errorf(
+			"request telegram verification: %w",
+			err,
+		)
+	}
+
+	var expiresAt time.Time
+	if response.GetExpiresAt() != nil {
+		expiresAt = response.GetExpiresAt().AsTime()
+	}
+
+	return ports.TelegramVerification{
+		Code:      response.GetCode(),
+		ExpiresAt: expiresAt,
+	}, nil
 }
 
 func cloneInt64Ptr(value *int64) *int64 {

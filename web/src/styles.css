@@ -1085,6 +1085,22 @@ p {
   padding: 10px;
 }
 
+.chat-item-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-item-wrap .chat-item {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.chat-delete {
+  flex: none;
+}
+
 .chat-item {
   display: flex;
   gap: 11px;
@@ -1532,6 +1548,67 @@ p {
   border-top: 1px solid var(--border);
 }
 
+.composer-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.attachment-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-chip svg {
+  flex: none;
+  color: var(--purple);
+}
+
+.attachment-chip.pending {
+  border-color: rgba(79, 140, 255, 0.3);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.attachment-chip.uploading {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.attachment-chip button {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.attachment-chip button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .composer {
   display: flex;
   align-items: flex-end;
@@ -1541,6 +1618,17 @@ p {
   border-radius: 16px;
   background: var(--surface-2);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.composer-attach-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.composer-attach-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .composer:focus-within {
@@ -1800,6 +1888,55 @@ p {
   max-width: 320px;
 }
 
+.goal-channel-linked {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.goal-channel-linked strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-channel-code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.goal-channel-code-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.goal-channel-code-main span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.goal-channel-code-main strong {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-channel-code p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
 .goal-card {
   min-height: 230px;
 }
@@ -1933,6 +2070,22 @@ p {
   color: var(--yellow);
   font-size: 11.5px;
   line-height: 1.5;
+}
+
+/* ---------- Documents ---------- */
+
+.documents-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 20px;
+}
+
+.documents-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
 /* ---------- Quizzes ---------- */
@@ -3708,6 +3861,7 @@ p {
 }
 
 @media (max-width: 1000px) {
+  .documents-layout,
   .quiz-layout {
     grid-template-columns: minmax(0, 1fr);
   }

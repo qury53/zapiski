@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
-      - "--web.enable-remote-write-receiver"  
+      - "--web.enable-remote-write-receiver"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -22,6 +22,33 @@ services:
       - loki-data:/loki
     ports:
       - "3100:3100"
+
+  tempo:
+    image: grafana/tempo:latest
+    container_name: zapiski-tempo
+    restart: unless-stopped
+    command:
+      - "-config.file=/etc/tempo/tempo.yml"
+    volumes:
+      - ./tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"  # Tempo API/UI
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: zapiski-otel-collector
+    restart: unless-stopped
+    command:
+      - "--config=/etc/otelcol/config.yml"
+    volumes:
+      - ./otel-collector/config.yml:/etc/otelcol/config.yml:ro
+    ports:
+      - "4317:4317"  # OTLP gRPC
+      - "4318:4318"  # OTLP HTTP
+    depends_on:
+      - tempo
+      - prometheus
 
   alloy:
     image: grafana/alloy:latest
@@ -47,6 +74,7 @@ services:
     depends_on:
       - prometheus
       - loki
+      - tempo
     environment:
       - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
@@ -61,6 +89,7 @@ volumes:
   prometheus-data:
   loki-data:
   grafana-data:
+  tempo-data:
 
 networks:
   default:

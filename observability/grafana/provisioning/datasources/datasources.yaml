@@ -1,14 +1,70 @@
 apiVersion: 1
 
 datasources:
-  - name: Loki
-    type: loki
-    access: proxy
-    url: http://loki:3100
-    isDefault: false
-
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: true
+    jsonData:
+      httpMethod: POST
+      exemplarTraceIdDestinations:
+        - datasourceUid: tempo
+          name: trace_id
+          urlDisplayLabel: 'View trace in Tempo'
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: false
+    jsonData:
+      derivedFields:
+        # Поле trace_id в JSON-логах (platform/logger пишет slog в JSON) -> ссылка на Tempo
+        - datasourceUid: tempo
+          matcherType: regex
+          matcherRegex: '"trace_id"\s*:\s*"([a-fA-F0-9]+)"'
+          name: trace_id
+          url: '$${__value.raw}'
+          urlDisplayLabel: 'View trace in Tempo'
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    isDefault: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        customQuery: true
+        # Ищем по всем контейнерам (Alloy кладёт label container),
+        # опционально сужая по имени сервиса из ресурса спана.
+        query: '{container=~".*$${__span.tags.service.name}.*"} |= "$${__trace.traceId}"'
+        filterByTraceID: true
+        filterBySpanID: false
+        tags:
+          - key: service.name
+            value: service
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        tags:
+          - key: service.name
+            value: service_name
+        queries:
+          - name: 'Request rate'
+            query: 'sum(rate(traces_span_metrics_calls_total{$$__tags}[5m]))'
+          - name: 'Error rate'
+            query: 'sum(rate(traces_span_metrics_calls_total{status_code="STATUS_CODE_ERROR",$$__tags}[5m]))'
+          - name: 'Latency p95'
+            query: 'histogram_quantile(0.95, sum(rate(traces_span_metrics_duration_milliseconds_bucket{$$__tags}[5m])) by (le))'
+      nodeGraph:
+        enabled: true
+      lokiSearch:
+        datasourceUid: loki

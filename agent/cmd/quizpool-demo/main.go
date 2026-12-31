@@ -31,8 +31,8 @@ func main() {
 	//    которая будет вызвана для каждого quizID.
 	pool, err := workerpool.New(
 		workerpool.Config{
-			Workers:    2,               // два "повара"
-			QueueSize:  2,               // на листке помещается 2 заказа
+			Workers:    2,                // два "повара"
+			QueueSize:  2,                // на листке помещается 2 заказа
 			JobTimeout: 10 * time.Second, // на один квиз не больше 10 секунд
 		},
 		log,

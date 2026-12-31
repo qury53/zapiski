@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"strconv"
+	"time"
 
 	"github.com/qury53/GC_learn/goal/internal/domain"
 	"github.com/qury53/GC_learn/platform/logger"
@@ -27,6 +28,13 @@ type GoalRepository interface {
 	DeleteGoal(ctx context.Context, id int64, userID int64) error
 	GetTelegramChatID(ctx context.Context, userID int64) (*int64, error)
 	SetTelegramChatID(ctx context.Context, userID int64, chatID *int64) (*int64, error)
+	CreateTelegramVerification(
+		ctx context.Context,
+		userID int64,
+		telegramID int64,
+		code string,
+		expiresAt time.Time,
+	) (domain.TelegramVerification, error)
 }
 
 type CacheClient interface {

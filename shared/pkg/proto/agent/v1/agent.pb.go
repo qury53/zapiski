@@ -309,6 +309,94 @@ func (FinishReason) EnumDescriptor() ([]byte, []int) {
 	return file_agent_v1_agent_proto_rawDescGZIP(), []int{3}
 }
 
+type GetChatDocumentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChatId        int64                  `protobuf:"varint,1,opt,name=chat_id,json=chatId,proto3" json:"chat_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetChatDocumentsRequest) Reset() {
+	*x = GetChatDocumentsRequest{}
+	mi := &file_agent_v1_agent_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetChatDocumentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetChatDocumentsRequest) ProtoMessage() {}
+
+func (x *GetChatDocumentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_agent_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetChatDocumentsRequest.ProtoReflect.Descriptor instead.
+func (*GetChatDocumentsRequest) Descriptor() ([]byte, []int) {
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *GetChatDocumentsRequest) GetChatId() int64 {
+	if x != nil {
+		return x.ChatId
+	}
+	return 0
+}
+
+type GetChatDocumentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Documents     []*Document            `protobuf:"bytes,1,rep,name=documents,proto3" json:"documents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetChatDocumentsResponse) Reset() {
+	*x = GetChatDocumentsResponse{}
+	mi := &file_agent_v1_agent_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetChatDocumentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetChatDocumentsResponse) ProtoMessage() {}
+
+func (x *GetChatDocumentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_v1_agent_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetChatDocumentsResponse.ProtoReflect.Descriptor instead.
+func (*GetChatDocumentsResponse) Descriptor() ([]byte, []int) {
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *GetChatDocumentsResponse) GetDocuments() []*Document {
+	if x != nil {
+		return x.Documents
+	}
+	return nil
+}
+
 type DeleteChatRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -318,7 +406,7 @@ type DeleteChatRequest struct {
 
 func (x *DeleteChatRequest) Reset() {
 	*x = DeleteChatRequest{}
-	mi := &file_agent_v1_agent_proto_msgTypes[0]
+	mi := &file_agent_v1_agent_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -330,7 +418,7 @@ func (x *DeleteChatRequest) String() string {
 func (*DeleteChatRequest) ProtoMessage() {}
 
 func (x *DeleteChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[0]
+	mi := &file_agent_v1_agent_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -343,7 +431,7 @@ func (x *DeleteChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteChatRequest.ProtoReflect.Descriptor instead.
 func (*DeleteChatRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{0}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *DeleteChatRequest) GetId() int64 {
@@ -362,7 +450,7 @@ type CreateChatRequest struct {
 
 func (x *CreateChatRequest) Reset() {
 	*x = CreateChatRequest{}
-	mi := &file_agent_v1_agent_proto_msgTypes[1]
+	mi := &file_agent_v1_agent_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -374,7 +462,7 @@ func (x *CreateChatRequest) String() string {
 func (*CreateChatRequest) ProtoMessage() {}
 
 func (x *CreateChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[1]
+	mi := &file_agent_v1_agent_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -387,7 +475,7 @@ func (x *CreateChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateChatRequest.ProtoReflect.Descriptor instead.
 func (*CreateChatRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{1}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CreateChatRequest) GetMode() ChatMode {
@@ -406,7 +494,7 @@ type CreateChatResponse struct {
 
 func (x *CreateChatResponse) Reset() {
 	*x = CreateChatResponse{}
-	mi := &file_agent_v1_agent_proto_msgTypes[2]
+	mi := &file_agent_v1_agent_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +506,7 @@ func (x *CreateChatResponse) String() string {
 func (*CreateChatResponse) ProtoMessage() {}
 
 func (x *CreateChatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[2]
+	mi := &file_agent_v1_agent_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +519,7 @@ func (x *CreateChatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateChatResponse.ProtoReflect.Descriptor instead.
 func (*CreateChatResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{2}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateChatResponse) GetChat() *Chat {
@@ -453,7 +541,7 @@ type GetMessagesRequest struct {
 
 func (x *GetMessagesRequest) Reset() {
 	*x = GetMessagesRequest{}
-	mi := &file_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_agent_v1_agent_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -465,7 +553,7 @@ func (x *GetMessagesRequest) String() string {
 func (*GetMessagesRequest) ProtoMessage() {}
 
 func (x *GetMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[3]
+	mi := &file_agent_v1_agent_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -478,7 +566,7 @@ func (x *GetMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMessagesRequest.ProtoReflect.Descriptor instead.
 func (*GetMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{3}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetMessagesRequest) GetChatId() int64 {
@@ -518,7 +606,7 @@ type GetMessagesResponse struct {
 
 func (x *GetMessagesResponse) Reset() {
 	*x = GetMessagesResponse{}
-	mi := &file_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_agent_v1_agent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -530,7 +618,7 @@ func (x *GetMessagesResponse) String() string {
 func (*GetMessagesResponse) ProtoMessage() {}
 
 func (x *GetMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[4]
+	mi := &file_agent_v1_agent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -543,7 +631,7 @@ func (x *GetMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMessagesResponse.ProtoReflect.Descriptor instead.
 func (*GetMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{4}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetMessagesResponse) GetMessage() []*Message {
@@ -564,7 +652,7 @@ type GetChatsRequest struct {
 
 func (x *GetChatsRequest) Reset() {
 	*x = GetChatsRequest{}
-	mi := &file_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_agent_v1_agent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -576,7 +664,7 @@ func (x *GetChatsRequest) String() string {
 func (*GetChatsRequest) ProtoMessage() {}
 
 func (x *GetChatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[5]
+	mi := &file_agent_v1_agent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -589,7 +677,7 @@ func (x *GetChatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChatsRequest.ProtoReflect.Descriptor instead.
 func (*GetChatsRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{5}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetChatsRequest) GetUserId() int64 {
@@ -622,7 +710,7 @@ type GetChatsResponse struct {
 
 func (x *GetChatsResponse) Reset() {
 	*x = GetChatsResponse{}
-	mi := &file_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_agent_v1_agent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -634,7 +722,7 @@ func (x *GetChatsResponse) String() string {
 func (*GetChatsResponse) ProtoMessage() {}
 
 func (x *GetChatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[6]
+	mi := &file_agent_v1_agent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -647,7 +735,7 @@ func (x *GetChatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChatsResponse.ProtoReflect.Descriptor instead.
 func (*GetChatsResponse) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{6}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetChatsResponse) GetChats() []*Chat {
@@ -672,7 +760,7 @@ type Chat struct {
 
 func (x *Chat) Reset() {
 	*x = Chat{}
-	mi := &file_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_agent_v1_agent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -684,7 +772,7 @@ func (x *Chat) String() string {
 func (*Chat) ProtoMessage() {}
 
 func (x *Chat) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[7]
+	mi := &file_agent_v1_agent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -697,7 +785,7 @@ func (x *Chat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Chat.ProtoReflect.Descriptor instead.
 func (*Chat) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{7}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Chat) GetId() int64 {
@@ -757,17 +845,19 @@ type ChatRequest struct {
 	// Максимальное количество генерируемых токенов.
 	MaxTokens *int32 `protobuf:"varint,3,opt,name=max_tokens,json=maxTokens,proto3,oneof" json:"max_tokens,omitempty"`
 	// Температура сэмплирования.
-	Temperature   *float64 `protobuf:"fixed64,4,opt,name=temperature,proto3,oneof" json:"temperature,omitempty"`
-	ChatId        *int64   `protobuf:"varint,5,opt,name=chat_id,json=chatId,proto3,oneof" json:"chat_id,omitempty"`
-	UserId        int64    `protobuf:"varint,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Mode          ChatMode `protobuf:"varint,7,opt,name=mode,proto3,enum=agent.v1.ChatMode" json:"mode,omitempty"`
+	Temperature *float64 `protobuf:"fixed64,4,opt,name=temperature,proto3,oneof" json:"temperature,omitempty"`
+	ChatId      *int64   `protobuf:"varint,5,opt,name=chat_id,json=chatId,proto3,oneof" json:"chat_id,omitempty"`
+	UserId      int64    `protobuf:"varint,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Mode        ChatMode `protobuf:"varint,7,opt,name=mode,proto3,enum=agent.v1.ChatMode" json:"mode,omitempty"`
+	// Документы, которые нужно прикрепить к чату перед генерацией ответа.
+	DocumentIds   []int64 `protobuf:"varint,8,rep,packed,name=document_ids,json=documentIds,proto3" json:"document_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ChatRequest) Reset() {
 	*x = ChatRequest{}
-	mi := &file_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_agent_v1_agent_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -779,7 +869,7 @@ func (x *ChatRequest) String() string {
 func (*ChatRequest) ProtoMessage() {}
 
 func (x *ChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[8]
+	mi := &file_agent_v1_agent_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -792,7 +882,7 @@ func (x *ChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatRequest.ProtoReflect.Descriptor instead.
 func (*ChatRequest) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{8}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ChatRequest) GetModel() ChatModel {
@@ -844,6 +934,13 @@ func (x *ChatRequest) GetMode() ChatMode {
 	return ChatMode_CHAT_MODE_UNSPECIFIED
 }
 
+func (x *ChatRequest) GetDocumentIds() []int64 {
+	if x != nil {
+		return x.DocumentIds
+	}
+	return nil
+}
+
 type Message struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -857,7 +954,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_agent_v1_agent_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -869,7 +966,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[9]
+	mi := &file_agent_v1_agent_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -882,7 +979,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{9}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Message) GetId() int64 {
@@ -936,7 +1033,7 @@ type ChatStreamChunk struct {
 
 func (x *ChatStreamChunk) Reset() {
 	*x = ChatStreamChunk{}
-	mi := &file_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_agent_v1_agent_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -948,7 +1045,7 @@ func (x *ChatStreamChunk) String() string {
 func (*ChatStreamChunk) ProtoMessage() {}
 
 func (x *ChatStreamChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[10]
+	mi := &file_agent_v1_agent_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -961,7 +1058,7 @@ func (x *ChatStreamChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatStreamChunk.ProtoReflect.Descriptor instead.
 func (*ChatStreamChunk) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{10}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ChatStreamChunk) GetContent() string {
@@ -1026,7 +1123,7 @@ type Usage struct {
 
 func (x *Usage) Reset() {
 	*x = Usage{}
-	mi := &file_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_agent_v1_agent_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1038,7 +1135,7 @@ func (x *Usage) String() string {
 func (*Usage) ProtoMessage() {}
 
 func (x *Usage) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_v1_agent_proto_msgTypes[11]
+	mi := &file_agent_v1_agent_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1051,7 +1148,7 @@ func (x *Usage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Usage.ProtoReflect.Descriptor instead.
 func (*Usage) Descriptor() ([]byte, []int) {
-	return file_agent_v1_agent_proto_rawDescGZIP(), []int{11}
+	return file_agent_v1_agent_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Usage) GetInputTokens() int32 {
@@ -1086,7 +1183,11 @@ var File_agent_v1_agent_proto protoreflect.FileDescriptor
 
 const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x14agent/v1/agent.proto\x12\bagent.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"#\n" +
+	"\x14agent/v1/agent.proto\x12\bagent.v1\x1a\x18agent/v1/documents.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"2\n" +
+	"\x17GetChatDocumentsRequest\x12\x17\n" +
+	"\achat_id\x18\x01 \x01(\x03R\x06chatId\"L\n" +
+	"\x18GetChatDocumentsResponse\x120\n" +
+	"\tdocuments\x18\x01 \x03(\v2\x12.agent.v1.DocumentR\tdocuments\"#\n" +
 	"\x11DeleteChatRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\";\n" +
 	"\x11CreateChatRequest\x12&\n" +
@@ -1121,7 +1222,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"deleted_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tdeletedAt\x88\x01\x01\x12\x17\n" +
 	"\auser_id\x18\a \x01(\x03R\x06userIdB\r\n" +
-	"\v_deleted_at\"\xbc\x02\n" +
+	"\v_deleted_at\"\xdf\x02\n" +
 	"\vChatRequest\x12)\n" +
 	"\x05model\x18\x01 \x01(\x0e2\x13.agent.v1.ChatModelR\x05model\x12-\n" +
 	"\bmessages\x18\x02 \x03(\v2\x11.agent.v1.MessageR\bmessages\x12\"\n" +
@@ -1130,7 +1231,8 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\vtemperature\x18\x04 \x01(\x01H\x01R\vtemperature\x88\x01\x01\x12\x1c\n" +
 	"\achat_id\x18\x05 \x01(\x03H\x02R\x06chatId\x88\x01\x01\x12\x17\n" +
 	"\auser_id\x18\x06 \x01(\x03R\x06userId\x12&\n" +
-	"\x04mode\x18\a \x01(\x0e2\x12.agent.v1.ChatModeR\x04modeB\r\n" +
+	"\x04mode\x18\a \x01(\x0e2\x12.agent.v1.ChatModeR\x04mode\x12!\n" +
+	"\fdocument_ids\x18\b \x03(\x03R\vdocumentIdsB\r\n" +
 	"\v_max_tokensB\x0e\n" +
 	"\f_temperatureB\n" +
 	"\n" +
@@ -1204,7 +1306,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x12FINISH_REASON_STOP\x10\x01\x12\x18\n" +
 	"\x14FINISH_REASON_LENGTH\x10\x02\x12\x1c\n" +
 	"\x18FINISH_REASON_TOOL_CALLS\x10\x03\x12 \n" +
-	"\x1cFINISH_REASON_CONTENT_FILTER\x10\x042\xef\x02\n" +
+	"\x1cFINISH_REASON_CONTENT_FILTER\x10\x042\xca\x03\n" +
 	"\fAgentService\x12D\n" +
 	"\x0eChatCompletion\x12\x15.agent.v1.ChatRequest\x1a\x19.agent.v1.ChatStreamChunk0\x01\x12G\n" +
 	"\n" +
@@ -1212,7 +1314,8 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\bGetChats\x12\x19.agent.v1.GetChatsRequest\x1a\x1a.agent.v1.GetChatsResponse\x12A\n" +
 	"\n" +
 	"DeleteChat\x12\x1b.agent.v1.DeleteChatRequest\x1a\x16.google.protobuf.Empty\x12J\n" +
-	"\vGetMessages\x12\x1c.agent.v1.GetMessagesRequest\x1a\x1d.agent.v1.GetMessagesResponseB\x99\x01\n" +
+	"\vGetMessages\x12\x1c.agent.v1.GetMessagesRequest\x1a\x1d.agent.v1.GetMessagesResponse\x12Y\n" +
+	"\x10GetChatDocuments\x12!.agent.v1.GetChatDocumentsRequest\x1a\".agent.v1.GetChatDocumentsResponseB\x99\x01\n" +
 	"\fcom.agent.v1B\n" +
 	"AgentProtoP\x01Z<github.com/qury53/GC_learn/shared/pkg/proto/agent/v1;agentv1\xa2\x02\x03AXX\xaa\x02\bAgent.V1\xca\x02\bAgent\\V1\xe2\x02\x14Agent\\V1\\GPBMetadata\xea\x02\tAgent::V1b\x06proto3"
 
@@ -1229,60 +1332,66 @@ func file_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_agent_v1_agent_proto_goTypes = []any{
-	(ChatMode)(0),                 // 0: agent.v1.ChatMode
-	(ChatModel)(0),                // 1: agent.v1.ChatModel
-	(Role)(0),                     // 2: agent.v1.Role
-	(FinishReason)(0),             // 3: agent.v1.FinishReason
-	(*DeleteChatRequest)(nil),     // 4: agent.v1.DeleteChatRequest
-	(*CreateChatRequest)(nil),     // 5: agent.v1.CreateChatRequest
-	(*CreateChatResponse)(nil),    // 6: agent.v1.CreateChatResponse
-	(*GetMessagesRequest)(nil),    // 7: agent.v1.GetMessagesRequest
-	(*GetMessagesResponse)(nil),   // 8: agent.v1.GetMessagesResponse
-	(*GetChatsRequest)(nil),       // 9: agent.v1.GetChatsRequest
-	(*GetChatsResponse)(nil),      // 10: agent.v1.GetChatsResponse
-	(*Chat)(nil),                  // 11: agent.v1.Chat
-	(*ChatRequest)(nil),           // 12: agent.v1.ChatRequest
-	(*Message)(nil),               // 13: agent.v1.Message
-	(*ChatStreamChunk)(nil),       // 14: agent.v1.ChatStreamChunk
-	(*Usage)(nil),                 // 15: agent.v1.Usage
-	(*timestamppb.Timestamp)(nil), // 16: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 17: google.protobuf.Empty
+	(ChatMode)(0),                    // 0: agent.v1.ChatMode
+	(ChatModel)(0),                   // 1: agent.v1.ChatModel
+	(Role)(0),                        // 2: agent.v1.Role
+	(FinishReason)(0),                // 3: agent.v1.FinishReason
+	(*GetChatDocumentsRequest)(nil),  // 4: agent.v1.GetChatDocumentsRequest
+	(*GetChatDocumentsResponse)(nil), // 5: agent.v1.GetChatDocumentsResponse
+	(*DeleteChatRequest)(nil),        // 6: agent.v1.DeleteChatRequest
+	(*CreateChatRequest)(nil),        // 7: agent.v1.CreateChatRequest
+	(*CreateChatResponse)(nil),       // 8: agent.v1.CreateChatResponse
+	(*GetMessagesRequest)(nil),       // 9: agent.v1.GetMessagesRequest
+	(*GetMessagesResponse)(nil),      // 10: agent.v1.GetMessagesResponse
+	(*GetChatsRequest)(nil),          // 11: agent.v1.GetChatsRequest
+	(*GetChatsResponse)(nil),         // 12: agent.v1.GetChatsResponse
+	(*Chat)(nil),                     // 13: agent.v1.Chat
+	(*ChatRequest)(nil),              // 14: agent.v1.ChatRequest
+	(*Message)(nil),                  // 15: agent.v1.Message
+	(*ChatStreamChunk)(nil),          // 16: agent.v1.ChatStreamChunk
+	(*Usage)(nil),                    // 17: agent.v1.Usage
+	(*Document)(nil),                 // 18: agent.v1.Document
+	(*timestamppb.Timestamp)(nil),    // 19: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),            // 20: google.protobuf.Empty
 }
 var file_agent_v1_agent_proto_depIdxs = []int32{
-	0,  // 0: agent.v1.CreateChatRequest.mode:type_name -> agent.v1.ChatMode
-	11, // 1: agent.v1.CreateChatResponse.chat:type_name -> agent.v1.Chat
-	13, // 2: agent.v1.GetMessagesResponse.message:type_name -> agent.v1.Message
-	11, // 3: agent.v1.GetChatsResponse.chats:type_name -> agent.v1.Chat
-	0,  // 4: agent.v1.Chat.mode:type_name -> agent.v1.ChatMode
-	16, // 5: agent.v1.Chat.created_at:type_name -> google.protobuf.Timestamp
-	16, // 6: agent.v1.Chat.updated_at:type_name -> google.protobuf.Timestamp
-	16, // 7: agent.v1.Chat.deleted_at:type_name -> google.protobuf.Timestamp
-	1,  // 8: agent.v1.ChatRequest.model:type_name -> agent.v1.ChatModel
-	13, // 9: agent.v1.ChatRequest.messages:type_name -> agent.v1.Message
-	0,  // 10: agent.v1.ChatRequest.mode:type_name -> agent.v1.ChatMode
-	2,  // 11: agent.v1.Message.role:type_name -> agent.v1.Role
-	16, // 12: agent.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	1,  // 13: agent.v1.ChatStreamChunk.model:type_name -> agent.v1.ChatModel
-	3,  // 14: agent.v1.ChatStreamChunk.finish_reason:type_name -> agent.v1.FinishReason
-	15, // 15: agent.v1.ChatStreamChunk.usage:type_name -> agent.v1.Usage
-	16, // 16: agent.v1.ChatStreamChunk.created_at:type_name -> google.protobuf.Timestamp
-	12, // 17: agent.v1.AgentService.ChatCompletion:input_type -> agent.v1.ChatRequest
-	5,  // 18: agent.v1.AgentService.CreateChat:input_type -> agent.v1.CreateChatRequest
-	9,  // 19: agent.v1.AgentService.GetChats:input_type -> agent.v1.GetChatsRequest
-	4,  // 20: agent.v1.AgentService.DeleteChat:input_type -> agent.v1.DeleteChatRequest
-	7,  // 21: agent.v1.AgentService.GetMessages:input_type -> agent.v1.GetMessagesRequest
-	14, // 22: agent.v1.AgentService.ChatCompletion:output_type -> agent.v1.ChatStreamChunk
-	6,  // 23: agent.v1.AgentService.CreateChat:output_type -> agent.v1.CreateChatResponse
-	10, // 24: agent.v1.AgentService.GetChats:output_type -> agent.v1.GetChatsResponse
-	17, // 25: agent.v1.AgentService.DeleteChat:output_type -> google.protobuf.Empty
-	8,  // 26: agent.v1.AgentService.GetMessages:output_type -> agent.v1.GetMessagesResponse
-	22, // [22:27] is the sub-list for method output_type
-	17, // [17:22] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	18, // 0: agent.v1.GetChatDocumentsResponse.documents:type_name -> agent.v1.Document
+	0,  // 1: agent.v1.CreateChatRequest.mode:type_name -> agent.v1.ChatMode
+	13, // 2: agent.v1.CreateChatResponse.chat:type_name -> agent.v1.Chat
+	15, // 3: agent.v1.GetMessagesResponse.message:type_name -> agent.v1.Message
+	13, // 4: agent.v1.GetChatsResponse.chats:type_name -> agent.v1.Chat
+	0,  // 5: agent.v1.Chat.mode:type_name -> agent.v1.ChatMode
+	19, // 6: agent.v1.Chat.created_at:type_name -> google.protobuf.Timestamp
+	19, // 7: agent.v1.Chat.updated_at:type_name -> google.protobuf.Timestamp
+	19, // 8: agent.v1.Chat.deleted_at:type_name -> google.protobuf.Timestamp
+	1,  // 9: agent.v1.ChatRequest.model:type_name -> agent.v1.ChatModel
+	15, // 10: agent.v1.ChatRequest.messages:type_name -> agent.v1.Message
+	0,  // 11: agent.v1.ChatRequest.mode:type_name -> agent.v1.ChatMode
+	2,  // 12: agent.v1.Message.role:type_name -> agent.v1.Role
+	19, // 13: agent.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 14: agent.v1.ChatStreamChunk.model:type_name -> agent.v1.ChatModel
+	3,  // 15: agent.v1.ChatStreamChunk.finish_reason:type_name -> agent.v1.FinishReason
+	17, // 16: agent.v1.ChatStreamChunk.usage:type_name -> agent.v1.Usage
+	19, // 17: agent.v1.ChatStreamChunk.created_at:type_name -> google.protobuf.Timestamp
+	14, // 18: agent.v1.AgentService.ChatCompletion:input_type -> agent.v1.ChatRequest
+	7,  // 19: agent.v1.AgentService.CreateChat:input_type -> agent.v1.CreateChatRequest
+	11, // 20: agent.v1.AgentService.GetChats:input_type -> agent.v1.GetChatsRequest
+	6,  // 21: agent.v1.AgentService.DeleteChat:input_type -> agent.v1.DeleteChatRequest
+	9,  // 22: agent.v1.AgentService.GetMessages:input_type -> agent.v1.GetMessagesRequest
+	4,  // 23: agent.v1.AgentService.GetChatDocuments:input_type -> agent.v1.GetChatDocumentsRequest
+	16, // 24: agent.v1.AgentService.ChatCompletion:output_type -> agent.v1.ChatStreamChunk
+	8,  // 25: agent.v1.AgentService.CreateChat:output_type -> agent.v1.CreateChatResponse
+	12, // 26: agent.v1.AgentService.GetChats:output_type -> agent.v1.GetChatsResponse
+	20, // 27: agent.v1.AgentService.DeleteChat:output_type -> google.protobuf.Empty
+	10, // 28: agent.v1.AgentService.GetMessages:output_type -> agent.v1.GetMessagesResponse
+	5,  // 29: agent.v1.AgentService.GetChatDocuments:output_type -> agent.v1.GetChatDocumentsResponse
+	24, // [24:30] is the sub-list for method output_type
+	18, // [18:24] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_agent_v1_agent_proto_init() }
@@ -1290,17 +1399,18 @@ func file_agent_v1_agent_proto_init() {
 	if File_agent_v1_agent_proto != nil {
 		return
 	}
-	file_agent_v1_agent_proto_msgTypes[3].OneofWrappers = []any{}
+	file_agent_v1_documents_proto_init()
 	file_agent_v1_agent_proto_msgTypes[5].OneofWrappers = []any{}
 	file_agent_v1_agent_proto_msgTypes[7].OneofWrappers = []any{}
-	file_agent_v1_agent_proto_msgTypes[8].OneofWrappers = []any{}
+	file_agent_v1_agent_proto_msgTypes[9].OneofWrappers = []any{}
+	file_agent_v1_agent_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agent_v1_agent_proto_rawDesc), len(file_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

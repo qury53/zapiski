@@ -30,6 +30,12 @@ type UserRepository interface {
 		userID int64,
 		user domain.UserProfile,
 	) (domain.UserProfile, error)
+
+	SetSubscription(
+		ctx context.Context,
+		userID int64,
+		days int64,
+	) (domain.UserProfile, error)
 }
 
 type CacheClient interface {

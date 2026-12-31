@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/qury53/GC_learn/api/internal/core/errors"
+	core_errors "github.com/qury53/GC_learn/api/internal/core/errors"
 	"github.com/qury53/GC_learn/api/internal/core/ports"
 	"github.com/qury53/GC_learn/platform/logger"
+	"github.com/qury53/GC_learn/platform/tracing"
 )
 
 const (
@@ -34,6 +35,9 @@ func (s *QuizService) GenerateQuiz(
 	ctx context.Context,
 	req ports.GenerateQuizRequest,
 ) (ports.Quiz, error) {
+	ctx, span := tracing.StartSpan(ctx, "quiz.generate_quiz")
+	defer span.End()
+
 	req.Model = strings.TrimSpace(req.Model)
 
 	if err := validateGenerateQuizRequest(req); err != nil {
@@ -52,6 +56,9 @@ func (s *QuizService) GetQuiz(
 	ctx context.Context,
 	quizID int64,
 ) (ports.Quiz, error) {
+	ctx, span := tracing.StartSpan(ctx, "quiz.get_quiz")
+	defer span.End()
+
 	if quizID <= 0 {
 		return ports.Quiz{}, fmt.Errorf("quiz id must be positive: %w", core_errors.ErrInvalidArgument)
 	}
@@ -68,6 +75,9 @@ func (s *QuizService) StartAttempt(
 	ctx context.Context,
 	quizID int64,
 ) (int64, error) {
+	ctx, span := tracing.StartSpan(ctx, "quiz.start_attempt")
+	defer span.End()
+
 	if quizID <= 0 {
 		return 0, fmt.Errorf("quiz id must be positive: %w", core_errors.ErrInvalidArgument)
 	}
@@ -87,6 +97,9 @@ func (s *QuizService) SubmitAnswer(
 	selectedOptionIDs []int64,
 	textAnswer string,
 ) error {
+	ctx, span := tracing.StartSpan(ctx, "quiz.submit_answer")
+	defer span.End()
+
 	if attemptID <= 0 {
 		return fmt.Errorf("attempt id must be positive: %w", core_errors.ErrInvalidArgument)
 	}
@@ -106,6 +119,9 @@ func (s *QuizService) SubmitAttempt(
 	ctx context.Context,
 	attemptID int64,
 ) (ports.Attempt, []ports.GradedQuestion, error) {
+	ctx, span := tracing.StartSpan(ctx, "quiz.submit_attempt")
+	defer span.End()
+
 	if attemptID <= 0 {
 		return ports.Attempt{}, nil,
 			fmt.Errorf("attempt id must be positive: %w", core_errors.ErrInvalidArgument)
@@ -142,6 +158,9 @@ func (s *QuizService) ListUserAttempts(
 	limit int32,
 	offset int32,
 ) ([]ports.Attempt, error) {
+	ctx, span := tracing.StartSpan(ctx, "quiz.list_user_attempts")
+	defer span.End()
+
 	if userID <= 0 {
 		return nil, fmt.Errorf("user is not authenticated: %w", core_errors.ErrUnauthorized)
 	}

@@ -35,6 +35,7 @@ import (
 	pgx_pool "github.com/qury53/GC_learn/platform/postgres"
 	"github.com/qury53/GC_learn/platform/ratelimit"
 	"github.com/qury53/GC_learn/platform/redis"
+	"github.com/qury53/GC_learn/platform/tracing"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -91,7 +92,7 @@ func New(
 	messageRepository := message_postgres_repository.NewMessageRepository(pool)
 	documentRepository := document_repository.NewDocumentRepository(pool)
 
-	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository)
+	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository, documentRepository)
 	transport := agent_transport.NewAgentTransport(service, log)
 
 	noteRepository := notes_repository.NewNoteRepository(pool)
@@ -136,6 +137,7 @@ func New(
 		"/agent.v1.AgentService/CreateChat":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.AgentService/GetChats":           {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.AgentService/GetMessages":        {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
+		"/agent.v1.AgentService/GetChatDocuments":   {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.AgentService/DeleteChat":         {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/CreateNote":          {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
 		"/agent.v1.NoteService/GetNote":             {Limit: ratelimit.APIUser, Key: ratelimit.UserIDKey},
@@ -155,6 +157,7 @@ func New(
 	}
 
 	s := grpc.NewServer(
+		tracing.GRPCServerOption(),
 		grpc.ChainUnaryInterceptor(
 			interceptor.RecoveryInterceptor(log),
 			interceptor.TimeoutUnaryInterceptor(30*time.Second),

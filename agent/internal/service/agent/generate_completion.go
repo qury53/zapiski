@@ -86,9 +86,20 @@ func (s *AgentService) prepareChatRequest(
 		}
 	}
 
+	requestedDocumentIDs, err := s.validateRequestedDocuments(
+		ctx,
+		int64(request.UserID),
+		request.DocumentIDs,
+	)
+	if err != nil {
+		return domain.ChatRequest{}, nil, fmt.Errorf(
+			"GenerateCompletion service: %w",
+			err,
+		)
+	}
+
 	var (
 		chat domain.Chat
-		err  error
 	)
 
 	if request.ChatID == nil {
@@ -138,6 +149,19 @@ func (s *AgentService) prepareChatRequest(
 		request.ChatMode = chat.Mode
 	}
 
+	documents, err := s.attachAndLoadChatDocuments(
+		ctx,
+		int64(*request.ChatID),
+		int64(request.UserID),
+		requestedDocumentIDs,
+	)
+	if err != nil {
+		return domain.ChatRequest{}, nil, fmt.Errorf(
+			"GenerateCompletion service: %w",
+			err,
+		)
+	}
+
 	msgContext, err := s.messageRepository.GetMessages(
 		ctx,
 		*request.ChatID,
@@ -173,12 +197,69 @@ func (s *AgentService) prepareChatRequest(
 		})
 	}
 
+	if len(documents) > 0 {
+		messages = append(messages, domain.Message{
+			Role:    domain.RoleSystem,
+			Content: buildChatDocumentsPrompt(documents),
+		})
+	}
+
 	messages = append(messages, msgContext...)
 	messages = append(messages, newMessages...)
 
 	request.Messages = messages
 
 	return request, newMessages, nil
+}
+
+func (s *AgentService) attachAndLoadChatDocuments(
+	ctx context.Context,
+	chatID int64,
+	userID int64,
+	documentIDs []int64,
+) ([]domain.Document, error) {
+	if len(documentIDs) > 0 {
+		existing, err := s.documentRepository.GetChatDocuments(ctx, chatID, userID)
+		if err != nil {
+			return nil, fmt.Errorf("get chat documents: %w", err)
+		}
+
+		attached := make(map[int64]struct{}, len(existing))
+		for _, document := range existing {
+			attached[document.ID] = struct{}{}
+		}
+
+		newCount := 0
+		for _, id := range documentIDs {
+			if _, ok := attached[id]; !ok {
+				newCount++
+			}
+		}
+
+		if len(existing)+newCount > maxChatDocuments {
+			return nil, fmt.Errorf(
+				"too many documents in chat, max %d: %w",
+				maxChatDocuments,
+				core_errors.ErrInvalidArgument,
+			)
+		}
+
+		if err := s.documentRepository.AttachChatDocuments(
+			ctx,
+			chatID,
+			userID,
+			documentIDs,
+		); err != nil {
+			return nil, fmt.Errorf("attach chat documents: %w", err)
+		}
+	}
+
+	documents, err := s.documentRepository.GetChatDocuments(ctx, chatID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("get chat documents: %w", err)
+	}
+
+	return documents, nil
 }
 
 func (s *AgentService) saveChatMessages(

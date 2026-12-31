@@ -1,4 +1,5 @@
 import { ApiError, apiRequest } from './client.js';
+import { mapDocument } from './documents.js';
 
 export async function createChat(token, mode = 'full') {
   const data = await apiRequest('/chats', { method: 'POST', token, body: { mode } });
@@ -15,11 +16,19 @@ export async function listMessages(token, chatId) {
   return (data?.messages || []).map(mapMessage);
 }
 
-export async function sendChatMessage(token, chatId, content, model = '') {
+export async function listChatDocuments(token, chatId) {
+  const data = await apiRequest(`/chats/${chatId}/documents`, { token });
+  return (data?.documents || []).map(mapDocument);
+}
+
+export async function sendChatMessage(token, chatId, content, model = '', documentIds = []) {
+  const body = { content };
+  if (model) body.model = model;
+  if (documentIds.length > 0) body.document_ids = documentIds;
   return apiRequest(`/chats/${chatId}/messages`, {
     method: 'POST',
     token,
-    body: model ? { content, model } : { content },
+    body,
   });
 }
 
@@ -29,8 +38,12 @@ export async function streamChatMessage(
   token,
   chatId,
   content,
-  { onDelta, signal, model = '' } = {},
+  { onDelta, signal, model = '', documentIds = [] } = {},
 ) {
+  const body = { content };
+  if (model) body.model = model;
+  if (documentIds.length > 0) body.document_ids = documentIds;
+
   const response = await fetch(`/api/v1/chats/${chatId}/messages`, {
     method: 'POST',
     credentials: 'include',
@@ -40,7 +53,7 @@ export async function streamChatMessage(
       Accept: 'text/event-stream',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify(model ? { content, model } : { content }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -133,6 +146,7 @@ export function mapChat(chat) {
     createdAt: chat.created_at,
     updatedAt: chat.updated_at,
     messages: [],
+    documents: [],
   };
 }
 

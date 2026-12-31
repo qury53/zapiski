@@ -23,4 +23,3 @@ func NewConfig() (*Config, error) {
 
 	return &config, nil
 }
-

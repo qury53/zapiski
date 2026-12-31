@@ -19,13 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	GoalService_CreateGoal_FullMethodName        = "/goal.v1.GoalService/CreateGoal"
-	GoalService_GetGoal_FullMethodName           = "/goal.v1.GoalService/GetGoal"
-	GoalService_GetGoals_FullMethodName          = "/goal.v1.GoalService/GetGoals"
-	GoalService_PatchGoal_FullMethodName         = "/goal.v1.GoalService/PatchGoal"
-	GoalService_DeleteGoal_FullMethodName        = "/goal.v1.GoalService/DeleteGoal"
-	GoalService_GetTelegramChatID_FullMethodName = "/goal.v1.GoalService/GetTelegramChatID"
-	GoalService_SetTelegramChatID_FullMethodName = "/goal.v1.GoalService/SetTelegramChatID"
+	GoalService_CreateGoal_FullMethodName                  = "/goal.v1.GoalService/CreateGoal"
+	GoalService_GetGoal_FullMethodName                     = "/goal.v1.GoalService/GetGoal"
+	GoalService_GetGoals_FullMethodName                    = "/goal.v1.GoalService/GetGoals"
+	GoalService_PatchGoal_FullMethodName                   = "/goal.v1.GoalService/PatchGoal"
+	GoalService_DeleteGoal_FullMethodName                  = "/goal.v1.GoalService/DeleteGoal"
+	GoalService_GetTelegramChatID_FullMethodName           = "/goal.v1.GoalService/GetTelegramChatID"
+	GoalService_SetTelegramChatID_FullMethodName           = "/goal.v1.GoalService/SetTelegramChatID"
+	GoalService_RequestTelegramVerification_FullMethodName = "/goal.v1.GoalService/RequestTelegramVerification"
 )
 
 // GoalServiceClient is the client API for GoalService service.
@@ -39,6 +40,7 @@ type GoalServiceClient interface {
 	DeleteGoal(ctx context.Context, in *DeleteGoalRequest, opts ...grpc.CallOption) (*DeleteGoalResponse, error)
 	GetTelegramChatID(ctx context.Context, in *GetTelegramChatIDRequest, opts ...grpc.CallOption) (*GetTelegramChatIDResponse, error)
 	SetTelegramChatID(ctx context.Context, in *SetTelegramChatIDRequest, opts ...grpc.CallOption) (*SetTelegramChatIDResponse, error)
+	RequestTelegramVerification(ctx context.Context, in *RequestTelegramVerificationRequest, opts ...grpc.CallOption) (*RequestTelegramVerificationResponse, error)
 }
 
 type goalServiceClient struct {
@@ -119,6 +121,16 @@ func (c *goalServiceClient) SetTelegramChatID(ctx context.Context, in *SetTelegr
 	return out, nil
 }
 
+func (c *goalServiceClient) RequestTelegramVerification(ctx context.Context, in *RequestTelegramVerificationRequest, opts ...grpc.CallOption) (*RequestTelegramVerificationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestTelegramVerificationResponse)
+	err := c.cc.Invoke(ctx, GoalService_RequestTelegramVerification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GoalServiceServer is the server API for GoalService service.
 // All implementations should embed UnimplementedGoalServiceServer
 // for forward compatibility.
@@ -130,6 +142,7 @@ type GoalServiceServer interface {
 	DeleteGoal(context.Context, *DeleteGoalRequest) (*DeleteGoalResponse, error)
 	GetTelegramChatID(context.Context, *GetTelegramChatIDRequest) (*GetTelegramChatIDResponse, error)
 	SetTelegramChatID(context.Context, *SetTelegramChatIDRequest) (*SetTelegramChatIDResponse, error)
+	RequestTelegramVerification(context.Context, *RequestTelegramVerificationRequest) (*RequestTelegramVerificationResponse, error)
 }
 
 // UnimplementedGoalServiceServer should be embedded to have
@@ -159,6 +172,9 @@ func (UnimplementedGoalServiceServer) GetTelegramChatID(context.Context, *GetTel
 }
 func (UnimplementedGoalServiceServer) SetTelegramChatID(context.Context, *SetTelegramChatIDRequest) (*SetTelegramChatIDResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetTelegramChatID not implemented")
+}
+func (UnimplementedGoalServiceServer) RequestTelegramVerification(context.Context, *RequestTelegramVerificationRequest) (*RequestTelegramVerificationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestTelegramVerification not implemented")
 }
 func (UnimplementedGoalServiceServer) testEmbeddedByValue() {}
 
@@ -306,6 +322,24 @@ func _GoalService_SetTelegramChatID_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GoalService_RequestTelegramVerification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestTelegramVerificationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GoalServiceServer).RequestTelegramVerification(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GoalService_RequestTelegramVerification_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GoalServiceServer).RequestTelegramVerification(ctx, req.(*RequestTelegramVerificationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GoalService_ServiceDesc is the grpc.ServiceDesc for GoalService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -340,6 +374,10 @@ var GoalService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetTelegramChatID",
 			Handler:    _GoalService_SetTelegramChatID_Handler,
+		},
+		{
+			MethodName: "RequestTelegramVerification",
+			Handler:    _GoalService_RequestTelegramVerification_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

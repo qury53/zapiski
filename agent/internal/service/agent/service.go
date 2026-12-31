@@ -9,10 +9,11 @@ import (
 )
 
 type AgentService struct {
-	log               *logger.Logger
-	aiProvider        ai_provider.AIProvider
-	messageRepository MessageRepository
-	chatRepository    ChatRepository
+	log                *logger.Logger
+	aiProvider         ai_provider.AIProvider
+	messageRepository  MessageRepository
+	chatRepository     ChatRepository
+	documentRepository DocumentRepository
 }
 
 type ChatRepository interface {
@@ -27,16 +28,24 @@ type MessageRepository interface {
 	GetMessages(ctx context.Context, chatID int, limit int, offset int) ([]domain.Message, error)
 }
 
+type DocumentRepository interface {
+	GetDocument(ctx context.Context, id int64, userID int64) (domain.Document, error)
+	AttachChatDocuments(ctx context.Context, chatID int64, userID int64, documentIDs []int64) error
+	GetChatDocuments(ctx context.Context, chatID int64, userID int64) ([]domain.Document, error)
+}
+
 func NewAgentService(
 	log *logger.Logger,
 	provider ai_provider.AIProvider,
 	chatRepository ChatRepository,
 	messageRepository MessageRepository,
+	documentRepository DocumentRepository,
 ) *AgentService {
 	return &AgentService{
-		log:               log,
-		aiProvider:        provider,
-		chatRepository:    chatRepository,
-		messageRepository: messageRepository,
+		log:                log,
+		aiProvider:         provider,
+		chatRepository:     chatRepository,
+		messageRepository:  messageRepository,
+		documentRepository: documentRepository,
 	}
 }
