@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   BookOpen,
+  Eye,
   ListChecks,
   MessageSquare,
   NotebookPen,
@@ -12,9 +13,10 @@ import {
 } from 'lucide-react';
 import Badge from '../components/Badge.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import Markdown from '../components/Markdown.jsx';
 import Modal from '../components/Modal.jsx';
 import { useApp } from '../context/AppContext.jsx';
-import { cn, formatRelative, plural } from '../utils/format.js';
+import { cn, formatDateTime, formatRelative, plural } from '../utils/format.js';
 
 const filters = [
   { id: 'all', label: 'Все' },
@@ -27,6 +29,7 @@ export default function NotesPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [editor, setEditor] = useState(null);
+  const [viewer, setViewer] = useState(null);
 
   const filteredNotes = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -131,24 +134,43 @@ export default function NotesPage() {
         <div className="notes-grid">
           {filteredNotes.map((note) => (
             <article className="note-card card" key={note.id}>
-              <div className="note-card-top">
-                <Badge
-                  variant={note.source === 'message' ? 'accent' : 'neutral'}
-                  dot
-                >
-                  {note.source === 'message' ? 'Из чата' : 'Вручную'}
-                </Badge>
-                <span className="note-date">
-                  {formatRelative(note.updatedAt)}
+              <button
+                type="button"
+                className="note-card-preview"
+                onClick={() => setViewer(note)}
+                aria-label={`Открыть конспект «${note.title}»`}
+              >
+                <span className="note-card-top">
+                  <Badge
+                    variant={note.source === 'message' ? 'accent' : 'neutral'}
+                    dot
+                  >
+                    {note.source === 'message' ? 'Из чата' : 'Вручную'}
+                  </Badge>
+                  <span className="note-date">
+                    {formatRelative(note.updatedAt)}
+                  </span>
                 </span>
-              </div>
 
-              <h3>{note.title}</h3>
-              <p className="note-excerpt">{note.content}</p>
+                <span className="note-card-title">{note.title}</span>
+                <span className="note-excerpt">{note.content}</span>
+                <span className="note-card-read">
+                  <Eye size={13} />
+                  Читать полностью
+                </span>
+              </button>
 
               <div className="note-card-footer">
                 <span className="subject-tag">{note.subject}</span>
                 <div className="note-actions">
+                  <button
+                    className="icon-btn icon-btn-sm"
+                    onClick={() => setViewer(note)}
+                    title="Просмотреть"
+                    aria-label="Просмотреть конспект"
+                  >
+                    <Eye size={15} />
+                  </button>
                   <button
                     className="icon-btn icon-btn-sm"
                     onClick={() => setEditor({ mode: 'edit', note })}
@@ -197,6 +219,30 @@ export default function NotesPage() {
         </div>
       )}
 
+      {viewer && (
+        <NoteViewModal
+          note={viewer}
+          onClose={() => setViewer(null)}
+          onEdit={() => {
+            const note = viewer;
+            setViewer(null);
+            setEditor({ mode: 'edit', note });
+          }}
+          onQuiz={() => {
+            const note = viewer;
+            setViewer(null);
+            startQuizFromNote(note);
+          }}
+          onDelete={() => {
+            const note = viewer;
+            if (window.confirm(`Удалить конспект «${note.title}»?`)) {
+              deleteNote(note.id);
+              setViewer(null);
+            }
+          }}
+        />
+      )}
+
       {editor && (
         <NoteEditorModal
           key={`${editor.mode}-${editor.note?.id || 'new'}`}
@@ -205,6 +251,57 @@ export default function NotesPage() {
         />
       )}
     </div>
+  );
+}
+
+function NoteViewModal({ note, onClose, onEdit, onQuiz, onDelete }) {
+  const isFromChat = note.source === 'message';
+  const updatedAt = formatDateTime(note.updatedAt);
+  const createdAt = formatDateTime(note.createdAt);
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={note.title}
+      subtitle={`${isFromChat ? 'Сохранено из чата' : 'Личный конспект'} · ${note.subject}`}
+      size="lg"
+      className="note-view-modal"
+    >
+      <div className="note-view-meta">
+        <Badge variant={isFromChat ? 'accent' : 'neutral'} dot>
+          {isFromChat ? 'Из чата' : 'Вручную'}
+        </Badge>
+        <span className="subject-tag">{note.subject}</span>
+        <span className="note-view-dates">
+          {updatedAt && `Обновлён ${updatedAt}`}
+          {createdAt && createdAt !== updatedAt && ` · создан ${createdAt}`}
+        </span>
+      </div>
+
+      <div className="note-view-content">
+        <Markdown>{note.content}</Markdown>
+      </div>
+
+      <div className="modal-actions note-view-actions">
+        <button
+          type="button"
+          className="btn btn-ghost note-view-delete"
+          onClick={onDelete}
+        >
+          <Trash2 size={16} />
+          Удалить
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onQuiz}>
+          <ListChecks size={16} />
+          Создать квиз
+        </button>
+        <button type="button" className="btn btn-primary" onClick={onEdit}>
+          <Pencil size={16} />
+          Редактировать
+        </button>
+      </div>
+    </Modal>
   );
 }
 

@@ -78,7 +78,7 @@ func (s *AuthService) GetConnectURI(
 		return "", "", fmt.Errorf("oauth: save state: %w", err)
 	}
 
-	return client.ConnectURL(state, challenge), state, nil
+	return client.ConnectURL(redirectURI, state, challenge), state, nil
 }
 
 // ExchangeCallback одноразово потребляет state, проверяет PKCE, обменивает code
@@ -124,7 +124,7 @@ func (s *AuthService) ExchangeCallback(
 		return "", "", 0, fmt.Errorf("%w: PKCE verification failed", core_errors.ErrUnauthorized)
 	}
 
-	identity, err := client.Exchange(ctx, code, codeVerifier)
+	identity, err := client.Exchange(ctx, code, codeVerifier, stateData.RedirectURI)
 	if err != nil {
 		return "", "", 0, fmt.Errorf("oauth: exchange callback: %w", err)
 	}

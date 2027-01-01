@@ -48,12 +48,23 @@ func NewClient(
 	}
 }
 
+// oauthConfig возвращает копию конфигурации с redirect_uri конкретного запроса.
+// Так вход работает с любого origin из allowlist, а не только с одного
+// значения OAUTH_GOOGLE_REDIRECT_URI.
+func (c *Client) oauthConfig(redirectURI string) *oauth2.Config {
+	cfg := *c.config
+	if redirectURI != "" {
+		cfg.RedirectURL = redirectURI
+	}
+	return &cfg
+}
+
 // ConnectURL собирает URL страницы согласия. challenge приходит уже посчитанным
 // на клиенте: verifier остаётся у клиента и вернётся в callback.
 //
 // Returns: string
-func (c *Client) ConnectURL(state string, codeChallenge string) string {
-	return c.config.AuthCodeURL(
+func (c *Client) ConnectURL(redirectURI string, state string, codeChallenge string) string {
+	return c.oauthConfig(redirectURI).AuthCodeURL(
 		state,
 		oauth2.AccessTypeOnline,
 		oauth2.SetAuthURLParam("code_challenge", codeChallenge),
@@ -68,10 +79,15 @@ func (c *Client) Exchange(
 	ctx context.Context,
 	code string,
 	codeVerifier string,
+	redirectURI string,
 ) (core_oauth.Identity, error) {
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, c.httpClient)
 
-	token, err := c.config.Exchange(ctx, code, oauth2.VerifierOption(codeVerifier))
+	token, err := c.oauthConfig(redirectURI).Exchange(
+		ctx,
+		code,
+		oauth2.VerifierOption(codeVerifier),
+	)
 	if err != nil {
 		return core_oauth.Identity{}, fmt.Errorf("google: exchange code: %w", err)
 	}

@@ -17,7 +17,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/go-chi/cors"
 	adapters_breaker "github.com/qury53/GC_learn/api/internal/adapters/breaker"
 	adapters_chat "github.com/qury53/GC_learn/api/internal/adapters/chat"
 	adapters_document "github.com/qury53/GC_learn/api/internal/adapters/document"
@@ -109,7 +108,6 @@ func NewApp(
 	authValidator := auth.NewValidator(authConfig.Secret, authConfig.Issuer)
 
 	r := chi.NewRouter()
-	r.Use()
 	r.Use(otelchi.Middleware("api",
 		otelchi.WithChiRoutes(r),
 		otelchi.WithFilter(func(req *http.Request) bool {
@@ -236,8 +234,9 @@ func NewApp(
 		Handler:           r,
 		ReadHeaderTimeout: time.Second * 10,
 		ReadTimeout:       time.Second * 30,
-		WriteTimeout:      time.Second * 30,
-		IdleTimeout:       time.Minute,
+		// WriteTimeout не задаём: SSE-поток ответа ассистента может идти
+		// дольше 30 секунд. Для обычных ручек лимит задаёт middleware.Timeout.
+		IdleTimeout: time.Minute,
 	}
 
 	return &App{

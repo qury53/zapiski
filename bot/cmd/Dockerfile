@@ -29,8 +29,11 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/bot ./bot/cmd
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM debian:bookworm-slim
+
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+
 WORKDIR /app
 COPY --from=builder /out/bot /app/bot
-USER nonroot:nonroot
+USER 65532:65532
 ENTRYPOINT ["/app/bot"]
