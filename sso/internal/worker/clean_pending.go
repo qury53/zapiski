@@ -25,9 +25,11 @@ const (
 
 func NewCleanUpWorker(
 	cleaner Cleaner,
+	log *logger.Logger,
 ) *CleanUpWorker {
 	return &CleanUpWorker{
 		cleaner: cleaner,
+		log:     log,
 	}
 }
 
@@ -55,7 +57,10 @@ func (w *CleanUpWorker) runOnce(ctx context.Context) {
 
 	cleaned, err := w.cleaner.CleanUpPending(runCtx, cleanBatchSize)
 	if err != nil {
-		w.log.Warn("failed to clean up pending")
+		w.log.Warn(
+			"failed to clean up pending",
+			slog.Any("error", err),
+		)
 	}
 
 	if cleaned > 0 {

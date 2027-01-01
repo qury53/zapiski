@@ -104,7 +104,7 @@ func New(
 	userRepositry := users_postgres_repository.NewUserRepository(pool)
 	oauthRepository := oauth_postgres_repository.NewOAuthRepository(pool)
 
-	app.cleanupWoker = worker.NewCleanUpWorker(userRepositry)
+	app.cleanupWoker = worker.NewCleanUpWorker(userRepositry, log)
 
 	authService := auth_service.NewAuthService(
 		log,
