@@ -98,11 +98,12 @@ export async function streamChatMessage(
       if (event.error) {
         throw new ApiError(event.error, response.status, event);
       }
-      if (event.content) {
-        onDelta?.(event.content);
-      }
       if (event.done) {
         result = event;
+        continue;
+      }
+      if (event.content) {
+        onDelta?.(event.content);
       }
     }
   };

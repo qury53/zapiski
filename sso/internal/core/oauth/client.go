@@ -18,9 +18,11 @@ type Identity struct {
 // Client — минимальный набор операций, который нужен сервису.
 type Client interface {
 	// ConnectURL собирает URL страницы согласия с привязанным state и PKCE challenge.
-	ConnectURL(state string, codeChallenge string) string
+	// redirectURI — проверенный сервисом адрес возврата, на который провайдер
+	// вернёт code; он должен совпадать в запросе авторизации и обмене code.
+	ConnectURL(redirectURI string, state string, codeChallenge string) string
 
 	// Exchange меняет authorization code на профиль пользователя.
 	// codeVerifier обязателен: PKCE поддерживается только в режиме S256.
-	Exchange(ctx context.Context, code string, codeVerifier string) (Identity, error)
+	Exchange(ctx context.Context, code string, codeVerifier string, redirectURI string) (Identity, error)
 }

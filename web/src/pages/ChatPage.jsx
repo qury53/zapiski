@@ -11,6 +11,7 @@ import {
   Send,
   Sparkles,
   Trash2,
+  UploadCloud,
   User,
   X,
 } from 'lucide-react';
@@ -51,10 +52,12 @@ export default function ChatPage() {
   const [draft, setDraft] = useState('');
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const [uploadingDocument, setUploadingDocument] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [chatModels, setChatModels] = useState(readChatModels);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const dragDepthRef = useRef(0);
 
   const selectedChat = useMemo(
     () => chats.find((chat) => chat.id === selectedId) ?? chats[0] ?? null,
@@ -67,6 +70,8 @@ export default function ChatPage() {
 
   useEffect(() => {
     setPendingDocuments([]);
+    dragDepthRef.current = 0;
+    setDragActive(false);
   }, [selectedId]);
 
   const handleModelChange = (model) => {
@@ -107,6 +112,7 @@ export default function ChatPage() {
   }, [chats, query]);
 
   const isTyping = typingChatId === selectedChat?.id;
+  const canAcceptDrop = Boolean(selectedChat) && !isTyping && !uploadingDocument;
 
   const handleSend = (value = draft) => {
     if (!selectedChat || isTyping || uploadingDocument) return;
@@ -130,9 +136,7 @@ export default function ChatPage() {
     }
   };
 
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const attachDocument = async (file) => {
     if (!file || uploadingDocument) return;
 
     const isPdf =
@@ -163,6 +167,57 @@ export default function ChatPage() {
     } finally {
       setUploadingDocument(false);
     }
+  };
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || uploadingDocument || isTyping) return;
+    await attachDocument(file);
+  };
+
+  const hasDraggedFiles = (event) =>
+    Array.from(event.dataTransfer?.types || []).includes('Files');
+
+  const handleDragEnter = (event) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    if (!selectedChat) return;
+    dragDepthRef.current += 1;
+    setDragActive(true);
+  };
+
+  const handleDragOver = (event) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    if (!selectedChat) return;
+    event.dataTransfer.dropEffect = canAcceptDrop ? 'copy' : 'none';
+  };
+
+  const handleDragLeave = () => {
+    if (dragDepthRef.current === 0) return;
+    dragDepthRef.current -= 1;
+    if (dragDepthRef.current === 0) setDragActive(false);
+  };
+
+  const handleDrop = async (event) => {
+    if (!hasDraggedFiles(event)) return;
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setDragActive(false);
+
+    const files = Array.from(event.dataTransfer?.files || []);
+    const file = files[0];
+    if (!file || !selectedChat) return;
+
+    if (isTyping || uploadingDocument) {
+      notify('Дождитесь завершения текущего действия', 'info');
+      return;
+    }
+    if (files.length > 1) {
+      notify('Можно прикрепить один документ за раз', 'info');
+    }
+    await attachDocument(file);
   };
 
   const removePendingDocument = (id) => {
@@ -265,7 +320,30 @@ export default function ChatPage() {
         </div>
       </aside>
 
-      <section className="chat-thread card">
+      <section
+        className={cn('chat-thread card', dragActive && 'drag-over')}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        {dragActive && (
+          <div className="chat-drop-overlay" aria-hidden="true">
+            <span className="chat-drop-icon">
+              <UploadCloud size={26} />
+            </span>
+            <strong>
+              {canAcceptDrop
+                ? 'Отпустите PDF, чтобы прикрепить'
+                : 'Дождитесь завершения текущего действия'}
+            </strong>
+            <span>
+              {canAcceptDrop
+                ? 'Документ появится в поле ввода'
+                : 'Загрузка станет доступна чуть позже'}
+            </span>
+          </div>
+        )}
         {selectedChat ? (
           <>
             <header className="thread-head">

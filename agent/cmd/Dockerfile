@@ -26,11 +26,13 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/agent ./agent/cmd
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM debian:bookworm-slim
+
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
 WORKDIR /app
 COPY --from=builder /out/agent /app/agent
 
 EXPOSE 5678
-USER nonroot:nonroot
+USER 65532:65532
 ENTRYPOINT ["/app/agent"]

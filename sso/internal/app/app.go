@@ -31,6 +31,7 @@ import (
 	users_postgres_repository "github.com/qury53/GC_learn/sso/internal/repository/user"
 	auth_service "github.com/qury53/GC_learn/sso/internal/service/auth"
 	auth_transport "github.com/qury53/GC_learn/sso/internal/transport/auth"
+	"github.com/qury53/GC_learn/sso/internal/worker"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -44,6 +45,7 @@ type App struct {
 	grpcServer      *grpc.Server
 	metricsServer   *http.Server
 	metricsRegistry *prometheus.Registry
+	cleanupWoker    *worker.CleanUpWorker
 	shutdownTime    time.Duration
 	port            string
 	closers         []func()
@@ -101,6 +103,8 @@ func New(
 	sessionRepository := sessions_postgres_repository.NewSessionRepository(pool)
 	userRepositry := users_postgres_repository.NewUserRepository(pool)
 	oauthRepository := oauth_postgres_repository.NewOAuthRepository(pool)
+
+	app.cleanupWoker = worker.NewCleanUpWorker(userRepositry)
 
 	authService := auth_service.NewAuthService(
 		log,
@@ -206,6 +210,8 @@ func (a *App) Run(ctx context.Context) error {
 			errChan <- err
 		}
 	}()
+
+	go a.cleanupWoker.Run(ctx)
 
 	select {
 	case <-ctx.Done():
