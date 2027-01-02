@@ -4,10 +4,12 @@ import (
 	"context"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 )
 
 type DocumentService struct {
 	documentRepository DocumentRepository
+	metrics            *agent_metrics.Metrics
 }
 
 type DocumentRepository interface {
@@ -16,8 +18,12 @@ type DocumentRepository interface {
 	DeleteDocument(ctx context.Context, id int64, userID int64) error
 }
 
-func NewDocumentService(documentRepository DocumentRepository) *DocumentService {
+func NewDocumentService(
+	documentRepository DocumentRepository,
+	metrics *agent_metrics.Metrics,
+) *DocumentService {
 	return &DocumentService{
 		documentRepository: documentRepository,
+		metrics:            metrics,
 	}
 }

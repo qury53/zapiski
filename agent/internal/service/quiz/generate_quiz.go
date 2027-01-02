@@ -9,6 +9,7 @@ import (
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
 	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 )
 
 var (
@@ -24,7 +25,21 @@ func (s *QuizService) GenerateQuiz(
 	questionCount int32,
 	model domain.ChatModel,
 	chatMode int,
-) (domain.Quiz, error) {
+) (quizDB domain.Quiz, err error) {
+	sourceLabel := quizSourceLabel(source)
+	reason := agent_metrics.ReasonInternalError
+	defer func() {
+		if s.metrics == nil {
+			return
+		}
+
+		if err == nil {
+			s.metrics.QuizGenerationSuccess(sourceLabel)
+			return
+		}
+
+		s.metrics.QuizGenerationFailure(reason, sourceLabel)
+	}()
 
 	var (
 		content    string
@@ -37,6 +52,7 @@ func (s *QuizService) GenerateQuiz(
 	case domain.QuizSourceNote:
 		note, err := s.note.GetNote(ctx, refID, userID)
 		if err != nil {
+			reason = agent_metrics.ReasonFromError(err)
 			return domain.Quiz{}, fmt.Errorf("generate quiz: get note: %w", err)
 		}
 
@@ -51,10 +67,12 @@ func (s *QuizService) GenerateQuiz(
 	case domain.QuizSourceDocument:
 		document, err := s.document.GetDocument(ctx, refID, userID)
 		if err != nil {
+			reason = agent_metrics.ReasonFromError(err)
 			return domain.Quiz{}, fmt.Errorf("generate quiz: get document: %w", err)
 		}
 
 		if document.Status != domain.DocumentStatusReady {
+			reason = agent_metrics.ReasonUnprocessable
 			return domain.Quiz{}, fmt.Errorf(
 				"generate quiz: document is not ready: %w",
 				core_errors.ErrUnprocessableEntity,
@@ -63,6 +81,7 @@ func (s *QuizService) GenerateQuiz(
 
 		content = strings.TrimSpace(document.ExtractedText)
 		if content == "" {
+			reason = agent_metrics.ReasonUnprocessable
 			return domain.Quiz{}, fmt.Errorf(
 				"generate quiz: document has no extracted text: %w",
 				core_errors.ErrUnprocessableEntity,
@@ -72,6 +91,7 @@ func (s *QuizService) GenerateQuiz(
 		documentID = &refID
 
 	default:
+		reason = agent_metrics.ReasonInvalidInput
 		return domain.Quiz{}, fmt.Errorf(
 			"generate quiz: unknown source %d: %w",
 			source,
@@ -109,11 +129,13 @@ func (s *QuizService) GenerateQuiz(
 
 	chatResponse, err := s.ai.GenerateCompletion(ctx, chatRequest)
 	if err != nil {
+		reason = agent_metrics.AIReasonFromError(err)
 		return domain.Quiz{}, fmt.Errorf("generate quiz: generate completion: %w", err)
 	}
 
 	quiz, err := parseJSONFromAItoQuiz(chatResponse)
 	if err != nil {
+		reason = agent_metrics.ReasonParseError
 		return domain.Quiz{}, fmt.Errorf("generate quiz: parse completion: %w", err)
 	}
 
@@ -122,8 +144,9 @@ func (s *QuizService) GenerateQuiz(
 	quiz.NoteId = noteID
 	quiz.DocumentId = documentID
 
-	quizDB, err := s.repository.GenerateQuiz(ctx, quiz)
+	quizDB, err = s.repository.GenerateQuiz(ctx, quiz)
 	if err != nil {
+		reason = agent_metrics.ReasonFromError(err)
 		return domain.Quiz{}, fmt.Errorf("generate quiz: save: %w", err)
 	}
 
@@ -149,4 +172,17 @@ func parseJSONFromAItoQuiz(chatResponse domain.ChatResponse) (domain.Quiz, error
 	}
 
 	return quiz, nil
+}
+
+func quizSourceLabel(source domain.QuizSource) string {
+	switch source {
+	case domain.QuizSourceNote:
+		return agent_metrics.QuizSourceNote
+	case domain.QuizSourceDocument:
+		return agent_metrics.QuizSourceDocument
+	case domain.QuizSourceManual:
+		return agent_metrics.QuizSourceManual
+	default:
+		return agent_metrics.QuizSourceUnspecified
+	}
 }

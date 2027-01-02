@@ -13,6 +13,7 @@ import (
 	grpcProm "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 	ai_provider_smartapi "github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider/smartapi"
 	chat_postgres_repository "github.com/qury53/GC_learn/agent/internal/repository/chat"
 	document_repository "github.com/qury53/GC_learn/agent/internal/repository/document"
@@ -92,25 +93,29 @@ func New(
 	messageRepository := message_postgres_repository.NewMessageRepository(pool)
 	documentRepository := document_repository.NewDocumentRepository(pool)
 
-	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository, documentRepository)
+	metrics := agent_metrics.NewMetrics()
+
+	service := agent_service.NewAgentService(log, provider, chatRepository, messageRepository, documentRepository, metrics)
 	transport := agent_transport.NewAgentTransport(service, log)
 
 	noteRepository := notes_repository.NewNoteRepository(pool)
-	noteService := notes_service.NewNoteService(log, noteRepository, chatRepository, messageRepository)
+	noteService := notes_service.NewNoteService(log, noteRepository, chatRepository, messageRepository, metrics)
 	noteTransport := notes_transport.NewNoteTransport(noteService, log)
 
-	documentService := document_service.NewDocumentService(documentRepository)
+	documentService := document_service.NewDocumentService(documentRepository, metrics)
 	documentTransport := document_transport.NewDocumentTransport(documentService)
 
 	quizRepository := quiz_repository.NewQuizRepository(pool)
-	quizService := quiz_service.NewQuizService(log, quizRepository, provider, noteService, documentRepository)
+	quizService := quiz_service.NewQuizService(log, quizRepository, provider, noteService, documentRepository, metrics)
 	quizTransport := quiz_transport.NewQuizTransport(quizService, log)
 
 	srvMetrics := grpcProm.NewServerMetrics(
 		grpcProm.WithServerHandlingTimeHistogram(),
 	)
 
-	reg := prometheus_metrics.NewRegistry()
+	reg := prometheus_metrics.NewRegistry(
+		prometheus_metrics.WithCollectors(metrics.Collectors()...),
+	)
 	reg.MustRegister(srvMetrics)
 
 	app.metricsReg = reg

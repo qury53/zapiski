@@ -4,12 +4,14 @@ import (
 	"context"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 	"github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider"
 	"github.com/qury53/GC_learn/platform/logger"
 )
 
 type QuizService struct {
 	log        *logger.Logger
+	metrics    *agent_metrics.Metrics
 	repository QuizRepository
 	ai         ai_provider.AIProvider
 	note       NoteProvider
@@ -41,9 +43,11 @@ func NewQuizService(
 	ai ai_provider.AIProvider,
 	note NoteProvider,
 	document DocumentProvider,
+	metrics *agent_metrics.Metrics,
 ) *QuizService {
 	return &QuizService{
 		log:        log,
+		metrics:    metrics,
 		repository: repository,
 		ai:         ai,
 		note:       note,

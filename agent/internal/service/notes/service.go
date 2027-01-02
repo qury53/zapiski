@@ -4,11 +4,13 @@ import (
 	"context"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 	"github.com/qury53/GC_learn/platform/logger"
 )
 
 type NoteService struct {
 	log               *logger.Logger
+	metrics           *agent_metrics.Metrics
 	noteRepository    NoteRepository
 	chatRepository    ChatRepository
 	messageRepository MessageRepository
@@ -45,9 +47,11 @@ func NewNoteService(
 	noteRepository NoteRepository,
 	chatRepository ChatRepository,
 	messageRepository MessageRepository,
+	metrics *agent_metrics.Metrics,
 ) *NoteService {
 	return &NoteService{
 		log:               log,
+		metrics:           metrics,
 		noteRepository:    noteRepository,
 		chatRepository:    chatRepository,
 		messageRepository: messageRepository,

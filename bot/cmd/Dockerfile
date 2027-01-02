@@ -3,6 +3,11 @@ FROM golang:1.26.9-bookworm AS builder
 WORKDIR /src
 ENV CGO_ENABLED=0 GOOS=linux
 
+# Зеркала Go-прокси: proxy.golang.org/sum.golang.org недоступны из этой сети.
+ARG GOPROXY=https://goproxy.ru,https://goproxy.io,https://proxy.golang.org,direct
+ENV GOPROXY=${GOPROXY}
+ENV GOSUMDB="sum.golang.org https://goproxy.ru/sumdb/sum.golang.org"
+
 COPY go.work go.work.sum ./
 COPY platform/go.mod platform/go.sum ./platform/
 COPY shared/go.mod   shared/go.sum   ./shared/

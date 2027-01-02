@@ -4,12 +4,14 @@ import (
 	"context"
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 	"github.com/qury53/GC_learn/agent/internal/core/pkg/ai_provider"
 	"github.com/qury53/GC_learn/platform/logger"
 )
 
 type AgentService struct {
 	log                *logger.Logger
+	metrics            *agent_metrics.Metrics
 	aiProvider         ai_provider.AIProvider
 	messageRepository  MessageRepository
 	chatRepository     ChatRepository
@@ -40,9 +42,11 @@ func NewAgentService(
 	chatRepository ChatRepository,
 	messageRepository MessageRepository,
 	documentRepository DocumentRepository,
+	metrics *agent_metrics.Metrics,
 ) *AgentService {
 	return &AgentService{
 		log:                log,
+		metrics:            metrics,
 		aiProvider:         provider,
 		chatRepository:     chatRepository,
 		messageRepository:  messageRepository,

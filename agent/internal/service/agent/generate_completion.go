@@ -7,6 +7,7 @@ import (
 
 	"github.com/qury53/GC_learn/agent/internal/core/domain"
 	core_errors "github.com/qury53/GC_learn/agent/internal/core/errors"
+	agent_metrics "github.com/qury53/GC_learn/agent/internal/core/metrics"
 )
 
 const (
@@ -17,14 +18,37 @@ const (
 func (s *AgentService) GenerateCompletion(
 	ctx context.Context,
 	request domain.ChatRequest,
-) (domain.ChatResponse, error) {
+) (resp domain.ChatResponse, err error) {
+	reason := agent_metrics.ReasonInternalError
+	defer func() {
+		if s.metrics == nil {
+			return
+		}
+
+		if err == nil {
+			s.metrics.ChatCompletionSuccess()
+			s.metrics.ObserveTokenUsage(
+				string(resp.Model),
+				resp.Usage.InputTokens,
+				resp.Usage.OutputTokens,
+				resp.Usage.TotalTokens,
+				resp.Usage.CachedTokens,
+			)
+			return
+		}
+
+		s.metrics.ChatCompletionFailure(reason)
+	}()
+
 	request, newMessages, err := s.prepareChatRequest(ctx, request)
 	if err != nil {
+		reason = agent_metrics.ReasonFromError(err)
 		return domain.ChatResponse{}, err
 	}
 
-	resp, err := s.aiProvider.GenerateCompletion(ctx, request)
+	resp, err = s.aiProvider.GenerateCompletion(ctx, request)
 	if err != nil {
+		reason = agent_metrics.AIReasonFromError(err)
 		return domain.ChatResponse{}, err
 	}
 
@@ -37,13 +61,35 @@ func (s *AgentService) GenerateCompletionStream(
 	ctx context.Context,
 	request domain.ChatRequest,
 	onChunk func(domain.ChatStreamChunk) error,
-) (domain.ChatResponse, error) {
+) (resp domain.ChatResponse, err error) {
+	reason := agent_metrics.ReasonInternalError
+	defer func() {
+		if s.metrics == nil {
+			return
+		}
+
+		if err == nil {
+			s.metrics.ChatCompletionSuccess()
+			s.metrics.ObserveTokenUsage(
+				string(resp.Model),
+				resp.Usage.InputTokens,
+				resp.Usage.OutputTokens,
+				resp.Usage.TotalTokens,
+				resp.Usage.CachedTokens,
+			)
+			return
+		}
+
+		s.metrics.ChatCompletionFailure(reason)
+	}()
+
 	request, newMessages, err := s.prepareChatRequest(ctx, request)
 	if err != nil {
+		reason = agent_metrics.ReasonFromError(err)
 		return domain.ChatResponse{}, err
 	}
 
-	resp, err := s.aiProvider.StreamCompletion(
+	resp, err = s.aiProvider.StreamCompletion(
 		ctx,
 		request,
 		func(delta string) error {
@@ -54,6 +100,7 @@ func (s *AgentService) GenerateCompletionStream(
 		},
 	)
 	if err != nil {
+		reason = agent_metrics.AIReasonFromError(err)
 		return domain.ChatResponse{}, err
 	}
 
