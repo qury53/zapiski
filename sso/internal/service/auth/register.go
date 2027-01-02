@@ -2,10 +2,13 @@ package auth_service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 
 	"github.com/qury53/GC_learn/sso/internal/core/domain"
+	core_errors "github.com/qury53/GC_learn/sso/internal/core/errors"
+	sso_metrics "github.com/qury53/GC_learn/sso/internal/core/metrics"
 )
 
 const (
@@ -15,7 +18,28 @@ const (
 func (s *AuthService) Register(
 	ctx context.Context,
 	user domain.User,
-) (int64, domain.VerificationStatus, error) {
+) (userID int64, status domain.VerificationStatus, err error) {
+	defer func() {
+		if s.metrics == nil {
+			return
+		}
+
+		if err == nil {
+			s.metrics.IncRegisterSuccess()
+			return
+		}
+
+		reason := sso_metrics.ReasonInternalError
+		switch {
+		case errors.Is(err, core_errors.ErrConflict):
+			reason = sso_metrics.ReasonAlreadyExists
+		case errors.Is(err, core_errors.ErrInvalidArgument):
+			reason = sso_metrics.ReasonInvalidInput
+		}
+
+		s.metrics.IncRegisterFailure(reason)
+	}()
+
 	// Email в БД хранится в нижнем регистре: на нём завязаны и UNIQUE(email),
 	// и точное сравнение в ActivateUser/GetUserByEmail, и OAuth-автопривязка.
 	user.Email = normalizeEmail(user.Email)

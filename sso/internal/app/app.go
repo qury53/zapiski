@@ -23,6 +23,7 @@ import (
 	"github.com/qury53/GC_learn/platform/tracing"
 	"github.com/qury53/GC_learn/sso/internal/core/domain"
 	core_encrypt "github.com/qury53/GC_learn/sso/internal/core/encrypt"
+	sso_metrics "github.com/qury53/GC_learn/sso/internal/core/metrics"
 	core_oauth "github.com/qury53/GC_learn/sso/internal/core/oauth"
 	email_smtp_repository "github.com/qury53/GC_learn/sso/internal/repository/email"
 	oauth_postgres_repository "github.com/qury53/GC_learn/sso/internal/repository/oauth"
@@ -106,6 +107,8 @@ func New(
 
 	app.cleanupWoker = worker.NewCleanUpWorker(userRepositry, log)
 
+	authMetrics := sso_metrics.NewAuthMetrics()
+
 	authService := auth_service.NewAuthService(
 		log,
 		authConfig,
@@ -116,13 +119,16 @@ func New(
 		smtp,
 		redisClient,
 		oauthClients,
+		authMetrics,
 	)
 
 	srvMetrics := grpcProm.NewServerMetrics(
 		grpcProm.WithServerHandlingTimeHistogram(),
 	)
 
-	reg := prometheus_metrics.NewRegistry()
+	reg := prometheus_metrics.NewRegistry(
+		prometheus_metrics.WithCollectors(authMetrics.Collectors()...),
+	)
 	reg.MustRegister(srvMetrics)
 
 	mux := http.NewServeMux()
