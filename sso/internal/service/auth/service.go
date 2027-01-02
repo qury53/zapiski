@@ -6,12 +6,14 @@ import (
 
 	"github.com/qury53/GC_learn/platform/logger"
 	"github.com/qury53/GC_learn/sso/internal/core/domain"
+	sso_metrics "github.com/qury53/GC_learn/sso/internal/core/metrics"
 	core_oauth "github.com/qury53/GC_learn/sso/internal/core/oauth"
 	"github.com/redis/go-redis/v9"
 )
 
 type AuthService struct {
 	log               *logger.Logger
+	metrics           *sso_metrics.AuthMetrics
 	userRepository    UserRepository
 	sessionRepository SessionRepository
 	oauthRepository   OAuthRepository
@@ -89,6 +91,7 @@ func NewAuthService(
 	smtp Smtp,
 	cacheClient CacheClient,
 	oauthClients map[domain.Provider]core_oauth.Client,
+	metrics *sso_metrics.AuthMetrics,
 ) *AuthService {
 	allowedRedirects := make(map[string]struct{}, len(config.OAuthAllowedRedirectURIs))
 	for _, uri := range config.OAuthAllowedRedirectURIs {
@@ -97,6 +100,7 @@ func NewAuthService(
 
 	return &AuthService{
 		log:               log,
+		metrics:           metrics,
 		userRepository:    userRepository,
 		sessionRepository: sessionRepository,
 		oauthRepository:   oauthRepository,
